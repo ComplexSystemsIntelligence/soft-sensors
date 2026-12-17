@@ -1,0 +1,78 @@
+# Glossary {#sec-glossary}
+
+**Acceptance criteria.** The accuracy and behaviour a soft sensor must achieve to be useful, fixed before
+modelling from its role (@sec-crisp-ml).
+
+**Adaptation.** Updating a soft sensor in operation – bias update, recursive or moving-window re-estimation,
+retraining – to follow process changes (@sec-adaptation).
+
+**Advanced process control (APC).** Control above the basic regulatory loops, typically model predictive
+control, often using soft sensors as controlled variables.
+
+**Applicability domain.** The region of input space in which a soft sensor was trained and validated,
+described here by Hotelling's T² and the SPE of a PCA model (@sec-applicability-domain).
+
+**Bias update.** Adding a filtered offset, updated with every laboratory result, to the model's estimate
+(@eq-bias-update).
+
+**Calibration transfer.** Mapping a spectroscopic calibration from one instrument or condition to another
+with transfer samples (@sec-spectra-maintenance).
+
+**Conformal prediction.** Distribution-free construction of prediction intervals from calibration residuals
+(@sec-intervals).
+
+**CRISP-ML(Q).** A machine learning process model with six phases and quality assurance in each
+(@sec-crisp-ml).
+
+**Data reconciliation.** Adjusting redundant measurements so that they satisfy balance equations, with
+statistical tests for gross errors (@sec-reconciliation).
+
+**Drift.** A slow change of the process, the instruments or the relation between inputs and target.
+
+**EWMA chart.** Control chart of an exponentially weighted moving average, sensitive to small persistent
+shifts (@sec-residual-charts).
+
+**Forward chaining.** Validation in which every model is tested on data later than its training data
+(@sec-splits).
+
+**Gross error.** A measurement or laboratory result with an error far larger than its normal noise.
+
+**Hybrid model.** A model combining first-principles structure with data-driven parameters or corrections
+(@sec-hybrid).
+
+**Inferential sensor.** Industrial term for a soft sensor, especially one used in control.
+
+**Just-in-time model.** A local model built for each query from the most similar historical samples
+(@sec-local-models).
+
+**Laboratory alignment.** Pairing each laboratory result with the process data at its sampling time, over a
+window and with delays (@sec-alignment).
+
+**MLOps.** Practices that make machine learning systems reproducible, deployable, monitored and maintainable
+(@sec-mlops).
+
+**Model registry.** Versioned storage of soft sensors with their cards and stages (@sec-registry).
+
+**PAT.** Process analytical technology: systems for timely measurement and control of quality in
+(pharmaceutical) manufacturing.
+
+**PLS.** Partial least squares regression, the standard linear model for correlated inputs (@sec-pls).
+
+**PSI.** Population stability index, a measure of distribution shift (@eq-psi).
+
+**Shadow mode.** Running a deployed soft sensor online without using its output, to verify it before release
+(@sec-commissioning).
+
+**Soft sensor.** A model that estimates a hard-to-measure variable from easy-to-measure ones, together with the
+data handling, validation, deployment, monitoring and maintenance that make it usable (@sec-soft-sensors).
+
+**Soft sensor card.** The data sheet of a soft sensor version: purpose, owner, inputs, model, validation,
+interval, valid ranges, monitoring, limitations, approval (@sec-card).
+
+**SPE.** Squared prediction error of a PCA model, measuring the distance of an input vector from the model plane
+(@eq-t2-spe).
+
+**Training–serving skew.** Difference between the feature computations used in training and in operation
+(@sec-one-object).
+
+**Virtual sensor.** A soft sensor, especially outside the process industries (@sec-beyond).

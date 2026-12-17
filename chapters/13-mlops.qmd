@@ -1,0 +1,261 @@
+# MLOps for Soft Sensors {#sec-mlops}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import tempfile
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from sklearn.compose import TransformedTargetRegressor
+import pysoftsensor as pss
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+```
+
+::: {.roadmap}
+The previous chapters built, validated, deployed, monitored and adapted one soft sensor. A plant runs
+dozens of them, for years, while people, instruments and software change. This chapter puts the pieces
+together into a lifecycle methodology: the CRISP-ML(Q) process model adapted to soft sensors, the soft
+sensor card that documents each version, the model registry that keeps the versions and their stages,
+the release process with automated checks, and the governance that a regulated or safety-relevant
+application requires. It is the methodological core of the book; the case studies of Part IV follow it
+step by step.
+
+**By the end of the chapter, the reader** will be able to describe the lifecycle of a soft sensor with
+the phases of CRISP-ML(Q) and their deliverables; write a soft sensor card; keep sensor versions in a
+registry and promote them through stages; set up an automated release check; define the roles in a
+soft sensor team; and judge which governance requirements apply.
+:::
+
+## Why soft sensors need MLOps {#sec-why-mlops}
+
+Machine learning in production fails less often because of the model than because of everything around
+it. @sculley2015 called this the hidden technical debt of machine learning systems: data dependencies
+nobody documented, glue code, configuration scattered over systems, feedback loops, models nobody can
+rebuild. Soft sensors have all of these problems, and two more. They live for a long time – ten years is
+not unusual – much longer than the people who built them stay in their roles; and they sit inside control
+loops, where a silent failure costs product quality or safety.
+
+**MLOps** – machine learning operations – is the set of practices that make machine learning systems
+reproducible, deployable, monitored and maintainable: versioned data and models, automated pipelines,
+continuous integration and delivery, monitoring and feedback [@kreuzberger2023]. Its ideas were developed
+for web-scale applications, but they map naturally to soft sensors, and recent work applies them to
+process industry soft sensors with drift-triggered retraining [@mlopssoft2025] and edge deployment
+[@hanzelik2022]. What a soft sensor needs is a lightweight version: a few clear artefacts and rules, not a
+platform.
+
+## The lifecycle: CRISP-ML(Q) for soft sensors {#sec-crisp-ml}
+
+CRISP-ML(Q) extends the classic CRISP-DM data mining process with the deployment and maintenance phases
+and with quality assurance in every phase: for each phase it lists the requirements, the risks that
+threaten them and the measures that address the risks [@studer2021]. @hanzelik2022 based their
+edge-computing framework for soft sensor development on it. Adapted to soft sensors, the six phases and
+their deliverables are shown in @fig-mlops.
+
+![The lifecycle of a soft sensor after CRISP-ML(Q). Each phase ends with a deliverable; the model evaluation decides whether the sensor is deployed or the earlier phases are revisited; monitoring and maintenance return to data and model engineering when retraining is needed, and end with retirement.](../figures/build/13-mlops.svg){#fig-mlops width=100%}
+
+| Phase | Key questions | Deliverable | Chapter |
+|---|---|---|---|
+| 1 Business and data understanding | What is the sensor for? Who uses it, how accurate must it be, what are the data? | project charter: role, acceptance criteria, data inventory | @sec-soft-sensors, @sec-process-data |
+| 2 Data engineering | How are process and laboratory data cleaned, aligned and turned into features? | versioned training table and its code | @sec-data-preparation, @sec-input-selection |
+| 3 Model engineering | Which inputs, which model, which structure? | fitted sensor and configuration | @sec-models, @sec-hybrid, @sec-reconciliation |
+| 4 Model evaluation | Is it accurate on later data, with an honest interval? Is it plausible? | validation report | @sec-validation, @sec-interpretability |
+| 5 Deployment | Does it run online exactly as validated? | released version: card, registry entry | @sec-deployment |
+| 6 Monitoring and maintenance | Is it still valid? Does it need adaptation or retraining? | logs, alarms, new versions | @sec-monitoring, @sec-adaptation |
+
+: The lifecycle of a soft sensor: phases, questions, deliverables and the chapters that treat them. {#tbl-crisp}
+
+The **acceptance criteria** written in the first phase are the most important single quality measure of
+the whole process. They state, before any model is built, what the sensor must achieve to be useful – for
+example "RMSE below 0.1 mol % and no bias above 0.05 mol % over a month of operation; 90 % intervals
+narrower than ±0.2 mol %" – so that the evaluation in phase 4 is a test, not a negotiation.
+
+## The soft sensor card {#sec-card}
+
+Every released version of a soft sensor needs a data sheet that tells its users and its future owners what
+it is, what it was validated for and where it must not be trusted. Model cards were proposed for machine
+learning models in general [@mitchell2019]; the soft sensor card is their counterpart for process
+applications. `SoftSensor.card()` fills the technical entries from the fitted object – inputs, window,
+delays, model, training period, calibration metrics, interval width, valid input ranges and applicability
+domain limits – and the descriptive entries are added by the developer.
+
+```{python}
+model = TransformedTargetRegressor(pss.models.PLSRegressor(), func=np.log, inverse_func=np.exp)
+sensor = pss.SoftSensor(model, INPUTS, window="30min", name="DC-C4", target="C4_bottom",
+                        unit="mol %").fit(dev.process, lab)
+card = sensor.card(purpose="C4 in the bottom product of the debutaniser, for operators and the APC",
+                   owner="process control engineer, area 2")
+card.check()
+```
+
+The release check lists the fields that are still empty: here the monitoring configuration and the
+approval. The validation entry so far holds only the calibration metrics on the newest training data; the
+evidence that counts – the forward-chaining test of @sec-validation – is added with the rest:
+
+```{python}
+cv = pss.validate.cross_validate(sensor.model, sensor.table_[INPUTS], sensor.table_["y"],
+                                 cv=pss.validate.BlockedTimeSplit(5, gap=6))
+card.validation["forward-chaining CV (5 folds)"] = {k: round(float(v), 4) for k, v in
+                                                   cv[["RMSE", "bias", "R2"]].mean().items()}
+card.monitoring = {"applicability domain": "T² and SPE at 99 %, every cycle",
+                   "residual chart": "EWMA λ = 0.2, L = 2.7 on laboratory residuals",
+                   "adaptation": "bias update, gain 0.3, isolated residuals > 5σ rejected",
+                   "review": "monthly by the owner"}
+card.limitations = ["not validated for feeds heavier than in Jan–Apr 2026",
+                    "estimate invalid during start-up and shutdown"]
+card.approved_by = "process engineer, unit owner"
+print(card.check())
+print(card.to_markdown())
+```
+
+The card is stored as JSON or YAML next to the model, so that machines can read it (the online runner,
+the registry, the monitoring dashboard) as well as people.
+
+## The model registry {#sec-registry}
+
+A registry keeps every version of every sensor with its card and its **stage**: *staging* (validated,
+in shadow mode), *production* (in use) or *archived* (replaced or retired). The production version is
+always the one the online system loads; a rollback is a promotion of the previous version.
+`pss.ModelRegistry` implements this with folders and a JSON index; the same concepts map one-to-one to
+the model registry of MLflow when a tracking server is available.
+
+```{python}
+registry = pss.ModelRegistry(Path(tempfile.mkdtemp()) / "registry")
+v1 = registry.register(sensor, card, stage="staging", note="first release, shadow mode")
+registry.promote("DC-C4", v1, "production")
+retrained = pss.SoftSensor(model, INPUTS, window="30min", name="DC-C4", target="C4_bottom",
+                           unit="mol %").fit(pd.concat([dev.process, ops.process.loc[:"2026-06-30"]]),
+                                             pd.concat([lab, ops.lab[ops.lab.sample_time < "2026-06-30"]]))
+v2 = registry.register(retrained, stage="staging", note="retrained after new crude and cleaning")
+registry.promote("DC-C4", v2, "production")
+registry.list()[["name", "version", "stage", "note"]]
+```
+
+The second version was retrained with two more months of data after the new crude and the reboiler
+cleaning; on promotion the first version was archived, and can be restored if the new one disappoints.
+
+## Releasing a new version {#sec-release}
+
+A new version – retrained, restructured or with new inputs – goes through the same steps as the first
+one, but they can be largely automated. A release pipeline, run by a continuous integration service or by
+a scheduled job, performs:
+
+1. **Reproduction.** Rebuild the training table and the model from versioned code and data; the result
+   must equal the candidate.
+2. **Unit tests.** Feature computation, physical limits, behaviour on missing and frozen inputs, the
+   online–batch consistency test of @sec-one-object.
+3. **Validation against the acceptance criteria** on the most recent period the candidate has not seen,
+   and **comparison with the production version** on the same period: a new version must not be worse.
+4. **Card check**: all required fields filled, the limitations reviewed.
+5. **Human approval** and promotion to staging, shadow operation, then production.
+
+The pipeline makes retraining cheap and safe; the approval keeps a person responsible. Fully automatic
+retraining and promotion, without a person in the loop, is possible for sensors with low consequences,
+but most plants keep the approval for sensors that feed controllers.
+
+## People and roles {#sec-mlops-roles}
+
+A soft sensor is a socio-technical system. Its lifecycle involves several roles, which in a small plant
+may be one person and in a large company several teams:
+
+- the **owner** (usually a process or control engineer of the unit), responsible for the sensor's fitness
+  for purpose, its reviews and its retirement;
+- the **developer** (data scientist or control engineer), who builds and validates versions;
+- the **operators**, who use the estimate and report implausible behaviour;
+- the **laboratory**, whose reference values define the sensor's accuracy;
+- **instrument technicians**, whose maintenance on input instruments changes the sensor's inputs;
+- **IT/OT**, who run the platform, the interfaces and the security.
+
+The card names the owner; the release process names the approver; the monitoring scheme names who reacts
+to which alarm (@sec-signals-actions). A sensor without an owner should not be in production.
+
+## Governance and regulation {#sec-governance}
+
+Most soft sensors in process plants are tools of operation and are governed by the plant's management of
+change and its quality system. Three frameworks are worth knowing:
+
+- **Process analytical technology.** In pharmaceutical manufacturing, soft sensors used for process
+  control or release decisions fall under the regulator's expectations for validated process analytical
+  technology [@fda2004]; the validation, documentation and change control of this chapter are the
+  minimum.
+- **The EU Artificial Intelligence Act** [@euaiact2024] regulates AI systems according to risk. Most
+  soft sensors are not high-risk systems, but one used as a safety component – of a product covered by
+  the EU product legislation listed in Annex I, or in the management and operation of critical
+  infrastructure listed in Annex III – can be. The Digital Omnibus on AI postponed the obligations for
+  high-risk systems to 2 December 2027 for Annex III systems and 2 August 2028 for systems embedded in
+  Annex I products [@aiomnibus2026]. Whether a given sensor is in scope is a legal question for the
+  operator; the technical documentation, logging, human oversight and accuracy requirements of high-risk
+  systems are in any case close to what this chapter recommends.
+- **AI management systems.** ISO/IEC 42001 [@iso42001] specifies a management system for organisations
+  that develop or use AI; a company with many soft sensors can use it to organise responsibilities, risk
+  assessment and lifecycle control across sensors.
+
+::: {.method}
+**The soft sensor lifecycle in brief.**
+
+1. Write the project charter: role, users, acceptance criteria, data inventory.
+2. Build the training table with versioned code; fit and validate the sensor by forward chaining against
+   the acceptance criteria.
+3. Fill the soft sensor card: purpose, owner, inputs, model, validation, interval, valid ranges,
+   applicability domain, monitoring, limitations, approval.
+4. Register the version; commission it through shadow mode; promote it to production.
+5. Monitor, adapt and review; release new versions through the same automated checks and a human
+   approval; archive the old ones; retire the sensor when it is no longer needed.
+:::
+
+::: {.prompts}
+- *"Draft a soft sensor card in YAML for a melt index sensor of a polyethylene reactor used by operators
+  and a grade-change controller. Leave the numbers as placeholders and list the questions I must answer
+  to fill it."*
+- *"Write a GitHub Actions workflow that, on a schedule, rebuilds our soft sensor from the newest data,
+  runs the unit tests, compares it with the production version on the last month and opens a pull request
+  with the validation report if it is better."*
+:::
+
+{{< notebook 13-mlops label="Chapter 13 – MLOps" >}}
+
+## Summary {#sec-mlops-summary}
+
+- Soft sensors fail more often through their surroundings than their models; MLOps practices make them
+  reproducible, deployable, monitored and maintainable.
+- CRISP-ML(Q) structures the lifecycle into six phases with deliverables and quality assurance; the
+  acceptance criteria are fixed before modelling.
+- The soft sensor card documents each version for people and machines; the registry keeps versions and
+  stages and makes rollback trivial.
+- New versions go through an automated release pipeline and a human approval.
+- Every sensor needs an owner; roles and responsibilities belong in the card and the monitoring scheme.
+- Regulation – PAT guidance, the EU AI Act, ISO/IEC 42001 – applies to some sensors and is a useful
+  reference for all.
+
+## Review questions {.unnumbered}
+
+1. What is hidden technical debt in a machine learning system, and how does it show in a soft sensor?
+2. Why should the acceptance criteria be fixed before the model is built?
+3. What belongs in a soft sensor card, and who reads it?
+4. What is the difference between the staging and production stages of a registry?
+5. Which steps of a release can be automated, and which should not be?
+6. When could a soft sensor be a high-risk AI system under the EU AI Act?
+
+## Exercises {.unnumbered}
+
+1. **Acceptance criteria.** Write acceptance criteria for the column sensor from its role in the
+   column's control (@sec-case-column). Does the released version meet them over the operation period?
+2. **Release pipeline.** Write a function `release(candidate, production, period)` that compares two
+   sensor versions on a period, checks the candidate's card and returns a release decision with reasons.
+3. **Rollback.** Promote version 1 back to production in the registry of this chapter, and inspect the
+   index. What would the online system need to do on a rollback?
+4. **MLflow.** If MLflow is installed, log the two versions of this chapter to a local tracking server
+   with their cards as artefacts, and register them in its model registry.
+
+## Further reading {.unnumbered}
+
+@studer2021 present CRISP-ML(Q); @kreuzberger2023 give an overview of MLOps; @sculley2015 analyse hidden
+technical debt; @mitchell2019 propose model cards. @hanzelik2022 and @mlopssoft2025 apply these ideas to
+soft sensors. The FDA's PAT guidance [@fda2004], the EU AI Act [@euaiact2024; @aiomnibus2026] and ISO/IEC
+42001 [@iso42001] are the main regulatory references.

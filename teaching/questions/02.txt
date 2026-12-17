@@ -1,0 +1,80 @@
+# 2. The Nature of Industrial Process Data
+
+@ sec-data-sources
+P: Match each data source with what it provides.
+~ historian :: time series of the process measurements
+~ laboratory information system :: quality results with sampling and entry times
+~ event and shift records :: context such as maintenance, grade changes and upsets
+= A soft sensor combines all three.
+
+@ sec-sampling
+E: Why should historian data be exported as averages rather than as compressed raw values?
++ compression (e.g. swinging-door) stores only points that deviate from a trend and distorts the signal
+- averages are always more accurate than sensors
+- compressed values have no time stamps
+- averages remove all delays
+= Interpolated compressed data hide noise and fast changes; check the compression settings.
+
+T: Which times belong to a laboratory result?
++ the sampling time, when the sample was taken
++ the entry (result) time, when the result became available
+- the time of the next shift change
+- the time the historian was last restarted
+= Train on the process state at the sampling time; use the result in operation only after the entry time.
+
+@ sec-small-data
+E: Why are industrial soft sensor datasets called "small data from big data"?
++ they contain millions of time stamps but only a few hundred laboratory results, which are moreover correlated in time
+- the historian stores few tags
+- the data are compressed to a small file
+- every laboratory result is independent
+= The effective number of independent observations is much smaller than the number of rows.
+
+@ sec-dynamics-control
+E: What does feedback control do to the data of a controlled variable?
++ it hides the disturbance in the manipulated variable and keeps the controlled variable near its set point
+- it amplifies the disturbance in the controlled variable
+- it removes all correlation between process variables
+- it has no effect on the data
+= A well-controlled temperature carries little information; the controller output carries the disturbance.
+
+I+: Process variables in a plant are usually strongly collinear.
+= Temperatures along a column, for example, move together; methods must handle collinearity.
+
+@ sec-nonstationarity
+E: What is the main cause of soft sensor degradation in operation?
++ non-stationarity: operating modes, transitions and drifts change the data
+- rounding errors of the computer
+- too many laboratory samples
+- the colour of the operator display
+= Catalyst ageing, fouling, feed changes and instrument drift change the relation between inputs and target.
+
+I-: Process data from one month are a representative sample of all future operation.
+= Seasons, products, feeds and equipment states change; a month rarely covers them all.
+
+@ sec-data-quality
+T: Which data quality problems are typical in historian and laboratory data?
++ missing values
++ spikes
++ frozen (flat-lined) values
++ laboratory gross errors
+- perfectly synchronised time stamps everywhere
+= Data quality problems are the rule, not the exception.
+
+E: What is a frozen value in a historian?
++ a signal that repeats the same value because of a communication or instrument failure
+- a value measured below 0 °C
+- a value stored in long-term archive
+- a laboratory result entered twice
+= Run-length tests detect values that do not change for longer than physically plausible.
+
+@ sec-benchmarks
+E: Which classic industrial soft sensor benchmarks were published by Fortuna et al. (2007)?
++ a debutanizer column and a sulphur recovery unit
+- a wind turbine and a heat pump
+- a cement kiln and a paper machine
+- a steel mill and a refinery tank farm
+= Both are available from OpenML and used throughout the soft sensor literature.
+
+I+: Benchmark datasets rarely contain the true value of the target, only its measurement.
+= That is why the book adds simulated cases with known truth.

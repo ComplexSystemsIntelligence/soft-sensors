@@ -1,0 +1,49 @@
+{
+  "title": "Soft Sensors in Practice: A Lifecycle Methodology with Python",
+  "upload_type": "publication",
+  "publication_type": "book",
+  "version": "1.0.0",
+  "description": "<p>An open-access book on soft sensors – models that estimate hard-to-measure quality variables from routine process measurements – and on everything that makes them work in industry: process data and their preparation, laboratory alignment, input selection and sensor placement, data-driven, local, additive and hybrid models, data reconciliation and fusion, process-aware validation and prediction intervals, interpretability, deployment, monitoring with the applicability domain and control charts, adaptation, and an MLOps lifecycle methodology with soft sensor cards and model registries. Three simulated industrial cases with known truth (a debutaniser column, a polyethylene reactor in grade transitions and a spectroscopic blending step) run through the book. It comes with the open-source Python package pysoftsensor, nine interactive browser apps, seventeen Google Colab notebooks and self-check quizzes.</p>",
+  "notes": "The archive contains the complete Quarto source of the book, the compiled PDF and EPUB versions (release/), the interactive apps, the Colab notebooks and the teaching materials. The text is licensed under CC BY 4.0, the program code under the MIT licence. The companion package is at https://github.com/ComplexSystemsIntelligence/pysoftsensor. Supported by the National Research, Development and Innovation Office of Hungary (NKFIH), grant OTKA K 143482.",
+  "creators": [
+    {
+      "name": "Abonyi, János",
+      "affiliation": "University of Pannonia",
+      "orcid": "0000-0001-8593-1493"
+    },
+    {
+      "name": "Kummer, Alex",
+      "affiliation": "University of Pannonia",
+      "orcid": "0000-0002-6550-5101"
+    },
+    {
+      "name": "Hanzelik, Pál Péter",
+      "orcid": "0000-0002-4518-2915"
+    }
+  ],
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "soft sensor",
+    "inferential sensor",
+    "virtual sensor",
+    "process analytics",
+    "MLOps",
+    "data reconciliation",
+    "partial least squares",
+    "hybrid modelling",
+    "Python",
+    "textbook"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://complexsystemsintelligence.github.io/soft-sensors/",
+      "relation": "isSupplementTo"
+    },
+    {
+      "identifier": "https://github.com/ComplexSystemsIntelligence/pysoftsensor",
+      "relation": "isSupplementedBy"
+    }
+  ]
+}

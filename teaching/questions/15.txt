@@ -1,0 +1,80 @@
+# 15. Case Study: Melt Index in Grade Transitions
+
+@ sec-polymer-business
+E: What is the main business value of the melt index soft sensor in the polymer case?
++ shortening the time until the product of a grade transition can be switched to the prime silo
+- replacing all laboratory measurements
+- increasing the reactor temperature
+- reducing catalyst consumption
+= Every hour of waiting after the product is on specification is prime material sold as off-grade.
+
+I+: During a grade transition, the timing of the melt index estimate matters more than its level.
+= The level is corrected by the bias update; wrong dynamics cause wrong switching decisions.
+
+@ sec-polymer-model
+E: Which model does the polymer case study use?
++ the semi-mechanistic model: log MI linear in recipe variables filtered by residence-time mixing
+- a random forest on the raw recipe
+- a constant equal to the grade target
+- a neural network on the laboratory values only
+= Wrapped in a SoftSensor, the mixing runs identically in training and operation.
+
+@ sec-polymer-validation
+E: What does leave-one-grade-out validation test?
++ whether the sensor works for a grade it has never seen, as after the introduction of a new grade
+- whether the laboratory is accurate
+- whether the reactor is well mixed
+- whether forward chaining is possible
+= For the extreme grades it means extrapolation.
+
+I+: The hydrogen exponent learnt on some grades carries over to others because it is a property of the catalyst.
+= The structure makes the sensor transferable across grades.
+
+@ sec-polymer-operation
+E: How is the new catalyst batch handled in operation?
++ by the bias update, which follows the step in level within a few laboratory results
+- by retraining from scratch every hour
+- by ignoring it
+- by changing the mixing time constant
+= Without adaptation, the error grows and the bias stays.
+
+E: Why is the conformal interval conservative against the true melt index?
++ it is calibrated on residuals against the laboratory, which contain the laboratory's error
+- because it is always zero
+- because the model is linear
+- because the catalyst changed
+= Against the truth, which the laboratory only estimates, coverage exceeds the nominal value.
+
+@ sec-polymer-switching
+T: Which three on-specification times are compared for each transition?
++ when the true melt index enters the band and stays
++ when the soft sensor estimate enters the band and stays
++ when the second consecutive laboratory result within the band is reported
+- when the operator's shift ends
+= The difference between the laboratory and the soft sensor times is the lead.
+
+E: Which error of the switching decision matters most?
++ declaring the product on specification before it is, sending off-grade product to the prime silo
+- declaring it slightly late
+- a small bias within the band
+- a missing laboratory result
+= A combined rule confirms the soft sensor's decision with one targeted laboratory sample.
+
+I-: The soft sensor was ahead of the laboratory rule in every transition.
+= In one transition to the low-melt-index grade, a small bias in a tight band delayed it.
+
+@ sec-polymer-card
+T: Which limitations belong in the melt index sensor's card?
++ validated grades and melt index range
++ bias update required after a new catalyst batch
++ on-specification decisions confirmed by a laboratory result
+- the sensor is valid for any polymer
+= Limitations tell future owners where not to trust the sensor.
+
+@ sec-polymer-switching
+E: What combined switching rule does the chapter recommend?
++ the soft sensor triggers an extra laboratory sample when it predicts the product on specification, and one result confirms the switch
+- switch on the soft sensor estimate alone
+- wait for three consecutive routine laboratory results
+- switch at a fixed time after the recipe change
+= It combines the soft sensor's speed with the laboratory's reliability.

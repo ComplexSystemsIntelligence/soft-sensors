@@ -1,0 +1,81 @@
+# 5. Data-Driven Model Families
+
+@ sec-model-requirements
+T: Which properties does a soft sensor model need, according to the book?
++ handling collinearity
++ few parameters
++ sensible extrapolation
++ maintainability
+- maximal flexibility above all
+= Flexibility is secondary; a model must behave well on later data.
+
+@ sec-pls
+E: How does PLS choose its latent variables?
++ by maximising the covariance of the input projections with the target
+- by maximising the variance of the inputs alone
+- at random
+- by minimising the number of inputs
+= PCA maximises input variance; PLS looks at the target too.
+
+E: What does the one-standard-error rule select?
++ the smallest number of components whose validated error is within one standard error of the minimum
+- the number of components with the minimum training error
+- always one component
+- the largest number of components tested
+= It prefers simpler models when the difference is not significant.
+
+I+: The number of PLS components should be chosen by time-ordered validation.
+= Random cross-validation tends to choose too many components on autocorrelated data.
+
+@ sec-dynamic-models
+E: When are FIR (lagged-input) models useful?
++ when the target responds slowly, so past inputs carry information about the present quality
+- when all inputs are constant
+- when the target is categorical
+- when there is no laboratory delay
+= Lagged inputs approximate the dynamics without a full dynamic model.
+
+@ sec-nonlinear
+P: Match each model with its typical behaviour outside the training range.
+~ tree ensembles :: flat: they repeat the value at the edge of the data
+~ neural networks :: unpredictable
+~ linear models on physical features :: extrapolate along the assumed relation
+= Extrapolation matters because operation brings new operating points.
+
+I-: Nonlinear global models always outperform linear models in forward-chaining validation.
+= They need dense data; with few laboratory samples and drift, linear models on good features often win.
+
+@ sec-local-models
+E: What is a just-in-time (JIT) model?
++ a local model built for each query from the most similar historical samples
+- a model trained once a year
+- a model that predicts only at shift changes
+- a model without inputs
+= JIT and LW-PLS handle regimes and adapt by adding new data to the database.
+
+E: How does locally weighted PLS weight the training samples?
++ by a decreasing function of their distance from the query point
+- equally
+- by their time stamp only
+- by the laboratory delay
+= The locality parameter controls how fast the weights decrease.
+
+@ sec-additive
+E: What makes additive models interpretable?
++ the estimate is a sum of shape functions of single inputs, each of which can be plotted
+- they have no parameters
+- they are always linear
+- they use only one input
+= Splines with a penalty give smooth, inspectable shape functions.
+
+@ sec-model-comparison
+E: What did forward-chaining validation reveal in the model comparison of the column?
++ differences that random cross-validation hid, favouring models that extrapolate along the physics
+- that all model families are equally good
+- that trees extrapolate best
+- that the number of inputs does not matter
+= Random splits make flexible models look as good as or better than they are.
+
+@ sec-choosing-model
+I+: The simplest model that meets the acceptance criteria is usually the best choice for a soft sensor.
+= Simpler models are easier to validate, explain and maintain.

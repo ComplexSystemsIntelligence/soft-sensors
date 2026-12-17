@@ -1,0 +1,225 @@
+# Soft Sensors in Industrial Practice {#sec-practice}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+from scipy import stats
+from sklearn.compose import TransformedTargetRegressor
+import pysoftsensor as pss
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+sensor = pss.SoftSensor(TransformedTargetRegressor(pss.models.PLSRegressor(), func=np.log,
+                                                   inverse_func=np.exp),
+                        INPUTS, window="30min").fit(dev.process, lab)
+run = pss.simulate_operation(sensor, ops.process, ops.lab, adapt="bias")
+```
+
+::: {.roadmap}
+Methods decide whether a soft sensor can work; organisations decide whether it does. This chapter looks
+at soft sensors as an industrial practice: where they create value and how that value can be estimated
+before a project starts, what the market for soft sensor technology looks like and why its size is hard to
+pin down, how to choose between vendor tools and open-source development, which skills a soft sensor team
+needs, and which mistakes recur. It closes with a checklist for starting a soft sensor programme.
+
+**By the end of the chapter, the reader** will be able to estimate the economic value of a soft sensor from
+the reduction of quality variability; compare a soft sensor with the information available without it;
+weigh vendor and open-source tools; describe the skills of a soft sensor team; and recognise common
+failure patterns of industrial soft sensor projects.
+:::
+
+## Where the value comes from {#sec-value}
+
+A soft sensor creates value in three ways:
+
+- **Tighter control of quality.** A product whose quality is known continuously, rather than three times a
+  day, can be controlled with less variability; less variability allows the operating point to move closer
+  to the specification limit – less giveaway of expensive components, less energy, more throughput.
+- **Fewer losses in transients.** Grade changes, start-ups and disturbances are shortened and their
+  off-specification product reduced (@sec-polymer-switching).
+- **Cheaper and more reliable measurement.** A soft sensor backs up or checks an analyser
+  (@sec-column-triangle), reduces laboratory workload, or replaces a measurement that would be too
+  expensive to install.
+
+The first is usually the largest and can be estimated before the project. The **same-limit rule** of
+advanced process control benefit studies states it simply: if the operating point is kept $z$ standard
+deviations away from a specification limit to keep violations rare, reducing the standard deviation of the
+controlled quality from $\sigma_0$ to $\sigma_1$ allows the average to move closer to the limit by
+$z(\sigma_0 - \sigma_1)$ at the same violation rate. The value of the move follows from the plant's
+economics: the price of the component given away, the energy saved per unit of quality.
+
+## How much better is the information? {#sec-information}
+
+The standard deviation of the controlled quality depends on the controller, but its lower bound is set by
+the information the controller has. For the Pannon Column, three sources of information about the current
+butane content can be compared over the four months of operation: the last laboratory result, the last
+chromatograph reading, and the soft sensor.
+
+```{python}
+#| label: tbl-information
+#| tbl-cap: "Error of the information available about the current C4 content of the column's bottom product during four months of operation: the last reported laboratory result, the last chromatograph reading, and the soft sensor (bias update), against the true composition [mol %]."
+truth = ops.truth.C4_bottom.where(ops.truth.running)
+held_lab = ops.lab.drop_duplicates("result_time").set_index("result_time").value.sort_index()
+sources = {"last laboratory result": held_lab.reindex(truth.index, method="pad"),
+           "last chromatograph reading": ops.analyser.value.reindex(truth.index, method="pad"),
+           "soft sensor": run.timeline.yhat}
+mask = truth.notna()
+for v in sources.values():
+    mask &= v.notna()
+pd.DataFrame({k: {"RMSE": float(np.sqrt(((v - truth)[mask] ** 2).mean())),
+                  "bias": float((v - truth)[mask].mean())} for k, v in sources.items()}).T.round(3)
+```
+
+The last laboratory result is a poor estimate of the present: it is hours old and the process has moved. The
+chromatograph is much better, but it is a sampled measurement with its own drift and outages. The soft
+sensor, corrected by the laboratory, is the best of the three. This is the reason why inferentials are
+installed even where analysers exist: the controller acts on the immediate estimate, and the analyser and the
+laboratory keep it accurate.
+
+```{python}
+#| label: tbl-economics
+#| tbl-cap: "Illustrative economics of the same-limit rule: the shift of the average C4 content towards the specification limit allowed by reducing the standard deviation of the controlled quality, for a 1 % violation rate (z = 2.33), and its annual value under the stated assumptions. All economic inputs are assumptions for the example, not data of a real plant."
+z = stats.norm.ppf(0.99)
+assume = {"bottom product flow [t/h]": 40, "operating hours per year": 8400,
+          "value of 0.1 mol % C4 moved to the bottoms [€/t]": 0.6}
+rows = {}
+for s0, s1 in [(0.20, 0.10), (0.20, 0.06), (0.10, 0.06)]:
+    shift = z * (s0 - s1)
+    value = shift / 0.1 * assume["value of 0.1 mol % C4 moved to the bottoms [€/t]"] \
+        * assume["bottom product flow [t/h]"] * assume["operating hours per year"]
+    rows[f"σ {s0:.2f} → {s1:.2f}"] = {"shift of average [mol %]": shift, "value [k€/year]": value / 1e3}
+pd.DataFrame(rows).T.round(2)
+```
+
+The numbers in @tbl-economics are assumptions, chosen only to show the arithmetic; the structure is what
+matters. A benefit study multiplies three factors – the variability reduction the better information
+allows, the distance to the limit that the reduction frees, and the value of that distance – and each must be
+checked with the plant's own data and economics. The browser application lets the reader vary them.
+
+{{< app soft-sensor-economics title="Soft sensor economics: the same-limit rule" height=560 >}}
+
+## The market {#sec-market}
+
+Soft sensor technology is sold in several forms: as modules of advanced process control suites (Aspen IQ,
+Honeywell's Profit Sensor Pro, Yokogawa's Exarqe, Emerson's DeltaV Neural and others; @sec-architectures),
+as part of industrial analytics and digital twin platforms, as engineering services, and – in
+pharmaceutical and food production – as chemometric software for spectroscopic analysers. Market research
+firms estimate the size of this market, but their figures differ widely. One report valued the soft sensor
+market at about USD 2.4 billion in 2025, growing at about 12 % a year to 2035 [@mrfr2025]; another valued
+the soft and virtual sensor market at about USD 1.2 billion in the same year, with a similar growth rate
+[@wiseguy2025]. A factor of two between estimates is typical of a market whose boundaries are unclear: is a
+soft sensor inside an APC licence, a digital twin or an analyser's software counted, and how are services
+valued? The agreement on growth is more informative than the level: demand rises with digitalisation,
+analyser costs and the pressure to run closer to limits.
+
+## Vendor tools or open source? {#sec-tools}
+
+| Consideration | Vendor APC module | Open-source development (this book) |
+|---|---|---|
+| integration with control system | native | through OPC UA, MQTT, REST |
+| modelling methods | those of the tool | any; newest methods available |
+| support and liability | vendor contract | own team or service partner |
+| transparency | varies | full: code, data, validation |
+| lifecycle tooling | built in, tool-specific | to be built (registry, monitoring, CI) |
+| cost | licences | engineering effort |
+
+: Vendor tools and open-source development of soft sensors. {#tbl-tools}
+
+The choice is rarely either–or. A common pattern is to develop and validate sensors with open tools – where
+methods, validation and documentation are transparent – and to deploy them in the vendor environment that
+runs the plant's control, exporting the model (ONNX, coefficients) and re-implementing the features with a
+skew test (@sec-one-object). The open-source Python ecosystem offers general machine learning
+[@pedregosa2011], streaming learning [@montiel2021], conformal prediction [@taquet2022] and chemometrics
+[@pyphi]; `pysoftsensor` adds what is specific to soft sensors – laboratory alignment, process-aware
+validation, monitoring and the lifecycle objects of this book.
+
+## The team {#sec-team}
+
+A soft sensor project needs process knowledge, data skills and operations experience, rarely found in one
+person. The process or control engineer of the unit knows what the sensor is for, what the measurements mean
+and which data are trustworthy; the data scientist knows the methods and the pitfalls of validation; the
+automation engineer knows the interfaces and the control system; operators and laboratory staff know how the
+data were made. In the questionnaire survey of Japanese chemical companies by @kano2010, model maintenance
+came out as the most important issue concerning soft sensors – a task that needs all of these skills,
+long after the developer has moved on. Training engineers in the methods and data scientists in the process,
+and documenting each sensor so that its successor owners can maintain it (@sec-card), is the most durable
+investment of a soft sensor programme.
+
+## Recurring mistakes {#sec-mistakes}
+
+Industrial experience and the literature [@kadlec2009; @kano2010; @yeo2023] point to the same failure
+patterns:
+
+- **Random cross-validation** on time-correlated data, which makes every model look excellent
+  (@sec-splits).
+- **Misaligned laboratory data**: results matched to the time they were reported instead of sampled
+  (@sec-alignment).
+- **Training–serving skew**: features computed differently online (@sec-one-object).
+- **No owner and no monitoring**: the sensor degrades for months before anyone notices.
+- **Adaptation without diagnosis**: a bias update that hides an instrument fault (@sec-masking).
+- **Complexity without benefit**: a deep network where a log-PLS model is as accurate and easier to
+  maintain (@sec-choosing-model).
+- **Value not stated**: a sensor without a business case loses its sponsor at the first problem.
+
+::: {.method}
+**Starting a soft sensor programme.**
+
+1. List candidate quality variables with their measurement situation and the value of knowing them better;
+   estimate the value with the same-limit rule or the transient losses.
+2. Start with one or two sensors where value is clear and data are good; follow the lifecycle of
+   @sec-mlops completely.
+3. Decide on tools: develop transparently, deploy where the control runs; test for skew.
+4. Build the team: an owner per sensor, data and automation skills, training both ways.
+5. Review the portfolio yearly: value delivered, sensors to retire, sensors to add.
+:::
+
+::: {.prompts}
+- *"Help me prepare a benefit estimate for a soft sensor on [unit]: which data do I need, how do I estimate
+  the current variability of [quality], and how do I value moving the average closer to the limit? Ask me
+  for the plant numbers rather than assuming them."*
+- *"Compare deploying a scikit-learn soft sensor through ONNX inside our control system with running it as a
+  Python service connected through OPC UA. List the risks of each."*
+:::
+
+## Summary {#sec-practice-summary}
+
+- Soft sensors create value through tighter quality control, shorter transients and cheaper, more reliable
+  measurement; the first is usually the largest.
+- The same-limit rule turns a reduction of variability into a shift of the operating point and money.
+- On the column, the soft sensor is a far better estimate of the present than the last laboratory result,
+  and better than the last analyser reading.
+- Market estimates differ by a factor of two; growth estimates agree.
+- Vendor and open-source tools are complementary; skills and ownership matter more than tools.
+- Recurring mistakes are known – and avoidable.
+
+## Review questions {.unnumbered}
+
+1. Explain the same-limit rule and the assumptions behind it.
+2. Why is the last laboratory result a poor estimate of the current quality?
+3. Why do estimates of the soft sensor market differ so much?
+4. What are the advantages of developing with open tools and deploying in a vendor environment?
+5. Which skills does a soft sensor team need, and why are they rarely found in one person?
+
+## Exercises {.unnumbered}
+
+1. **Benefit study.** For a process you know, estimate the current variability of a quality variable and the
+   value of halving it, stating every assumption.
+2. **Violation rate.** Repeat the economics table for violation rates of 0.1 % and 5 %. How does the value
+   depend on the chosen rate?
+3. **Holding the analyser.** During the chromatograph outages of the column, compare the last analyser
+   reading with the soft sensor.
+4. **Mistake hunt.** Take a published soft sensor case study and check it against the list of recurring
+   mistakes. Which can you rule out from the paper, and which not?
+
+## Further reading {.unnumbered}
+
+@kim2013 report the long-term industrial use and economic impact of just-in-time soft sensors in inferential
+control; @kano2010 survey process control practice in Japan; @yeo2023 give a status report and
+recommendations on just-in-time soft sensors. @kadlec2009 and @lawrence2024 review data-driven soft sensors
+and industrial machine learning for sensing and control.

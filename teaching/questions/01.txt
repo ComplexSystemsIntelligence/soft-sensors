@@ -1,0 +1,81 @@
+# 1. What a Soft Sensor Does
+
+@ sec-measurement-gap
+E: What is the measurement gap that soft sensors close?
++ quality variables are measured rarely, late or expensively, while routine process variables are measured frequently and cheaply
+- process variables are measured less often than laboratory results
+- online analysers are always more accurate than the laboratory
+- historians store too few tags
+= The laboratory measures a few times a day with a delay of hours; temperatures, pressures and flows arrive every few seconds.
+
+I+: A laboratory result typically becomes available hours after the sample was taken.
+= The analysis and the entry into the laboratory system take time; this delay matters for alignment and adaptation.
+
+@ sec-roles
+T: Which of the following are typical roles of a soft sensor?
++ filling the gaps between laboratory results
++ backing up an online analyser during outages
++ providing a controlled variable for inferential control
+- replacing the basic regulatory control loops
+= The requirements grow with the role: a sensor used in control must meet stricter criteria than one displayed for information.
+
+I-: The requirements on a soft sensor are the same whatever its role.
+= A sensor that feeds a controller needs stricter accuracy, reliability and fail-safe behaviour than one shown on a display.
+
+@ sec-types
+P: Match each soft sensor type with its description.
+~ first-principles :: built from balances, kinetics and thermodynamics
+~ data-driven :: learnt from historical process and laboratory data
+~ hybrid :: physics gives the structure, data give parameters or corrections
+= Most industrial soft sensors are data-driven or hybrid.
+
+E: When is a dynamic soft sensor needed rather than a static one?
++ when the quality responds to the inputs with delays and time constants comparable to the sampling of the data
+- whenever there are more than ten inputs
+- only when the model is a neural network
+- when the laboratory samples once a day
+= Static models assume that the quality depends only on the current (averaged) inputs.
+
+@ sec-lifecycle
+E: Where does most of the effort of a soft sensor project lie, according to the book?
++ outside the model: data preparation, validation, deployment, monitoring and maintenance
+- in choosing the most flexible model family
+- in tuning the hyperparameters of the model
+- in writing the user interface
+= The book follows a lifecycle adapted from CRISP-ML(Q), in which modelling is one phase of six.
+
+I+: The book's lifecycle is adapted from the CRISP-ML(Q) process model.
+= CRISP-ML(Q) adds deployment, maintenance and quality assurance to CRISP-DM.
+
+@ sec-running-cases
+P: Match each running case with its target variable.
+~ Pannon Column :: butane content of the bottom product
+~ Pannon Polymer :: melt index of polyethylene
+~ Pannon Spectra :: analyte concentration of a blend
+= All three are simulators that return the true value as well as the measured data.
+
+E: Why does the book use simulated plants rather than only real data?
++ because a simulator returns the true quality, so methods can be judged against what really happened
+- because real plant data are never available
+- because simulated data have no noise
+- because simulators make every model accurate
+= Real plants only offer the laboratory, which has its own error; the simulators add known truth and planted events.
+
+@ sec-first-sensor
+E: What does random cross-validation do to the apparent accuracy of a soft sensor on time-ordered data?
++ it overstates it, because neighbouring samples in training and test sets are almost identical
+- it understates it
+- it gives exactly the accuracy in operation
+- it has no effect for linear models
+= Time-ordered validation and, ultimately, operation tell the truth.
+
+I-: A high R² in random cross-validation guarantees good performance in operation.
+= Operation brings later data, new operating points and drift that random splits do not represent.
+
+@ sec-package-tour
+E: What is a `SoftSensor` object in pysoftsensor?
++ one object holding the input definition, the model, the interval and the applicability domain, used both in development and in operation
+- a plotting function
+- a database connection
+- a type of neural network
+= The same object builds the training table, predicts in batch and runs online.

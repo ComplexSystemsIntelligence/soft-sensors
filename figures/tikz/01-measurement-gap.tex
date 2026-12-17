@@ -1,0 +1,30 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=0.6cm, y=1cm]
+  \draw[-{Stealth[length=2.2mm]}, ink, line width=0.8pt] (0,0) -- (25,0) node[right, font=\small]{time [h]};
+  \foreach \t in {0,4,...,24}{\draw[muted] (\t,0.08) -- (\t,-0.08) node[below, font=\scriptsize]{\t};}
+  % online measurements
+  \node[font=\scriptsize\bfseries, anchor=east, text=cA] at (-0.3,0.9) {historian};
+  \foreach \t in {0,0.25,...,24}{\fill[cA!70] (\t,0.9) circle[radius=0.8pt];}
+  \node[pe/note, anchor=west] at (0,1.2) {every few minutes: temperatures, pressures, flows};
+  % analyser
+  \node[font=\scriptsize\bfseries, anchor=east, text=cC] at (-0.3,1.75) {analyser};
+  \foreach \t in {0,0.5,...,9.5,15,15.5,...,24}{\fill[cC] (\t,1.75) circle[radius=1.1pt];}
+  \draw[cC, line width=0.6pt, dashed] (10,1.75) -- (14.5,1.75);
+  \node[pe/note, anchor=south, text=cC] at (12.2,1.8) {out of service};
+  % laboratory
+  \node[font=\scriptsize\bfseries, anchor=east, text=cB] at (-0.3,2.6) {laboratory};
+  \foreach \t/\d in {6/8.6,14/17.2,22/24.4}{
+    \fill[cB] (\t,2.6) circle[radius=2.4pt];
+    \draw[-{Stealth[length=1.6mm]}, cB, line width=0.6pt] (\t,2.6) to[bend left=35] (\d,2.6);
+    \draw[cB, line width=0.9pt] (\d,2.48) -- (\d,2.72);}
+  \node[pe/note, anchor=west, text=cB] at (0,2.95) {sample taken (dot) and result available (tick): three a day, hours late};
+  % soft sensor
+  \node[font=\scriptsize\bfseries, anchor=east, text=cD] at (-0.3,3.7) {soft sensor};
+  \fill[cD!15] plot[domain=0:24, samples=120, smooth] (\x, {3.7+0.18*sin(\x*38)+0.07*sin(\x*160)+0.12})
+     -- plot[domain=24:0, samples=120, smooth] (\x, {3.7+0.18*sin(\x*38)+0.07*sin(\x*160)-0.12}) -- cycle;
+  \draw[cD, line width=1.2pt, domain=0:24, samples=200, smooth] plot (\x, {3.7+0.18*sin(\x*38)+0.07*sin(\x*160)});
+  \node[pe/note, anchor=west, text=cD] at (0,4.15) {continuous estimate with its uncertainty; laboratory results check and update it};
+\end{tikzpicture}
+\end{document}

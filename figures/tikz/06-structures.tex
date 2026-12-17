@@ -1,0 +1,36 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{fp/.style={pe/step, text width=22mm, minimum height=9mm, font=\scriptsize, fill=pelight},
+           dd/.style={pe/step, text width=22mm, minimum height=9mm, font=\scriptsize, draw=cD, fill=cD!10},
+           ttl/.style={font=\footnotesize\bfseries, text=peblue, anchor=west},
+           io/.style={font=\scriptsize, text=ink}}
+  % (a) parallel
+  \node[ttl] at (-0.6,2.3) {(a) parallel: physics + correction};
+  \node[io] (x1) at (0,1) {$\mathbf{x}$};
+  \node[fp] (f1) at (2.3,1.6) {first-principles\\model $f(\mathbf{x})$};
+  \node[dd] (g1) at (2.3,0.4) {data model\\$g(\mathbf{x})$ of residual};
+  \node[circle, draw=peblue, inner sep=1pt, font=\scriptsize] (s1) at (4.3,1) {$+$};
+  \node[io] (y1) at (5.2,1) {$\hat y$};
+  \draw[pe/thin] (x1) |- (f1); \draw[pe/thin] (x1) |- (g1);
+  \draw[pe/thin] (f1) -| (s1); \draw[pe/thin] (g1) -| (s1); \draw[pe/thin] (s1) -- (y1);
+  % (b) serial
+  \node[ttl] at (6.0,2.3) {(b) serial: data model gives parameters};
+  \node[io] (x2) at (6.5,1) {$\mathbf{x}$};
+  \node[dd] (g2) at (8.6,0.4) {data model\\$\boldsymbol\theta = g(\mathbf{x})$};
+  \node[fp] (f2) at (8.6,1.6) {first-principles\\model $f(\mathbf{x};\boldsymbol\theta)$};
+  \node[io] (y2) at (10.8,1.6) {$\hat y$};
+  \draw[pe/thin] (x2) |- (f2); \draw[pe/thin] (x2) |- (g2);
+  \draw[pe/flow, draw=cD] (g2) -- node[right, font=\tiny, text=cD]{$\boldsymbol\theta$} (f2);
+  \draw[pe/thin] (f2) -- (y2);
+  % (c) semi-mechanistic features
+  \node[ttl] at (-0.6,-0.9) {(c) semi-mechanistic: physics transforms the inputs, data estimate the parameters};
+  \node[io] (x3) at (0,-2.0) {$\mathbf{x}$};
+  \node[fp, text width=36mm] (f3) at (2.8,-2.0) {known structure: mixing filter,\\balances, compensations};
+  \node[dd, text width=30mm] (g3) at (6.9,-2.0) {linear model in\\transformed inputs};
+  \node[io] (y3) at (9.2,-2.0) {$\hat y$};
+  \draw[pe/thin] (x3) -- (f3); \draw[pe/flow] (f3) -- node[above, font=\tiny, text=ink]{$\boldsymbol\phi(\mathbf{x})$} (g3); \draw[pe/thin] (g3) -- (y3);
+  \node[pe/note, anchor=north] at (6.9,-2.6) {coefficients = physical parameters};
+\end{tikzpicture}
+\end{document}

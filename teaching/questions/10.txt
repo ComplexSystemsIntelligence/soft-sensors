@@ -1,0 +1,85 @@
+# 10. Deployment: From Notebook to Plant
+
+@ sec-what-changes
+T: What does operation require from a soft sensor that development did not?
++ computing the estimate every cycle from the data available now
++ reliability and defined behaviour on bad inputs
++ interfaces to the control system, historian and laboratory system
++ an owner
+- a higher R² than in validation
+= In operation a soft sensor is a service, not a function applied to a table.
+
+@ sec-architectures
+P: Match each deployment architecture with a typical property.
+~ vendor APC environment :: native integration, modelling options of the tool
+~ server in the plant network :: any model, integration and reliability are the deployer's task
+~ edge device :: close to the process, low latency, works when the network is down
+= The choice depends on the model, the integration and the reliability needed.
+
+@ sec-one-object
+E: What is training–serving skew?
++ features computed differently online than in training
+- a model that is too large for the server
+- a difference between two laboratories
+- the delay of the laboratory
+= It is silent: the estimate looks plausible but is biased or noisy.
+
+E: How does pysoftsensor prevent training–serving skew?
++ one SoftSensor object holds the input definition and computes the training table, batch estimates and online estimates
+- by retraining every minute
+- by using only one input
+- by disabling the averaging window
+= A replay test proves online and batch estimates agree.
+
+I+: A freshly started online runner needs a warm-up period before its buffer spans the averaging window.
+= During warm-up its output should be flagged.
+
+@ sec-interfaces
+P: Match each interface with its role.
+~ OPC UA :: reading and writing tags with quality flags and time stamps
+~ MQTT :: lightweight publish–subscribe messaging for edge devices
+~ REST :: exposing the sensor to other applications as a web service
+~ ONNX :: portable model format for environments without Python
+= With ONNX, the feature computations must be reimplemented and tested for skew.
+
+I+: A soft sensor should read the quality flag of every input value and treat bad values as missing.
+= OPC UA delivers a quality status with each value.
+
+@ sec-fail-safe
+E: What is the most important rule of fail-safe behaviour?
++ a bad estimate must look bad: every output carries a quality flag downstream systems understand
+- the estimate must always be written, whatever its quality
+- the sensor should restart itself every hour
+- operators should not see the quality flag
+= Controllers, displays and historians must recognise a bad estimate.
+
+E: What should a soft sensor do when an input is frozen?
++ hold the last good estimate for a limited time and flag it, then mark the output bad
+- continue as if nothing happened
+- extrapolate the input linearly forever
+- shut down the plant
+= The behaviour is agreed with the users before commissioning.
+
+@ sec-commissioning
+E: What is shadow mode?
++ running the sensor online with its output archived but neither displayed nor used
+- running the sensor only at night
+- running two copies of the controller
+- hiding the sensor from the developer
+= It reveals skew and data problems without risk.
+
+T: Which stages belong to commissioning, in order of increasing risk?
++ shadow mode
++ comparison with laboratory and analyser
++ operator display
++ use in control
+- deletion of the laboratory schedule
+= Release in the registry completes commissioning.
+
+@ sec-one-object
+E: What does the replay test of a deployment compare?
++ the online runner's estimates, fed sample by sample, with the batch estimates of the original object
+- two different models
+- the laboratory with the analyser
+- training and validation errors
+= After warm-up, the two must agree to numerical precision.

@@ -1,0 +1,154 @@
+# Soft Sensors beyond Process Plants {#sec-beyond}
+
+::: {.roadmap}
+The soft sensor idea – estimate what you cannot measure from what you can, with a model – is older than
+its name in the process industries and reaches far beyond them. This chapter surveys four other fields
+in which the methodology of this book applies with small changes: discrete manufacturing and human work,
+vehicles and mobile machines, buildings and utilities, and bioprocesses. For each it names what is
+estimated, what is different about the data, and which of the earlier chapters carry over unchanged. It
+ends with the edge devices on which many of these sensors run.
+
+**By the end of the chapter, the reader** will be able to recognise soft sensor problems outside process
+plants; describe how event data, vibration signals and building data differ from process historian data;
+and transfer the lifecycle methodology of the book to such applications.
+:::
+
+## What carries over {#sec-what-carries-over}
+
+Every soft sensor in this book has the same anatomy: an inexpensive, frequent, indirect measurement; an
+expensive, rare or impossible reference; and a model in between, which must be validated on later data,
+deployed with the same computations it was trained with, monitored against the reference when it is
+available and maintained as conditions change. None of this is specific to distillation columns or
+reactors. What changes from field to field is the nature of the signals – events instead of slowly varying
+measurements, vibrations sampled at kilohertz, building data with weekly and seasonal patterns, biological
+variability – and therefore the feature engineering, the dynamics and the reference.
+
+| Field | Estimated quantity | Inputs | Reference | What differs |
+|---|---|---|---|---|
+| manufacturing lines | activity times, operator performance, faults | fixture sensors, positions, PLC events | time studies, product records | event data, human variability |
+| vehicles | road quality, loads, tyre forces | accelerometers, gyroscopes, CAN bus | expert labels, instrumented tests | high-frequency signals, classification |
+| buildings and utilities | flows, energy use, sensor faults | temperatures, valve positions, meters | portable meters, metering campaigns | weather, occupancy, seasonality |
+| bioprocesses | biomass, substrate, product titre | off-gas, pH, dissolved oxygen, feeds, spectra | off-line assays | batch dynamics, biological variability |
+
+: Soft sensors outside the process industries. {#tbl-beyond}
+
+## Manufacturing lines and human work {#sec-manufacturing}
+
+In assembly, the quantity that is hard to measure is often a time: how long an operator needs for each
+activity on a product of a given complexity. @ruppert2018 built a software sensor for activity-time
+monitoring in a wire-harness manufacturing process. Fixture sensors and an indoor positioning system record
+where operators are and which product they work on; merged with product data, they feed an activity-time
+model whose parameters are estimated recursively. Because the estimation problem can be ill-conditioned and
+raw sensor data poor, constraints on the parameters make the sensor robust – the same idea as the
+constrained recursive estimation of blending systems [@abonyi2019] and the physics checks of
+@sec-physics-check. The tracked parameters then serve as performance indicators and fault signals.
+
+What differs from a process plant is the data: **events** (a fixture closed, a product entered a station)
+rather than sampled signals, and the variability of human work. Feature engineering turns event streams into
+durations and counts; validation must respect the grouping of data by operator and product type, much as
+the column's data were split by time (@sec-splits).
+
+## Vehicles and mobile machines {#sec-vehicles}
+
+Vehicles are full of soft sensors – estimates of slip, tyre forces, loads, battery state – and their
+vibrations carry information about the road. @nagy2023 developed a low-cost, multi-sensor road quality
+monitoring system for passenger cars: accelerometers and gyroscopes at several points of the vehicle,
+signals resampled by spatial frequency to remove the dependence on speed, features from the power spectrum
+and principal component analysis, and a decision-tree classifier assigning road sections to four quality
+classes, tested on real roads. The study also examined how much the sensors on the axle add to those in the
+cabin – the sensor placement question of @sec-placement in a new setting.
+
+Vibration soft sensors share a toolbox: windowing, spectral and wavelet features, order tracking, and
+increasingly deep networks trained on raw signals. The Python package of Bosch Research for vibrational soft
+sensors is an example of tooling specific to this domain [@softsensorbosch]. The lifecycle steps of this
+book – forward validation, deployment with identical feature code, monitoring of the input distribution –
+apply unchanged; the applicability domain is computed on the spectral features.
+
+## Buildings and utilities {#sec-buildings}
+
+Building automation systems measure temperatures and valve positions everywhere but flows and energies
+rarely. **Virtual sensors** estimate the missing quantities – a water flow from a valve position and a
+pressure difference, a cooling load from temperatures – and serve as back-ups for faulty physical sensors.
+@li2011virtual reviewed virtual sensing in building systems, from physical to data-driven models.
+Wastewater treatment is a similar field with a longer tradition of soft sensors: @haimi2013 survey
+data-derived soft sensors for biological treatment plants, where nutrients, sludge properties and effluent
+quality are estimated from online measurements of flows, oxygen and redox potential.
+
+The data of buildings and utilities are dominated by **weather and use**: daily and weekly patterns,
+seasons, holidays. A validation that does not span a full season is optimistic (@sec-nonstationarity), and a
+sensor trained in winter needs an applicability domain that warns in summer.
+
+## Bioprocesses {#sec-bioprocesses}
+
+Fermentations and cell cultures were among the first applications of soft sensors: biomass, substrate and
+product concentrations are measured off-line, hours apart, while off-gas composition, oxygen uptake, base
+addition and increasingly spectra are measured online. @luttmann2012 give a status report and
+recommendations for soft sensors in bioprocessing, and simulated industrial-scale benchmarks such as that of
+@goldrick2019 allow methods to be compared on realistic data. A recent fermentation soft sensor combined
+drift-triggered retraining with an MLOps pipeline [@mlopssoft2025].
+
+Bioprocess data come in **batches**: each run is a short trajectory from inoculation to harvest, and the
+natural unit of validation is the batch, not the sample – leave-batch-out validation instead of forward
+chaining within a run. Hybrid models built on mass balances (@sec-hybrid) are especially effective, because
+the balances hold in every batch while the kinetics vary.
+
+## At the edge {#sec-edge}
+
+Many of these sensors run where the data are produced: on a vehicle's control unit, a building controller or
+an industrial edge computer [@shi2016]. Edge deployment brings constraints – memory, computing power,
+intermittent connectivity – and benefits: low latency, local operation when the network is down, and no need
+to move raw high-frequency data. @hanzelik2022 described an edge-computing framework for the whole lifecycle
+of industrial software sensors, with model development and version control in the cloud and estimation at the
+edge. The deployment chapter's rules (@sec-deployment) apply with more force: one definition of the features
+for training and operation, a replay test, defined fail-safe behaviour – and, for fleets of devices, a
+registry that knows which version runs where.
+
+::: {.method}
+**Transferring the methodology to a new field.**
+
+1. Identify the reference: what is measured rarely, expensively or not at all, and how it is labelled.
+2. Characterise the inputs: sampled or event data, frequency, dynamics, patterns of use and weather.
+3. Choose the validation unit: time blocks, batches, operators, vehicles or buildings – whatever the sensor
+   must generalise across.
+4. Keep the lifecycle: one feature definition, validated intervals, monitoring of inputs and residuals,
+   versioning and ownership.
+:::
+
+::: {.prompts}
+- *"We want to estimate [quantity] in [machine or building] from [available signals]. Map this to a soft
+  sensor problem: reference, inputs, features, validation unit, and the main risks."*
+- *"Write Python code that resamples vehicle acceleration signals by distance travelled instead of time and
+  computes power-spectrum features for a road-quality classifier."*
+:::
+
+## Summary {#sec-beyond-summary}
+
+- The soft sensor anatomy – indirect measurement, rare reference, validated model – appears in manufacturing,
+  vehicles, buildings, utilities and bioprocesses.
+- Event data, high-frequency vibrations, weather-driven building data and batch bioprocesses need their own
+  features and validation units.
+- Activity-time sensors on production lines and road-quality sensors on vehicles are examples from the
+  authors' own work.
+- Edge deployment makes the rules of deployment and versioning stricter, not looser.
+
+## Review questions {.unnumbered}
+
+1. What are the inputs and the reference of a road-quality soft sensor?
+2. Why must a bioprocess soft sensor be validated by leaving out whole batches?
+3. What makes building data different from process historian data?
+4. Which steps of the soft sensor lifecycle are the same on an edge device as on a server?
+
+## Exercises {.unnumbered}
+
+1. **A soft sensor charter.** Write a charter (@sec-column-charter) for a virtual flow sensor in a building's
+   heating system.
+2. **Batch validation.** Explain how `BlockedTimeSplit` would have to be replaced for a fermentation soft
+   sensor, and write a grouped splitter for scikit-learn.
+3. **Speed independence.** Simulate a road profile and a vehicle as a mass–spring–damper system driven at two
+   speeds, and show that spectra over spatial frequency coincide while spectra over time do not.
+
+## Further reading {.unnumbered}
+
+@ruppert2018 and @nagy2023 present the manufacturing and vehicle examples of this chapter; @li2011virtual
+review virtual sensors in buildings, @haimi2013 soft sensors in wastewater treatment, and @luttmann2012 in
+bioprocessing. @shi2016 and @hanzelik2022 cover edge computing.

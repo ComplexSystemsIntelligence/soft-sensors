@@ -1,0 +1,83 @@
+# 18. Soft Sensors in Industrial Practice
+
+@ sec-value
+T: In which ways does a soft sensor create value?
++ tighter control of quality
++ fewer losses in transients
++ cheaper and more reliable measurement
+- higher licence fees
+= The first is usually the largest.
+
+S: The standard deviation of a controlled quality falls from 0.20 to 0.10. At a violation rate with z = 2.33, by how much can the mean move closer to the limit?
+> 0.233 ± 0.002
+= z(σ0 − σ1) = 2.33 × 0.10 = 0.233.
+
+E: What does the same-limit rule assume?
++ the violation probability is kept the same while the variability is reduced
+- the specification limit is moved
+- the variability stays the same
+- the product price doubles
+= The mean is kept z·σ away from the limit.
+
+@ sec-information
+E: Why is the last laboratory result a poor estimate of the current quality?
++ it is hours old and the process has moved since the sample was taken
+- the laboratory is always biased
+- it has no time stamp
+- it is measured in other units
+= On the column, the soft sensor was a far better estimate of the present.
+
+@ sec-market
+E: What does the difference between market size estimates for soft sensors mainly reflect?
++ unclear boundaries of the market: what counts as a soft sensor and how services are valued
+- an error in one report's arithmetic
+- that the market is shrinking
+- that no soft sensors are sold
+= The estimates agree better on growth than on level.
+
+@ sec-tools
+E: What is a common pattern combining vendor tools and open-source development?
++ develop and validate transparently with open tools, deploy in the vendor environment that runs the control, and test for skew
+- use only spreadsheets
+- deploy from a notebook on a laptop
+- avoid any validation
+= Exported models (ONNX, coefficients) need re-implemented features and a skew test.
+
+@ sec-team
+E: Which issue did Kano and Ogawa's survey of Japanese chemical companies identify as the most important concerning soft sensors?
++ model maintenance
+- the price of computers
+- the lack of historians
+- the colour of displays
+= Maintenance needs process, data and automation skills long after the developer has moved on.
+
+T: Which skills does a soft sensor team need?
++ process knowledge
++ data science
++ automation and interfaces
++ operations and laboratory experience
+= Rarely found in one person.
+
+@ sec-mistakes
+T: Which are recurring mistakes of industrial soft sensor projects?
++ random cross-validation on time-correlated data
++ laboratory results matched to their report time
++ training–serving skew
++ no owner and no monitoring
++ adaptation without diagnosis
+= All are avoidable.
+
+I-: A deep network is the best default choice for a new industrial soft sensor.
+= Complexity without benefit makes validation and maintenance harder.
+
+@ sec-market
+I+: Market research estimates of the soft sensor market differ by about a factor of two, but agree on a growth rate of roughly 12 % a year.
+= The level depends on definitions; growth follows digitalisation and analyser costs.
+
+@ sec-information
+E: Why are inferentials installed even where online analysers exist?
++ the controller acts on the immediate estimate, while the analyser and laboratory keep it accurate
+- analysers are never accurate
+- inferentials need no maintenance
+- to avoid the laboratory
+= The soft sensor reacts to the process immediately; the analyser samples and has delays and outages.

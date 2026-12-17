@@ -1,0 +1,36 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{tr/.style={fill=cA!55, draw=white, line width=0.6pt}, te/.style={fill=cB!80, draw=white, line width=0.6pt},
+           gp/.style={fill=grid, draw=white, line width=0.6pt}, un/.style={fill=white, draw=grid, line width=0.6pt},
+           lbl/.style={font=\scriptsize, text=ink, anchor=east, align=right}}
+  \def\W{10}
+  % random K-fold
+  \node[lbl] at (-0.2,4.35) {random K-fold};
+  \foreach \i in {0,...,39}{\pgfmathsetmacro{\r}{mod(\i*7+3,5)}
+    \ifdim\r pt=0pt \fill[te] (\i*0.25,4.1) rectangle ++(0.25,0.5); \else \fill[tr] (\i*0.25,4.1) rectangle ++(0.25,0.5); \fi}
+  \node[pe/note, anchor=west] at (10.15,4.35) {test points interleaved with training points};
+  % blocked with gap
+  \node[lbl] at (-0.2,3.35) {blocked with gaps};
+  \fill[tr] (0,3.1) rectangle (4.0,3.6); \fill[gp] (4.0,3.1) rectangle (4.5,3.6);
+  \fill[te] (4.5,3.1) rectangle (6.5,3.6); \fill[gp] (6.5,3.1) rectangle (7.0,3.6); \fill[tr] (7.0,3.1) rectangle (10,3.6);
+  \node[pe/note, anchor=west] at (10.15,3.35) {gaps break autocorrelation; trains on the future};
+  % forward chaining
+  \foreach \k/\a/\b in {0/2/4, 1/4/6, 2/6/8, 3/8/10}{
+    \pgfmathsetmacro{\yy}{2.35-\k*0.62}
+    \fill[tr] (0,\yy) rectangle (\a,\yy+0.5); \fill[te] (\a,\yy) rectangle (\b,\yy+0.5);
+    \ifnum\k<3 \fill[un] (\b,\yy) rectangle (\W,\yy+0.5); \fi}
+  \node[lbl] at (-0.2,1.45) {forward chaining\\(expanding window)};
+  \node[pe/note, anchor=west, align=left] at (10.15,1.45) {trains on the past only,\\tests on the next block};
+  % operation holdout
+  \node[lbl] at (-0.2,-0.6) {operation-like hold-out};
+  \fill[tr] (0,-0.85) rectangle (6,-0.35); \fill[te] (6,-0.85) rectangle (10,-0.35);
+  \node[pe/note, anchor=west, align=left] at (10.15,-0.6) {replay with delays,\\monitoring and adaptation};
+  % axis + legend
+  \draw[-{Stealth[length=2mm]}, muted] (0,-1.15) -- (10.3,-1.15) node[right, font=\scriptsize, text=muted]{time};
+  \fill[tr] (0,-1.75) rectangle ++(0.4,0.3); \node[font=\scriptsize, anchor=west] at (0.45,-1.6) {training};
+  \fill[te] (2.0,-1.75) rectangle ++(0.4,0.3); \node[font=\scriptsize, anchor=west] at (2.45,-1.6) {test};
+  \fill[gp] (3.8,-1.75) rectangle ++(0.4,0.3); \node[font=\scriptsize, anchor=west] at (4.25,-1.6) {gap (unused)};
+\end{tikzpicture}
+\end{document}

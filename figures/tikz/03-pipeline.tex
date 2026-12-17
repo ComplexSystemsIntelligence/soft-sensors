@@ -1,0 +1,21 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 4mm]
+  \tikzset{st/.style={pe/step, text width=24mm, minimum height=12mm, font=\scriptsize}}
+  \node[pe/data, text width=17mm] (h) {\scriptsize historian};
+  \node[st, right=of h] (r) {\textbf{range check}\\physical limits};
+  \node[st, right=of r] (s) {\textbf{spikes}\\Hampel identifier};
+  \node[st, right=of s] (f) {\textbf{frozen values}\\and gaps};
+  \node[st, right=of f] (d) {\textbf{delays}\\cross-correlation};
+  \node[pe/data, text width=17mm, below=10mm of h, fill=cB!10, draw=cB] (l) {\scriptsize laboratory};
+  \node[st, right=of l, draw=cB] (g) {\textbf{gross errors}\\Hampel on results};
+  \node[st, right=of g, draw=cB] (t) {\textbf{time stamps}\\sampling time};
+  \node[st, right=of t, fill=pelight, text width=30mm] (a) {\textbf{alignment}\\window before sample,\\shifted by delay};
+  \node[st, right=of a, draw=cD, fill=cD!10] (tab) {\textbf{training table}\\one row per\\laboratory result};
+  \foreach \x/\y in {h/r,r/s,s/f,f/d,l/g,g/t,t/a,a/tab}{\draw[pe/flow] (\x) -- (\y);}
+  \draw[pe/flow] (d.south) -- ++(0,-0.25) -| ([xshift=4mm]a.north);
+  \node[st, above=6mm of s, draw=muted, text width=46mm] (k) {\textbf{process knowledge}: features such as pressure-compensated temperatures, log transforms, regimes};
+  \draw[pe/back] (k.east) -| ([xshift=-6mm]a.north);
+\end{tikzpicture}
+\end{document}

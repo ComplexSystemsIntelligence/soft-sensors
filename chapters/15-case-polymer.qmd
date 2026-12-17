@@ -1,0 +1,299 @@
+# Case Study: Melt Index in Grade Transitions {#sec-case-polymer}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
+from sklearn.linear_model import LinearRegression
+import pysoftsensor as pss
+pss.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+
+def logged(model):
+    return TransformedTargetRegressor(model, func=np.log, inverse_func=np.exp)
+
+polymer = pss.datasets.make_polymer()
+pdev, pops = polymer.split("2026-03-20")
+```
+
+::: {.roadmap}
+In a polyethylene plant the melt index decides whether the product is prime or off-grade, and grade
+transitions decide how much off-grade is made. This chapter follows the lifecycle of @sec-mlops on the
+Pannon Polymer reactor, with a question that turns accuracy into money: when does the product of a
+transition reach its new specification, and how much sooner does a soft sensor say so than the
+laboratory? It reuses the semi-mechanistic sensor of @sec-hybrid and adds what a production sensor
+needs: validation across grades, a new catalyst batch in operation, intervals in the logarithmic scale
+and a decision rule for switching the product to the prime silo.
+
+**By the end of the chapter, the reader** will be able to define the business case and acceptance
+criteria of a melt index soft sensor; validate a sensor across product grades; evaluate a soft sensor by
+the decisions it supports rather than by its RMSE alone; and discuss the risks of declaring a product on
+specification from an estimate.
+:::
+
+## The business case {#sec-polymer-business}
+
+The Pannon Polymer reactor (@sec-running-cases-appendix) produces four grades, A to D, whose melt indices span
+almost a decade, in a campaign that cycles A–B–C–D–C–B. The melt index is measured in the laboratory
+about every four hours, with a result one to one and a half hours later; its repeatability is about 4 %.
+During a grade transition the recipe – hydrogen and comonomer ratios, temperature – changes within an
+hour, but the product in the fluidised bed follows with the residence time of several hours
+(@sec-melt-index). Product made between the end of the old grade's and the start of the new grade's
+specification is off-grade and is sold at a discount.
+
+The conventional practice is to wait for laboratory confirmation – often two consecutive results within
+specification – before switching the product to the prime silo. Every hour of waiting after the product
+has actually reached specification is prime material sold as off-grade. The soft sensor's role is
+therefore to **support the switching decision during transitions**, and to give operators a continuous
+melt index between laboratory results. Acceptance criteria follow from this role: the sensor must track
+the transition dynamics (the timing matters more than the level, which the bias update corrects), it must
+not declare a product on specification much earlier than it is, and it must stay valid across grades and
+catalyst batches.
+
+## Data and model {#sec-polymer-model}
+
+The sensor is the semi-mechanistic model of @sec-semimechanistic: the logarithm of the melt index is a
+linear function of the recipe variables passed through the residence-time mixing filter of the reactor.
+Wrapped in a `SoftSensor` with the mixing as its feature function, the same computation runs in training
+and in operation.
+
+```{python}
+def mixed_inputs(df):
+    df = df.copy()
+    df["lnH2"] = np.log(df.H2_C2)
+    tau = (df.bed_mass / df.prod_rate.clip(lower=1)).rolling("1h").mean()   # residence time [h]
+    for c in ["lnH2", "C4_C2", "T_reactor"]:
+        df[c + "_mix"] = pss.prep.mixing_filter(df[c], tau)
+    return df
+
+MIXED = ["lnH2_mix", "C4_C2_mix", "T_reactor_mix"]
+sensor = pss.SoftSensor(logged(LinearRegression()), MIXED, window="10min", features=mixed_inputs,
+                        name="PE-MI", target="MI", unit="g/10 min").fit(pdev.process, pdev.lab)
+sensor
+```
+
+## Validation across grades {#sec-polymer-validation}
+
+A melt index sensor that is accurate on average but biased for one grade is useless for that grade. Two
+tests matter beyond forward chaining: the error **by grade**, and **leave-one-grade-out** validation,
+which trains without a grade and tests on it – the situation of a new grade introduced after the sensor
+was built.
+
+```{python}
+#| label: tbl-polymer-grades
+#| tbl-cap: "Validation of the melt index soft sensor by grade: relative RMSE (in the log scale, ≈ relative error) of the forward-chaining predictions of the development period, and of leave-one-grade-out predictions (trained on the other three grades)."
+T = sensor.table_.copy()
+T["grade"] = pdev.process.grade.reindex(T.sample_time, method="pad").to_numpy()
+fc = pss.validate.cross_val_predictions(sensor.model, T[MIXED], T.y,
+                                        cv=pss.validate.BlockedTimeSplit(5, gap=6))
+rows = {}
+for g in sorted(T.grade.unique()):
+    m = (T.grade == g).to_numpy()
+    held = logged(LinearRegression()).fit(T.loc[~m, MIXED], T.y[~m]).predict(T.loc[m, MIXED])
+    ok = ~np.isnan(fc[m])
+    rows[g] = {"samples": int(m.sum()),
+               "forward chaining": np.sqrt(np.mean(np.log(fc[m][ok] / T.y[m][ok]) ** 2)),
+               "grade left out": np.sqrt(np.mean(np.log(held / T.y[m]) ** 2))}
+pd.DataFrame(rows).T.round(3)
+```
+
+The relative error is between about 5 and 11 % – the laboratory's repeatability of 4 % plus the
+errors of the transitions, which are larger for the grades reached by long transitions. Leaving a grade
+out does not increase it; for grades C and D it is even smaller, because the leave-out models are trained
+on more data than the early folds of forward chaining. The hydrogen exponent and the temperature coefficient learnt on the other
+grades carry over, because they are properties of the catalyst, not of the grade (@tbl-kinetic). For the
+extreme grades A and D, leaving them out means extrapolating, and a data-driven model without the
+logarithmic structure would do much worse (@sec-hybrid-comparison).
+
+## Operation: a new catalyst batch {#sec-polymer-operation}
+
+Shortly after the development period a new catalyst batch is loaded, with a higher activity and a higher
+kinetic constant – a step in the level of the melt index at the same recipe. With the bias update the
+sensor follows within a few laboratory results (@tbl-polymer-operation).
+
+```{python}
+#| label: tbl-polymer-operation
+#| tbl-cap: "Ten weeks of operation of the melt index soft sensor after the development period, including a new catalyst batch, without and with the bias update; error against the true MI and empirical coverage of the 90 % interval."
+truth = pops.truth.MI
+runs = {a: pss.simulate_operation(sensor, pops.process, pops.lab, adapt=a) for a in ["none", "bias"]}
+rows = {}
+for a, r in runs.items():
+    tl = r.timeline
+    s = r.summary(truth)[["RMSE", "bias", "R2", "alarms"]]
+    s["interval coverage"] = ((truth >= tl.lo) & (truth <= tl.hi)).mean()
+    rows[a] = s
+pd.DataFrame(rows).T.round(3)
+```
+
+The interval covers the true melt index more often than its nominal 90 %. It is calibrated on residuals
+against the laboratory, which contain the laboratory's error; against the true value – which the
+laboratory itself estimates – it is conservative. For a decision about the product this is the right side
+to err on.
+
+## When is the product on specification? {#sec-polymer-switching}
+
+For each transition of the operation period we compare three times at which the product would be declared
+on specification – within ±8 % of the new grade's target melt index:
+
+- the **true** time, when the true melt index enters the band and stays in it for an hour;
+- the **soft sensor** time, when the estimate does the same;
+- the **laboratory** time, when the second consecutive laboratory result within the band is *reported*.
+
+```{python}
+#| label: tbl-polymer-switching
+#| tbl-cap: "Grade transitions of the operation period: hours from the start of the transition until the product is declared on specification (±8 % of the target MI, held for one hour), by the true MI, by the soft sensor and by two consecutive laboratory results, and the lead of the soft sensor over the laboratory."
+grade = pops.process.grade
+target = truth.groupby(grade).apply(lambda x: x.iloc[len(x) // 2:].median())
+TOL = 0.08
+
+def entry(series, t0, tgt, hold="1h"):
+    x = series.loc[t0:t0 + pd.Timedelta("3D")]
+    ok = ((x / tgt - 1).abs() <= TOL).astype(float).rolling(hold).min() == 1
+    return ok.idxmax() - pd.Timedelta(hold) if ok.any() else pd.NaT
+
+def lab_entry(t0, tgt):
+    L = pops.lab[(pops.lab.sample_time >= t0) & (pops.lab.sample_time < t0 + pd.Timedelta("3D"))]
+    inb = (L.value / tgt - 1).abs() <= TOL
+    two = inb & inb.shift(1, fill_value=False)
+    return L.result_time[two].iloc[0] if two.any() else pd.NaT
+
+starts = grade.index[grade.ne(grade.shift())][1:]
+hours = lambda t, t0: (t - t0) / pd.Timedelta("1h")
+rows = []
+for t0 in starts:
+    g, tgt = grade.loc[t0], target[grade.loc[t0]]
+    rows.append({"start": t0.strftime("%d %b %H:%M"), "to grade": g,
+                 "true": hours(entry(truth, t0, tgt), t0),
+                 "soft sensor": hours(entry(runs["bias"].timeline.yhat, t0, tgt), t0),
+                 "laboratory": hours(lab_entry(t0, tgt), t0)})
+sw = pd.DataFrame(rows).set_index("start")
+sw["lead over laboratory"] = sw["laboratory"] - sw["soft sensor"]
+sw.round(1)
+```
+
+```{python}
+#| include: false
+early = (sw["soft sensor"] < sw["true"]).sum()
+lag_soft = (sw["soft sensor"] - sw["true"]).median()
+lag_lab = (sw["laboratory"] - sw["true"]).median()
+lead = sw["lead over laboratory"].sum()
+```
+
+The soft sensor declares the product on specification a median of `{python} f"{lag_soft:.1f}"` hours
+after it actually is, the laboratory rule `{python} f"{lag_lab:.1f}"` hours after; over the
+`{python} len(sw)` transitions of ten weeks, the soft sensor is ahead of the laboratory by
+`{python} f"{lead:.0f}"` hours in total – hours of prime product that the conventional rule sends to the
+off-grade silo. The lead is not uniform: in the transition to grade A in mid-April the estimate stays
+just outside the narrow band of the low-melt-index grade for almost a day after the true value has
+entered it, and the laboratory is faster. A small bias in a tight band is enough to delay the decision.
+
+But in `{python} int(early)` of the transitions the soft sensor declares the product on specification
+*before* the true melt index has arrived – the error that matters most, because it sends off-grade
+product to the prime silo. A responsible switching rule therefore does not replace the laboratory but
+combines the two: the soft sensor triggers an extra laboratory sample when it predicts that the product
+has reached specification, and the switch is confirmed by that one result instead of waiting for two
+routine samples. The hold time and the band can be tightened for the soft sensor (for example ±6 % for
+two hours) to trade a little of the lead for safety (Exercise 2).
+
+```{python}
+#| label: fig-polymer-transition
+#| fig-cap: "One grade transition of the operation period: true melt index, soft sensor estimate with its 90 % interval, laboratory results at their sampling times, and the ±8 % band of the new grade. The vertical lines mark the on-specification times of the true MI, the soft sensor and the laboratory rule."
+#| fig-height: 3.6
+t0 = starts[6]
+w = slice(t0 - pd.Timedelta("6h"), t0 + pd.Timedelta("30h"))
+tl = runs["bias"].timeline.loc[w]
+tgt = target[grade.loc[t0]]
+fig, ax = plt.subplots(figsize=(9, 3.6))
+ax.axhspan(tgt * (1 - TOL), tgt * (1 + TOL), color="#E6EAEE", lw=0)
+ax.fill_between(tl.index, tl.lo, tl.hi, color="#E07B39", alpha=0.18, lw=0)
+ax.plot(truth.loc[w], color="#1B3A57", lw=1.3, label="true MI")
+ax.plot(tl.yhat, color="#E07B39", lw=1.2, label="soft sensor")
+L = pops.lab[(pops.lab.sample_time >= w.start) & (pops.lab.sample_time <= w.stop)]
+ax.plot(L.sample_time, L.value, "o", ms=4, color="#6B7785", label="laboratory")
+row = sw.iloc[6]
+for col, c in [("true", "#1B3A57"), ("soft sensor", "#E07B39"), ("laboratory", "#6B7785")]:
+    ax.axvline(t0 + pd.Timedelta(hours=row[col]), color=c, ls="--", lw=1)
+ax.set_ylabel("MI [g/10 min]"); ax.legend(fontsize=8, loc="upper right")
+plt.tight_layout()
+```
+
+## The card and the lessons {#sec-polymer-card}
+
+```{python}
+card = sensor.card(purpose="melt index between laboratory results; switching support in grade transitions",
+                   owner="production engineer, PE line")
+card.limitations = ["validated for grades A–D; a new grade outside MI 0.8–7 g/10 min needs revalidation",
+                    "a new catalyst batch shifts the level: bias update required, review after each batch",
+                    "on-specification decisions are confirmed by a laboratory result"]
+print(card.to_markdown().split("## Valid")[0])
+```
+
+Three lessons carry over to other product-quality sensors:
+
+- **Evaluate the decision, not only the error.** The RMSE of the sensor says little about the hours gained
+  in transitions or the risk of an early switch; both follow from the decision rule built on it.
+- **Validate by product.** Errors by grade and leave-one-grade-out tests reveal whether the sensor will
+  survive the next new grade.
+- **Physics carries the transitions.** The mixing structure gives the sensor the right dynamics, the
+  logarithm the right scaling across grades; the bias update handles the catalyst.
+
+::: {.method}
+**A product-quality soft sensor in transitions.**
+
+1. Define the role through the decision the sensor supports – here switching to the prime silo – and the
+   cost of errors in both directions.
+2. Build the sensor with the process dynamics in its structure; validate it by product and by leaving
+   products out.
+3. In operation, use the bias update for catalyst and feed changes; check the interval coverage.
+4. Evaluate the decision rule on replayed transitions: time gained and premature decisions; combine the
+   estimate with a targeted laboratory confirmation.
+:::
+
+::: {.prompts}
+- *"For our polymer plant, estimate the value of declaring the product on specification N hours earlier
+  per transition, given a production rate of P t/h, T transitions a year and a price difference D
+  between prime and off-grade. Make the assumptions explicit."*
+- *"Design a switching rule that combines a soft sensor estimate with its prediction interval and an extra
+  laboratory sample, and simulate its time gained and premature-switch rate on replayed transitions."*
+:::
+
+{{< notebook 15-case-polymer label="Chapter 15 – polymer case" >}}
+
+## Summary {#sec-case-polymer-summary}
+
+- The melt index soft sensor's value lies in grade transitions, where it shortens the time to switch to
+  prime product.
+- The semi-mechanistic sensor is validated by grade and with grades left out; its structure carries across
+  grades.
+- A new catalyst batch is handled by the bias update; intervals calibrated against the laboratory are
+  conservative against the true value.
+- Judged by the switching decision, the soft sensor is hours ahead of the laboratory rule per transition,
+  but occasionally too early; a targeted laboratory confirmation combines speed and safety.
+
+## Review questions {.unnumbered}
+
+1. Why is the timing of a melt index estimate during a transition more important than its level?
+2. What does leave-one-grade-out validation test that forward chaining does not?
+3. Why is the prediction interval conservative against the true melt index?
+4. What are the costs of declaring a product on specification too late, and too early?
+
+## Exercises {.unnumbered}
+
+1. **Static model.** Repeat the switching analysis with the static PLS sensor of @sec-hybrid-comparison.
+   How do the time gained and the premature decisions change?
+2. **Safer rule.** Require the estimate to be within ±6 % for two hours. Compare the total lead over the
+   laboratory and the number of premature declarations with the ±8 %, one-hour rule.
+3. **Targeted sampling.** Simulate the combined rule: an extra laboratory sample when the soft sensor
+   enters the band, and the switch on its result. Use the simulator's laboratory delay and noise.
+4. **Economics.** Assume 20 t/h and €150/t between prime and off-grade prices. What is the annual value of
+   the lead over the laboratory, with 60 transitions a year?
+
+## Further reading {.unnumbered}
+
+@mcauley1991 develop the on-line melt index inference for polyethylene reactors that this case follows;
+@kim2013 report the long-term industrial use of just-in-time soft sensors in inferential control and its economic impact; @kadlec2009 review data-driven soft sensors in the process industry.

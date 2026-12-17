@@ -1,0 +1,29 @@
+{
+  "short": "soft-sensors",
+  "title": "Soft Sensors in Practice",
+  "author": "János Abonyi, Alex Kummer, Pál Péter Hanzelik",
+  "book_dir": ".",
+  "bib": "references.bib",
+  "web": "https://complexsystemsintelligence.github.io/soft-sensors/",
+  "notebook_pattern": "https://colab.research.google.com/github/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/{stem}.ipynb",
+  "notebook_dir_stem": "notebooks",
+  "teaching_web": "https://complexsystemsintelligence.github.io/soft-sensors/teaching/",
+  "logo_white": [
+    "assets/logo/pe-cimer-nevjel-fekvo-feher.svg"
+  ],
+  "closing_boxes": [
+    "summary",
+    "selfcheck",
+    "solution",
+    "sources",
+    "lab",
+    "project"
+  ],
+  "closing_sections": {
+    "summary": "^Summary",
+    "review": "^Review questions",
+    "exercises": "^Exercises",
+    "reading": "^Further reading"
+  },
+  "code_slides": true
+}

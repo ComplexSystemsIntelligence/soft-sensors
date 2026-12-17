@@ -1,0 +1,95 @@
+# The Running Cases {#sec-running-cases-appendix}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import pandas as pd
+import pysoftsensor as pss
+pd.set_option("display.max_colwidth", 90)
+pd.set_option("display.width", 120)
+column = pss.datasets.make_column()
+polymer = pss.datasets.make_polymer()
+spectra = pss.datasets.make_spectra()
+
+def tags(case):
+    return pd.DataFrame(case.meta["tags"], index=["unit", "description"]).T
+
+def events(case):
+    ev = case.events.sort_values("start").copy()
+    ev["start"] = ev.start.dt.strftime("%Y-%m-%d %H:%M")
+    ev["end"] = ev.end.dt.strftime("%Y-%m-%d %H:%M")
+    return ev.set_index("start")
+```
+
+The three cases of the book are simulators written for it and included in `pysoftsensor.datasets`. They are
+not copies of real plants, but they reproduce the features that make real soft sensor problems hard: control
+loops, delays, laboratory error and gross errors, operating changes, drift, faults and data quality problems –
+and, unlike real plants, they return the truth. Every call with the same seed returns the same data.
+
+## The Pannon Column {#sec-case-column-data}
+
+A debutaniser: butanes are separated from a gasoline fraction; the target is the butane content of the bottom
+product (`C4_bottom`, mol %). The tray-6 temperature is controlled by the reboiler duty; the summer gasoline
+specification lowers its set point. A gas chromatograph analyses the bottom product four times an hour, the
+laboratory three times a day (06, 14 and 22 h) with results 1.5–4 hours later and about 1.2 % gross errors.
+Process data are 5-minute averages over 240 days from 1 January 2026; the book uses January–April for
+development and May–August for operation (`column.split("2026-05-01")`).
+
+```{python}
+#| label: tbl-app-column-tags
+#| tbl-cap: "Tags of the Pannon Column."
+tags(column)
+```
+
+```{python}
+#| label: tbl-app-column-events
+#| tbl-cap: "Planted events of the Pannon Column."
+events(column)
+```
+
+The `truth` frame holds the true composition, the feed composition, the heavy-component fraction of the feed,
+the reboiler efficiency, the operating mode and the `running` flag (false during the shutdown, the three
+hours after it and the historian gap).
+
+## The Pannon Polymer reactor {#sec-case-polymer-data}
+
+A gas-phase polyethylene reactor producing four grades in the campaign A–B–C–D–C–B; the target is the melt
+index (`MI`, g/10 min). The instantaneous melt index follows a kinetic relation in the hydrogen and
+comonomer ratios and the temperature; the bed's melt index follows it through residence-time mixing
+(@sec-melt-index). A new catalyst batch shifts the kinetic constant. Laboratory samples are taken about every
+four hours, with results 1–1.5 hours later and 4 % repeatability. Process data are 10-minute values over 150
+days; the book splits them at 20 March 2026.
+
+```{python}
+#| label: tbl-app-polymer-grades
+#| tbl-cap: "Grade recipes of the Pannon Polymer reactor."
+pss.datasets.POLYMER_GRADES
+```
+
+```{python}
+#| label: tbl-app-polymer-tags
+#| tbl-cap: "Tags of the Pannon Polymer reactor."
+tags(polymer)
+```
+
+## Pannon Spectra {#sec-case-spectra-data}
+
+Near-infrared-like spectra (300 wavelengths, 1100–2500 nm) of a three-component blend, taken every 45
+minutes; the target is the analyte concentration (`conc`, w/w %). Each spectrum is a Beer–Lambert sum of
+Gaussian-band component spectra, distorted by multiplicative scatter, baseline offset and slope, a
+temperature-dependent band shift and detector noise; the lamp is replaced halfway. Process measurements of
+the blending step and laboratory references (repeatability 0.15 w/w %) accompany every spectrum; the spectra
+are in `spectra.meta["spectra"]`.
+
+```{python}
+#| label: tbl-app-spectra-tags
+#| tbl-cap: "Process measurements of the Pannon Spectra case."
+tags(spectra)
+```
+
+## Benchmark data {#sec-benchmark-data}
+
+`load_debutanizer()` and `load_sru()` download the classic industrial debutaniser and sulphur recovery unit
+data sets of @fortuna2007 from OpenML when a network connection is available (@sec-benchmarks). They are
+not redistributed with the package.

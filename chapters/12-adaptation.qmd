@@ -1,0 +1,267 @@
+# Adaptation and Maintenance {#sec-adaptation}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
+import pysoftsensor as pss
+pss.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+model = TransformedTargetRegressor(pss.models.PLSRegressor(), func=np.log, inverse_func=np.exp)
+sensor = pss.SoftSensor(model, INPUTS, window="30min").fit(dev.process, lab)
+truth, running = ops.truth.C4_bottom, ops.truth.running
+runs = {a: pss.simulate_operation(sensor, ops.process, ops.lab, adapt=a)
+        for a in ["none", "bias", "window", "retrain"]}
+fault = ops.events[ops.events.kind == "sensor fault"].iloc[0]
+```
+
+::: {.roadmap}
+Monitoring tells us that a soft sensor has drifted; adaptation corrects it. This chapter compares the
+three levels of adaptation used in industry – the bias update, recursive and moving-window
+re-estimation of the model, and rule-based retraining – on four months of operation of the Pannon Column.
+It then turns to the danger that comes with every adaptive sensor: adaptation corrects the estimate
+whatever the cause of the error, and so it can hide a fault that should have been repaired. The chapter
+ends with the maintenance tasks that keep a sensor healthy over years.
+
+**By the end of the chapter, the reader** will be able to implement and tune a bias update; explain
+recursive least squares with forgetting and moving-window models and their stability problems; design a
+retraining rule; compare adaptation strategies on replayed operation; recognise when adaptation masks a
+fault; and plan the maintenance of a soft sensor.
+:::
+
+## Why soft sensors drift {#sec-why-drift}
+
+The relation between the easy-to-measure inputs and the quality variable is not constant. Catalysts lose
+activity, heat exchangers and reboilers foul, feeds change with the crude slate or the supplier,
+analysers and laboratory methods are recalibrated, instruments drift and are replaced, and the plant
+itself is modified [@kadlec2011]. @kadlec2011 list adaptation as one of the main open problems of
+data-driven soft sensors, and a large share of later research addresses it – just-in-time and locally
+weighted models (@sec-models), recursive and moving-window methods, ensembles with adaptive weights.
+
+In the Pannon Column the operation period holds a new crude, a fouling and cleaning cycle, an analyser
+calibration drift and a drifting thermocouple (@sec-case-column). Without adaptation, the monthly error
+of the log-PLS sensor against the true composition grows tenfold by August (@tbl-adapt-month).
+
+## Three levels of adaptation {#sec-levels}
+
+From the lightest to the heaviest intervention:
+
+1. **Bias update.** The model is kept, and an offset is added and updated with every laboratory result:
+
+   $$
+   b_k = b_{k-1} + \gamma\,\bigl(y_{\mathrm{lab},k} - \hat y_{\mathrm{raw}}(t_{s,k}) - b_{k-1}\bigr),
+   \qquad \hat y(t) = \hat y_{\mathrm{raw}}(t) + b_k ,
+   $$ {#eq-bias-update}
+
+   with a gain $0 < \gamma \le 1$. The bias update is the workhorse of industrial inferential control:
+   simple, transparent, stable, and able to follow slow drifts and steps of the level – but not changes of
+   the sensitivities.
+
+2. **Recursive or moving-window re-estimation.** The model parameters are updated with every new
+   laboratory sample. **Recursive least squares** with exponential forgetting updates the coefficients
+   $\boldsymbol\theta$ with gain $\mathbf K_k = \mathbf P\boldsymbol\varphi_k/(\lambda +
+   \boldsymbol\varphi_k^\top \mathbf P \boldsymbol\varphi_k)$, where the forgetting factor $\lambda<1$
+   gives an effective memory of about $1/(1-\lambda)$ samples; recursive PLS variants exist for collinear
+   inputs [@qin1998]. A **moving-window** model is simply refitted on the newest $N$ samples. Both follow
+   changes of the sensitivities, but both need excitation: when the process sits at one operating point,
+   the data contain no information about the slopes, the covariance matrix of RLS grows without bound
+   ("estimator wind-up") and the coefficients wander.
+
+3. **Retraining.** The model is rebuilt – automatically or by an engineer – on a new data set, when
+   monitoring shows that the lighter methods are not enough. Retraining is the heaviest intervention:
+   the new model must be validated and released like the first one (@sec-mlops).
+
+`simulate_operation` replays the operation period through a fitted sensor with any of these strategies:
+`adapt="bias"` (@eq-bias-update), `"window"` (moving-window refit after every result), and `"retrain"`
+(bias update plus refitting when a `RetrainPolicy` fires: by default, three alarms of the residual EWMA
+chart in the last six results, at least 15 results since the last retraining and at least 20 new
+samples).
+
+```{python}
+#| label: tbl-adapt
+#| tbl-cap: "Four months of operation of the column soft sensor (log-PLS) with four adaptation strategies, scored against the true composition while the unit is running. Alarms: laboratory results raising an EWMA residual alarm."
+pd.DataFrame({a: r.summary(truth, running)[["RMSE", "bias", "R2", "max_abs", "alarms", "retrains"]]
+              for a, r in runs.items()}).T.round(3)
+```
+
+```{python}
+#| label: tbl-adapt-month
+#| tbl-cap: "Monthly RMSE [mol %] of the column soft sensor against the true composition for the four adaptation strategies."
+def monthly(r):
+    e = (r.timeline.yhat - truth).where(running)
+    return e.groupby(e.index.to_period("M")).apply(lambda x: np.sqrt(np.nanmean(x ** 2)))
+pd.DataFrame({a: monthly(r) for a, r in runs.items()}).round(3)
+```
+
+```{python}
+#| label: fig-adapt
+#| fig-cap: "The column soft sensor in operation without adaptation (top) and with the bias update (bottom): estimate, laboratory results and the true composition (daily means), with the planted events shaded."
+#| fig-height: 4.6
+fig, ax = plt.subplots(2, 1, figsize=(9, 4.6), sharex=True, sharey=True)
+for a, key in zip(ax, ["none", "bias"]):
+    pss.plotting.shade_events(a, ops.events[ops.events.kind.isin(["feed change", "shutdown", "sensor fault"])],
+                              label=key == "none")
+    a.plot(truth.where(running).resample("1D").mean(), color="#1B3A57", lw=1.2, label="true")
+    a.plot(runs[key].timeline.yhat.where(running).resample("1D").mean(), color="#E07B39", lw=1.2,
+           label="soft sensor")
+    a.plot(ops.lab.sample_time, ops.lab.value, ".", ms=2, color="#8A9BAD", label="laboratory")
+    a.set_ylabel("C4 [mol %]"); a.set_title({"none": "no adaptation", "bias": "bias update"}[key],
+                                            fontsize=9, loc="left")
+ax[1].legend(fontsize=8, ncol=3, loc="lower right")
+plt.tight_layout()
+```
+
+The comparison (@tbl-adapt, @tbl-adapt-month, @fig-adapt) shows the typical picture. Without
+adaptation the error grows month by month. The simple bias update removes most of it: for this sensor
+the slow changes – the heavier crude, the fouling, the analyser calibration – act mainly on the level of
+the estimate, which an offset can follow. The moving-window model follows them too, but its estimates
+are noisier: a refit on the last 120 laboratory samples, which span only a narrow range of operating
+points, re-estimates the sensitivities from little information. Rule-based retraining is no better than
+the bias update on average – and it retrains at the wrong moment, as the next section shows.
+
+## Tuning the bias update {#sec-bias-tuning}
+
+The gain $\gamma$ trades tracking against noise. A small gain averages out laboratory error but follows
+changes slowly; a gain of one copies the last residual – including its laboratory error and, after a
+step change, the dead time of the laboratory – into every estimate until the next result.
+
+```{python}
+#| label: tbl-gain
+#| tbl-cap: "RMSE [mol %] of the column soft sensor in operation against the true composition, as a function of the gain of the bias update."
+gains = [0, 0.1, 0.3, 0.5, 0.8, 1.0]
+pd.Series({g: pss.simulate_operation(sensor, ops.process, ops.lab, adapt="bias", gain=g)
+           .score(truth, mask=running)["RMSE"] for g in gains}, name="RMSE").to_frame().T.round(4)
+```
+
+For the column the error is flat between gains of about 0.3 and 0.8 (@tbl-gain) – the usual situation,
+and the reason why practitioners choose a moderate gain and leave it. Two safeguards matter more than the
+exact value: a **limit on the step** of a single update, so that an undetected laboratory gross error
+cannot move the estimate by much, and the **gross-error rule** of @sec-gross-operation. The timing must
+also be right: the residual is computed with the estimate at the *sampling* time of the laboratory
+sample, not at the time the result arrives (@sec-alignment). Comparing the laboratory value with the
+current estimate – a common implementation error – adds the process change during the laboratory delay
+to every update.
+
+{{< app bias-update title="Bias update: gain, laboratory noise and step changes" height=600 >}}
+
+## When adaptation hides a fault {#sec-masking}
+
+Adaptation corrects the estimate whatever the reason for the error. Most of the time the reason is a
+genuine process change and the correction is right. But when the reason is a **faulty input** – here the
+bottom thermocouple, which drifts by 0.35 °C a day from the end of July until it is replaced twelve days
+later – the bias update compensates the fault in the estimate, and the fault stays unnoticed.
+
+```{python}
+#| label: tbl-masking
+#| tbl-cap: "The drifting bottom thermocouple: mean error of the soft sensor against the true composition during the fault and in the weeks after the replacement, the bias accumulated by the bias update, the share of estimates outside the applicability domain during the fault, and the retraining times of the rule-based strategy."
+rows = {}
+for a in ["none", "bias", "retrain"]:
+    e = (runs[a].timeline.yhat - truth).where(running)
+    tl = runs[a].timeline.loc[fault.start:fault.end]
+    rows[a] = {"mean error during fault": e.loc[fault.start:fault.end].mean(),
+               "mean error after replacement": e.loc[fault.end:].mean(),
+               "bias at end of fault": tl.bias.iloc[-1],
+               "outside domain during fault": 1 - tl.inside.mean()}
+display(pd.DataFrame(rows).T.round(3))
+print("retraining times:", [t.strftime("%d %b %H:%M") for t in runs["retrain"].retrains])
+```
+
+@tbl-masking shows what happens. The bias update keeps the error small during the fault by accumulating
+a large offset; when the thermocouple is replaced, the offset is suddenly wrong and has to be unlearnt
+from the next laboratory results. Retraining is worse in an instructive way: the retraining rule fires
+during the drift and again after the replacement, so the sensor learns the faulty thermocouple as if it
+were the process and then has to be retrained again.
+
+The defence is to look at the input side before adapting. During the fault, a large share of the
+estimates are outside the applicability domain, and the SPE contributions point to the bottom temperature
+(@sec-applicability-domain). A sensible policy therefore suspends retraining – and flags, rather than
+silently absorbs, a growing bias – when the inputs break their correlation structure, and asks the
+instrument technicians to check the suspect input. A large or growing accumulated bias is itself a
+diagnostic signal: it says that the model and the process disagree, and someone should find out why.
+
+## Maintenance {#sec-maintenance}
+
+Adaptation handles the routine. Over years, a soft sensor also needs maintenance by people:
+
+- **Periodic review.** Monthly or quarterly, the owner looks at the residual charts, the accumulated bias,
+  the share of estimates outside the domain and the alarm log, and records the review in the card.
+- **Instrument changes.** Every replaced, recalibrated or relocated input instrument is a potential step
+  change for the sensor; maintenance orders on input tags should notify the sensor owner.
+- **Process changes.** New catalysts, feeds, products and modifications of the flowsheet are evaluated
+  before they happen: will the sensor still be valid, and what data will be needed to revalidate it?
+- **Laboratory changes.** A new method or instrument in the laboratory changes the reference itself.
+- **Retirement.** A sensor that is no longer used or can no longer be validated is retired, documented
+  and removed from the control system, rather than left running unowned.
+
+::: {.method}
+**Adapting a soft sensor.**
+
+1. Start with a bias update computed against the estimate at the sampling time; choose a moderate gain
+   (0.3–0.5), limit the step and reject isolated gross errors.
+2. Use recursive or moving-window re-estimation only when the sensitivities change and the data contain
+   enough excitation; watch for wind-up.
+3. Retrain by rule – persistent residual alarms, enough new data, a cooling-off period – and validate the
+   retrained model before release.
+4. Before adapting, check the input side: suspend retraining and flag the bias when the inputs leave the
+   applicability domain; investigate a large accumulated bias.
+5. Review the sensor periodically and connect it to the maintenance of its instruments, the process and
+   the laboratory.
+:::
+
+::: {.prompts}
+- *"Implement recursive least squares with a forgetting factor and a covariance reset in Python, and show
+  on simulated data with a step change of one coefficient how the forgetting factor trades tracking speed
+  against noise."*
+- *"Our soft sensor's bias has grown steadily for three weeks while its residual chart stays in control.
+  What could cause this, and what should we check before accepting it?"*
+:::
+
+{{< notebook 12-adaptation label="Chapter 12 – adaptation" >}}
+
+## Summary {#sec-adaptation-summary}
+
+- Soft sensors drift with catalysts, fouling, feeds, instruments and laboratory methods; adaptation is
+  part of every long-lived sensor.
+- The bias update is simple, stable and often sufficient; recursive and moving-window methods follow
+  changing sensitivities but need excitation; retraining is the heaviest step and needs validation.
+- The bias-update gain is uncritical over a wide range; step limits, gross-error rules and correct timing
+  matter more.
+- Adaptation corrects errors whatever their cause and can mask a faulty input; the input-side monitoring
+  must gate adaptation, and a growing bias is a diagnostic signal.
+- Maintenance connects the sensor to its owner, its instruments, the process and the laboratory.
+
+## Review questions {.unnumbered}
+
+1. What kinds of change can a bias update follow, and what kinds can it not?
+2. What is estimator wind-up in recursive least squares, and when does it happen?
+3. Why must the residual of the bias update be computed at the sampling time of the laboratory sample?
+4. How can an adaptive soft sensor hide a faulty instrument? How can this be prevented?
+5. What should happen to a soft sensor when its bottom thermocouple is replaced?
+
+## Exercises {.unnumbered}
+
+1. **Gated retraining.** Modify the retraining strategy so that retraining is suspended while more than
+   half of the estimates of the last day are outside the applicability domain. Does it avoid the
+   retraining during the thermocouple drift?
+2. **Recursive least squares.** Fit `pss.adapt.RLSRegressor` on the development data and update it with
+   every laboratory result of the operation period (`partial_fit`). Compare forgetting factors 0.95, 0.98
+   and 0.995.
+3. **Wrong timing.** Implement the bias update with the residual computed at the arrival time of the
+   result instead of the sampling time. How much does the error grow?
+4. **Bias as a signal.** Plot the accumulated bias of the operation period and mark the planted events.
+   Which events could have been diagnosed from it?
+
+## Further reading {.unnumbered}
+
+@kadlec2011 review adaptive soft sensors; @kadlec2009 discuss drift as an open issue; @qin1998 develop
+recursive PLS. @gama2014 survey concept drift adaptation in machine learning; @fortuna2007 describe
+industrial practice with bias updates.

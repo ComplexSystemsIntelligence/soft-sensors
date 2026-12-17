@@ -1,0 +1,22 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{ph/.style={pe/step, text width=36mm, minimum height=19mm, font=\scriptsize, align=left},
+           art/.style={font=\tiny, text=cD, align=left}}
+  \node[ph] (p1) at (0,0) {\textbf{1 Business and data understanding}\\role, acceptance criteria, data inventory\\{\color{cD}$\to$ project charter}};
+  \node[ph] (p2) at (4.2,0) {\textbf{2 Data engineering}\\cleaning, alignment, features\\{\color{cD}$\to$ versioned training table}};
+  \node[ph] (p3) at (8.4,0) {\textbf{3 Model engineering}\\inputs, model, hybrid structure\\{\color{cD}$\to$ fitted sensor + config}};
+  \node[ph] (p4) at (12.6,0) {\textbf{4 Model evaluation}\\time-ordered validation, interval, plausibility\\{\color{cD}$\to$ validation report}};
+  \node[ph, fill=pelight] (p5) at (12.6,-3.4) {\textbf{5 Deployment}\\release check, shadow mode, commissioning\\{\color{cD}$\to$ card, registry entry}};
+  \node[ph, fill=pelight] (p6) at (6.3,-3.4) {\textbf{6 Monitoring and maintenance}\\domain, drift, residual charts, adaptation, retraining\\{\color{cD}$\to$ logs, new versions}};
+  \node[ph, draw=muted] (p7) at (0,-3.4) {\textbf{Retirement}\\documented replacement or decommissioning\\{\color{cD}$\to$ archived card}};
+  \foreach \a/\b in {p1/p2,p2/p3,p3/p4}{\draw[pe/flow] (\a) -- (\b);}
+  \draw[pe/flow] (p4) -- node[right, pe/note]{criteria met} (p5);
+  \draw[pe/flow] (p5) -- (p6);
+  \draw[pe/thin] (p6) -- (p7);
+  \draw[pe/back] (p6.north) -- node[left, pe/note]{retrain} (p6.north |- p3.south);
+  \draw[pe/back] (p4.north) to[bend right=20] node[above, pe/note]{criteria not met} (p2.north);
+  \node[pe/note, anchor=north] at (6.3,-4.7) {quality assurance at every phase: risks, checks, responsible person (CRISP-ML(Q))};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,94 @@
+# 13. MLOps for Soft Sensors
+
+@ sec-why-mlops
+E: What did Sculley et al. call the problems around machine learning models in production?
++ hidden technical debt
+- model collapse
+- the curse of dimensionality
+- concept learning
+= Undocumented data dependencies, glue code, scattered configuration and models nobody can rebuild.
+
+T: Why do soft sensors in particular need MLOps practices?
++ they live much longer than their developers stay in their roles
++ they sit inside control loops, where silent failures are costly
++ they depend on many data sources that change
+- they never need to be retrained
+= A lightweight set of artefacts and rules is enough.
+
+@ sec-crisp-ml
+P: Match each CRISP-ML(Q) phase with its deliverable for a soft sensor.
+~ business and data understanding :: project charter with role and acceptance criteria
+~ data engineering :: versioned training table and its code
+~ model evaluation :: validation report
+~ deployment :: released version with card and registry entry
+= Quality assurance accompanies every phase.
+
+I+: Acceptance criteria should be written before any model is built.
+= Then the evaluation is a test, not a negotiation.
+
+@ sec-card
+T: What belongs in a soft sensor card?
++ purpose and owner
++ inputs, window and model
++ validation results and interval
++ valid input ranges and applicability domain
++ monitoring, limitations and approval
+- the developer's salary
+= The card is read by people and by machines.
+
+E: What does the release check of a SoftSensorCard return?
++ the list of required fields that are still empty
+- the RMSE of the model
+- a new version number
+- the training data
+= Completing these fields is part of the release.
+
+@ sec-registry
+P: Match each registry stage with its meaning.
+~ staging :: validated, in shadow mode
+~ production :: in use by the online system
+~ archived :: replaced or retired, but restorable
+= Promotion of a new production version archives the previous one.
+
+E: How is a rollback done with a model registry?
++ by promoting the previous version back to production
+- by retraining from scratch
+- by deleting the registry
+- by editing the model file by hand
+= Rollback is trivial when versions are kept with their cards.
+
+@ sec-release
+T: Which steps of a release pipeline can be automated?
++ reproduction of the training table and model from versioned code and data
++ unit tests, including the online–batch consistency test
++ validation against the acceptance criteria and comparison with the production version
+- the human approval of sensors that feed controllers
+= Most plants keep a person responsible for the approval.
+
+@ sec-mlops-roles
+T: Which roles are involved in a soft sensor's lifecycle?
++ owner
++ developer
++ operators
++ laboratory
++ instrument technicians
++ IT/OT
+= A sensor without an owner should not be in production.
+
+@ sec-governance
+E: When could a soft sensor be a high-risk AI system under the EU AI Act?
++ when it is used as a safety component of a product covered by Annex I legislation or in critical infrastructure listed in Annex III
+- whenever it uses a neural network
+- whenever it is deployed in the EU
+- never, because soft sensors are not AI
+= Whether a given sensor is in scope is a legal question for the operator.
+
+E: Until when did the Digital Omnibus on AI postpone the obligations for stand-alone (Annex III) high-risk AI systems?
++ 2 December 2027
+- 2 August 2026
+- 1 January 2030
+- they were abolished
+= Obligations for high-risk systems embedded in Annex I products apply from 2 August 2028.
+
+I+: ISO/IEC 42001 specifies a management system for organisations that develop or use AI.
+= It can organise responsibilities and lifecycle control across many sensors.

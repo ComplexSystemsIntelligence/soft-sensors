@@ -1,0 +1,30 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{lvl/.style={draw=peblue, line width=0.7pt, fill=#1, minimum height=9mm, align=center, font=\scriptsize, text=ink},
+           src/.style={pe/step, text width=28mm, minimum height=10mm, font=\scriptsize}}
+  % ISA-95 pyramid
+  \node[lvl=pelight, minimum width=3.0cm] (l4) at (0,4) {\textbf{Level 4} ERP\\planning, logistics};
+  \node[lvl=pelight, minimum width=4.6cm] (l3) at (0,3) {\textbf{Level 3} MES, LIMS\\operations, laboratory};
+  \node[lvl=pelight, minimum width=6.2cm] (l2) at (0,2) {\textbf{Level 2} DCS, SCADA, APC\\supervision and control};
+  \node[lvl=pelight, minimum width=7.8cm] (l1) at (0,1) {\textbf{Level 1} PLC, controllers\\basic control};
+  \node[lvl=white, minimum width=9.4cm] (l0) at (0,0) {\textbf{Level 0} sensors, actuators, analysers\\the physical process};
+  \node[pe/note, anchor=north] at (0,-0.55) {ISA-95 / IEC 62264 levels};
+  % data stores
+  \node[pe/data, text width=20mm] (hist) at (7.2,2.0) {\scriptsize\textbf{historian}\\\scriptsize seconds–minutes,\\\scriptsize years of tags};
+  \node[pe/data, text width=20mm] (lims) at (7.2,4.0) {\scriptsize\textbf{LIMS}\\\scriptsize sample, result\\\scriptsize and entry times};
+  \node[pe/data, text width=20mm] (events) at (7.2,0.0) {\scriptsize\textbf{events}\\\scriptsize alarms, logs,\\\scriptsize maintenance};
+  \draw[pe/thin] (l2.east) -- (hist.west);
+  \draw[pe/thin] (l1.east) -- ++(0.4,0) |- (hist.west);
+  \draw[pe/thin] (l3.east) -- (lims.west);
+  \draw[pe/thin] (l0.east) -- ++(0.3,0) |- (events.west);
+  % soft sensor
+  \node[pe/stepfill, text width=26mm, minimum height=16mm, font=\scriptsize, draw=cD, fill=cD!10] (ss) at (11.0,2.0)
+     {\textbf{soft sensor}\\align, estimate,\\interval, monitor};
+  \draw[pe/flow] (hist) -- (ss);
+  \draw[pe/flow, draw=cB] (lims) -| node[pos=0.25, above, pe/note]{labels, checks} (ss.north);
+  \draw[pe/back] (events) -| node[pos=0.25, below, pe/note]{context} (ss.south);
+  \draw[pe/flow, draw=cD] (ss.east) -- ++(0.6,0) |- ++(0,3.2) -| node[pos=0.2, above, pe/note, text=cD]{estimate back to DCS, APC and operators} (l2.north east);
+\end{tikzpicture}
+\end{document}

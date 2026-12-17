@@ -1,0 +1,223 @@
+# Deployment: From Notebook to Plant {#sec-deployment}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import tempfile
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
+import pysoftsensor as pss
+pss.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+```
+
+::: {.roadmap}
+A validated soft sensor in a notebook helps nobody until it runs next to the process, every few
+minutes, for years, without its developer. This chapter covers what changes on the way: the
+deployment architectures (inside a vendor system, on a server, at the edge), the single most common
+deployment error – features computed differently online than in training – and how to avoid it with
+one object for development and operation, the interfaces to the control system, fail-safe behaviour,
+and the commissioning steps from shadow mode to release.
+
+**By the end of the chapter, the reader** will be able to choose a deployment architecture for a soft
+sensor; explain and prevent training–serving skew; save, load and run a `SoftSensor` sample by sample
+on an edge device; describe interfaces such as OPC UA, MQTT and REST and their roles; design fail-safe
+behaviour; and plan the commissioning of a soft sensor.
+:::
+
+## What changes in operation {#sec-what-changes}
+
+In development, a soft sensor is a function applied to a table. In operation it is a service with
+requirements that the table never had:
+
+- **Real time.** The estimate must be computed every cycle from the data available *now* – with the
+  latest samples possibly missing, delayed or flagged as bad by the control system.
+- **Reliability.** A crashed soft sensor that an advanced controller depends on is a process upset.
+  The service needs watchdogs, defined behaviour on bad inputs and a way to fail safely.
+- **Interfaces.** Inputs come from the control system, laboratory results from the LIMS; outputs go
+  back to the control system, the historian and the operator displays.
+- **Ownership.** Someone must be responsible for the sensor: for its alarms, its updates and its
+  retirement (@sec-mlops).
+
+## Deployment architectures {#sec-architectures}
+
+Three architectures are common (@fig-deployment):
+
+- **Inside the automation vendor's environment.** Advanced process control suites include soft sensor
+  (inferential) modules – among others Aspen IQ, Honeywell's Profit Sensor Pro, Yokogawa's Exarqe
+  quality estimator, and Emerson's DeltaV Neural, which runs a neural network as a function block in the
+  controller itself. The model is rebuilt or imported in the
+  vendor tool; integration with the controller and the historian is native; the modelling options are
+  those of the tool.
+- **On a server.** The soft sensor runs as a service on a server in the plant or business network,
+  reading and writing tags through standard interfaces. Any model can be deployed; integration and
+  reliability are the deployer's responsibility.
+- **At the edge.** The soft sensor runs on an industrial computer close to the process, with direct
+  access to the field data and minimal latency, often in a container; the edge device synchronises
+  models and logs with central systems [@shi2016]. @hanzelik2022 developed an edge-computing and
+  machine-learning-based framework for software sensor development built on a CRISP-ML-based
+  lifecycle, covering data collection, model building and deployment on edge devices.
+
+![A soft sensor deployed at the edge. The online runner reads live tags from the control system, computes the estimate with its interval and applicability flag, and passes it through fail-safe logic to the operator displays and the advanced controller; laboratory results return for monitoring and adaptation; approved versions come from the model registry.](../figures/build/10-deployment.svg){#fig-deployment width=100%}
+
+## One object for development and operation {#sec-one-object}
+
+The most frequent deployment error is **training–serving skew**: the features are computed differently
+online than they were in training – a different averaging window, a missing delay, a pressure
+compensation forgotten in the online code, a filter applied to the training data but not to the live
+signal. The model is correct; its inputs are not. Such errors are silent: the estimate looks plausible
+but is biased or noisy.
+
+`pysoftsensor` avoids the problem by construction. A `SoftSensor` object holds the whole input
+definition – tags, window, delays, the feature function – together with the model, the interval and
+the applicability domain, and the same object computes the training table (`dataset`), the batch
+estimates (`predict`) and the online estimates (`deploy.OnlineRunner`). It is saved and loaded as one
+artefact, together with its card.
+
+```{python}
+model = TransformedTargetRegressor(pss.models.PLSRegressor(), func=np.log, inverse_func=np.exp)
+sensor = pss.SoftSensor(model, INPUTS, window="30min", name="DC-C4", target="C4_bottom",
+                        unit="mol %").fit(dev.process, lab)
+folder = Path(tempfile.mkdtemp())
+path = pss.deploy.save(sensor, folder / "dc-c4.joblib")
+sorted(p.name for p in folder.iterdir())
+```
+
+On the edge device, the loaded sensor is wrapped in an `OnlineRunner`, which receives the newest
+values of the input tags at every cycle, keeps a buffer long enough for the window and the delays, and
+returns the estimate with its interval and applicability flag. Replaying one day of the operation
+period sample by sample reproduces the batch estimates exactly (@tbl-online-batch) – the test that
+should be part of every deployment.
+
+```{python}
+#| label: tbl-online-batch
+#| tbl-cap: "Consistency test of deployment: one day of the operation period replayed sample by sample through the loaded sensor on an online runner, compared with the batch estimate of the original object."
+runner = pss.deploy.OnlineRunner(pss.deploy.load(path))
+day = ops.process.loc["2026-05-03", INPUTS]
+online = pd.DataFrame([runner.step(t, row.to_dict()) for t, row in day.iterrows()]).set_index("time")
+batch = sensor.predict(ops.process.loc[:"2026-05-03 23:59", INPUTS]).loc["2026-05-03"]
+diff = (online.yhat - batch.yhat).abs()
+pd.Series({"samples": len(online), "max |online − batch| [mol %]": diff.iloc[6:].max(),
+           "estimates inside domain": online.inside.mean()}).to_frame("value")
+```
+
+The first few samples of a fresh runner differ because its buffer does not yet span the averaging
+window – a reminder that a restarted soft sensor needs a warm-up period, during which its output
+should be flagged.
+
+## Interfaces {#sec-interfaces}
+
+- **OPC UA** (IEC 62541, @iec62541) is the standard interface for reading and writing tags of control
+  systems and historians, with data types, quality flags and time stamps. A soft sensor should read the
+  quality flag with every value and treat bad or uncertain values as missing.
+- **MQTT** is a lightweight publish–subscribe protocol widely used for edge and Internet-of-Things
+  devices; it moves data efficiently but leaves the semantics to the application.
+- **REST services** expose the sensor to other applications. `pss.deploy.make_api(sensor)` builds a
+  FastAPI application with a `/predict` endpoint for recent input histories and a `/card` endpoint
+  returning the soft sensor card.
+- **ONNX** is a portable model format; `pss.deploy.to_onnx` exports the model part of a
+  scikit-learn-based sensor so that it can run in environments without Python, for example inside some
+  vendor platforms. The feature computations must then be reimplemented – and tested for skew.
+
+## Fail-safe behaviour {#sec-fail-safe}
+
+A soft sensor must have a defined behaviour for every abnormal situation, agreed with the users before
+commissioning:
+
+| Situation | Typical behaviour |
+|---|---|
+| an input is bad, missing or frozen | hold the last good estimate for a limited time, flag it; then mark the output bad |
+| inputs outside the applicability domain | compute the estimate, flag it as unvalidated; widen the displayed interval |
+| estimate outside physical limits | clip to the limits and flag; never write an impossible value to a controller |
+| analyser available | use the analyser, keep the soft sensor as back-up and comparison |
+| service crash or restart | the controller falls back to its safe mode on the bad-quality output; warm-up before the output is good again |
+| laboratory result in conflict | record; adapt only on confirmed shifts (@sec-monitoring) |
+
+: Fail-safe behaviour of a deployed soft sensor. {#tbl-fail-safe}
+
+The most important rule is that **a bad estimate must look bad**. Every output carries a quality flag
+that downstream systems – the controller, the display, the historian – understand.
+
+## Commissioning {#sec-commissioning}
+
+A soft sensor goes into service in stages:
+
+1. **Shadow mode.** The sensor runs online, its output archived but not displayed or used. Weeks of
+   shadow operation reveal skew, data-quality problems and the behaviour in operating conditions the
+   validation did not cover, with no risk.
+2. **Comparison.** The online estimates are compared with laboratory results and, where available,
+   the analyser, using the SPC tools of @sec-analyser-validation.
+3. **Operator display.** The estimate is shown to operators with its interval and flags; operator
+   feedback is collected.
+4. **Use in control.** Only after the previous stages, and with the control engineer's approval, is the
+   estimate used by an advanced controller – initially with conservative tuning and limits.
+5. **Release.** The release check of the soft sensor card is completed and the version promoted to
+   production in the registry (@sec-mlops).
+
+::: {.method}
+**Deploying a soft sensor.**
+
+1. Choose the architecture: vendor environment, server or edge, according to the model, the
+   integration and the reliability requirements.
+2. Package the whole input definition with the model in one object; test online-versus-batch
+   consistency on replayed data.
+3. Read values with their quality flags; define the behaviour for bad inputs, domain violations,
+   physical limits, restarts and conflicts; make bad estimates look bad.
+4. Commission in stages: shadow mode, comparison, operator display, use in control, release.
+:::
+
+::: {.prompts}
+- *"Write a Python loop that reads the tags [list] from an OPC UA server every minute with the asyncua
+  package, passes them with their quality flags to a pysoftsensor OnlineRunner, and writes the
+  estimate and a quality flag back. Treat bad-quality values as missing and add a watchdog."*
+- *"List the failure modes of a soft sensor used by a model predictive controller and propose a
+  fail-safe behaviour for each. Ask me about the controller's fallback modes if you need to."*
+:::
+
+{{< notebook 10-deployment label="Chapter 10 – deployment" >}}
+
+## Summary {#sec-deployment-summary}
+
+- Operation adds real-time computation, reliability, interfaces and ownership to the model.
+- Soft sensors run inside vendor APC environments, on servers or at the edge; the choice depends on the
+  model, the integration and the reliability needed.
+- Training–serving skew – features computed differently online – is the most common deployment error;
+  one object that holds the input definition and the model prevents it, and a replay test proves it.
+- OPC UA, MQTT, REST and ONNX connect the sensor to the plant; quality flags travel with every value.
+- Fail-safe behaviour must be defined for every abnormal situation; a bad estimate must look bad.
+- Commissioning proceeds from shadow mode through comparison and display to use in control.
+
+## Review questions {.unnumbered}
+
+1. What is training–serving skew, and why is it hard to notice?
+2. What are the advantages of deploying a soft sensor inside a vendor APC environment, and what are the
+   limitations?
+3. Why does a restarted online runner need a warm-up period?
+4. What should a soft sensor do when one of its inputs is frozen?
+5. What is learnt in shadow mode that validation cannot show?
+
+## Exercises {.unnumbered}
+
+1. **Skew experiment.** Deploy the column sensor with a 15-minute window online while it was trained
+   with 30 minutes. How large is the resulting error, and would the residual chart detect it?
+2. **Fail-safe logic.** Extend the `OnlineRunner` with a hold-last-good-value rule for missing inputs
+   (maximum 30 minutes) and a quality flag in its output. Test it on the historian gap of the column.
+3. **REST service.** If FastAPI is installed, start `pss.deploy.make_api(sensor)` with uvicorn and send
+   it the last hour of the operation data.
+4. **Shadow mode plan.** Write a two-page shadow-mode plan for the column sensor: duration, data
+   collected, comparisons, criteria to move to operator display.
+
+## Further reading {.unnumbered}
+
+@shi2016 describe the vision and challenges of edge computing; @hanzelik2022 present an edge-computing
+framework for software sensor development. @sculley2015 analyse the hidden technical debt of machine
+learning systems, including training–serving skew. OPC UA is standardised as IEC 62541 [@iec62541].

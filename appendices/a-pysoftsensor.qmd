@@ -1,0 +1,103 @@
+# The pysoftsensor Package {#sec-pysoftsensor}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import pandas as pd
+import pysoftsensor as pss
+```
+
+`pysoftsensor` is the open-source Python package that accompanies this book. It implements the methods of
+the chapters as scikit-learn-compatible components and adds the objects that turn a model into a soft sensor:
+laboratory alignment, process-aware validation, applicability domain, control charts, adaptation, the soft
+sensor card, a model registry and online execution. This appendix summarises its design and contents; the
+full reference documentation is online at
+<https://complexsystemsintelligence.github.io/pysoftsensor/>.
+
+## Installation {#sec-installation}
+
+```bash
+pip install pysoftsensor              # core: numpy, pandas, scipy, scikit-learn, matplotlib, joblib
+pip install "pysoftsensor[all]"       # optional: PyYAML, FastAPI/uvicorn, ONNX export, MLflow
+```
+
+The package requires Python 3.10 or newer. Its version in this book:
+
+```{python}
+pss.__version__
+```
+
+## Design principles {#sec-design}
+
+- **scikit-learn first.** Models, transformers and splitters follow the scikit-learn interfaces, so that they
+  combine with pipelines, grid searches and the rest of the ecosystem.
+- **Time and the laboratory are explicit.** Process data are DataFrames indexed by time; laboratory data have
+  a sampling time, a result time and a value. Alignment, validation and simulated operation respect both
+  times.
+- **One object for development and operation.** A `SoftSensor` holds the input definition, the model, the
+  interval and the applicability domain; the same object builds the training table, predicts in batch and
+  runs online.
+- **Simulated truth.** The three running cases are simulators that return the true quality variable and the
+  planted events, so that every method can be judged against what really happened.
+- **Lifecycle objects.** Cards, registries and policies make the methodology of @sec-mlops concrete.
+
+## Data conventions {#sec-conventions}
+
+| Object | Format |
+|---|---|
+| process data | `DataFrame` indexed by a `DatetimeIndex`, one column per tag |
+| laboratory data | `DataFrame` with `sample_time`, `result_time`, `value` (and optional columns) |
+| analyser data | `DataFrame` indexed by the time the reading became available |
+| simulated case | `ProcessData(process, lab, analyser, truth, events, meta)` with `.split(date)` |
+| training table | output of `prep.align_lab`: inputs, `y`, `sample_time` |
+
+: Data conventions of pysoftsensor. {#tbl-conventions}
+
+## Modules {#sec-modules}
+
+| Module | Main contents | Chapter |
+|---|---|---|
+| `datasets` | `make_column`, `make_polymer`, `make_spectra`, `load_debutanizer`, `load_sru`, `ProcessData` | @sec-soft-sensors, @sec-running-cases-appendix |
+| `prep` | `quality_report`, `hampel`, `clean_spikes`, `flatline`, `range_check`, `steady_state`, `estimate_delay`, `align_lab`, `lab_outliers`, `pressure_compensate`, `mixing_filter`, `LagFeatures`, `OperatingRegimes`, `SNV`, `MSC`, `SavGol` | @sec-data-preparation, @sec-case-spectroscopy |
+| `select` | `vip`, `rank_inputs`, `forward_selection`, `greedy_sensor_placement` | @sec-input-selection |
+| `models` | `PLSRegressor` (cross-validated components, one-standard-error rule), `LWPLS`, `JITRegressor`, `HybridRegressor`, `SplineGAM` | @sec-models, @sec-hybrid |
+| `reconcile` | `reconcile`, `DataReconciler`, `unit_balance_matrix` (global and measurement tests, serial elimination) | @sec-reconciliation |
+| `validate` | `BlockedTimeSplit`, `metrics`, `cross_validate`, `cross_val_predictions`, `SplitConformal`, `RollingConformal`, `analyser_check` | @sec-validation |
+| `explain` | `linear_contributions`, `importance`, `dependence` | @sec-interpretability |
+| `monitor` | `ApplicabilityDomain` (T², SPE), `Shewhart`, `EWMA`, `CUSUM`, `psi`, `drift_table` | @sec-monitoring |
+| `adapt` | `BiasCorrector`, `RLSRegressor`, `MovingWindowRegressor`, `RetrainPolicy` | @sec-adaptation |
+| `lifecycle` | `SoftSensorCard`, `ModelRegistry` | @sec-mlops |
+| `deploy` | `save`, `load`, `OnlineRunner`, `make_api`, `to_onnx` | @sec-deployment |
+| `core` | `SoftSensor`, `simulate_operation`, `OperationResult` | all |
+| `plotting` | `set_style`, `shade_events`, `plot_estimate`, `plot_parity`, `plot_chart` | all |
+
+: Modules of pysoftsensor and the chapters that use them. {#tbl-modules}
+
+## A soft sensor in ten lines {#sec-quickstart}
+
+```{python}
+import numpy as np
+from sklearn.compose import TransformedTargetRegressor
+
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+model = TransformedTargetRegressor(pss.models.PLSRegressor(), func=np.log, inverse_func=np.exp)
+sensor = pss.SoftSensor(model, ["T_tray6", "T_tray12", "T_bottom", "P_top"],
+                        window="30min").fit(dev.process, dev.lab)
+run = pss.simulate_operation(sensor, ops.process, ops.lab, adapt="bias")
+run.summary(ops.truth.C4_bottom, ops.truth.running).round(3)
+```
+
+## Relation to other packages {#sec-related-packages}
+
+`pysoftsensor` builds on scikit-learn [@pedregosa2011] and is meant to be combined with it. For streaming
+learning, River [@montiel2021] offers online models; for conformal prediction beyond the split and rolling
+methods here, MAPIE [@taquet2022]; for chemometrics and latent-variable models, pyphi [@pyphi]; for vibration
+soft sensors, the toolbox of Bosch Research [@softsensorbosch]. The package's own contribution is the soft
+sensor layer: laboratory-aware data handling and validation, operation replay, monitoring and lifecycle.
+
+## Citing {#sec-citing-package}
+
+Please cite the book and, for the software, the package's archived release (see the `CITATION.cff` file in
+the repository <https://github.com/ComplexSystemsIntelligence/pysoftsensor>).

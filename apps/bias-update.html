@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bias update: gain, laboratory noise and step changes</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<header><h1>Bias update: gain, laboratory noise and step changes</h1><p>The model's raw estimate drifts away from the truth; a filtered bias, updated with every laboratory result, pulls it back.</p></header>
+<main>
+<div class="controls">
+  <label>Gain γ <span class="val" id="g-v"></span></label><input type="range" id="g" min="0" max="1" step="0.05" value="0.3">
+  <label>Laboratory noise (sd) <span class="val" id="ln-v"></span></label><input type="range" id="ln" min="0" max="0.3" step="0.01" value="0.08">
+  <label>Laboratory interval [h] <span class="val" id="li-v"></span></label><input type="range" id="li" min="2" max="24" step="1" value="8">
+  <label>Laboratory delay [h] <span class="val" id="ld-v"></span></label><input type="range" id="ld" min="0" max="8" step="0.5" value="3">
+  <label>Residual computed at</label><select id="at"><option value="s">sampling time (correct)</option><option value="r">result time (common error)</option></select>
+  <label>Step of the model error at day 6 <span class="val" id="st0-v"></span></label><input type="range" id="st0" min="-0.6" max="0.6" step="0.05" value="0.3">
+  <label>Slow drift of the model error per day <span class="val" id="dr-v"></span></label><input type="range" id="dr" min="0" max="0.1" step="0.005" value="0.03">
+  <div class="stat" id="st"></div>
+  <div class="note">The bias is updated when a result arrives (after the laboratory delay): b ← b + γ (y_lab − ŷ_raw − b). With a gain of zero the model is not adapted; with a gain of one the last residual, including its laboratory error, is copied into every estimate.</div>
+</div>
+<div class="panel"><svg id="s" width="560" height="300" viewBox="0 0 560 300"></svg><svg id="g2" width="560" height="160" viewBox="0 0 560 160"></svg></div>
+</main>
+<script>
+const S = document.getElementById("s"), G = document.getElementById("g2"), DT = 0.25, T = 14 * 24;
+function simulate(g) { const r = PE.rng(12), ln = PE.v("ln"), li = PE.v("li"), ld = PE.v("ld"), at = document.getElementById("at").value, st0 = PE.v("st0"), dr = PE.v("dr");
+  const n = T / DT, tt = [], y = [], raw = [], est = []; let a = 0;
+  for (let k = 0; k <= n; k++) { const t = k * DT; a = 0.99 * a + 0.05 * PE.normal(r); const yt = 1 + 0.4 * Math.sin(t / 20) + a; const err = (t >= 6 * 24 ? st0 : 0) + dr * t / 24;
+    tt.push(t); y.push(yt); raw.push(yt - err + 0.03 * PE.normal(r)); }
+  const labs = []; for (let ts = li; ts < T; ts += li) labs.push({ s: ts, r: ts + ld, v: y[Math.round(ts / DT)] + ln * PE.normal(r) });
+  let b = 0, li2 = 0; for (let k = 0; k <= n; k++) { const t = tt[k]; while (li2 < labs.length && labs[li2].r <= t) { const L = labs[li2], kk = Math.round((at === "s" ? L.s : L.r) / DT); b += g * (L.v - raw[Math.min(kk, n)] - b); li2++; } est.push(raw[k] + b); }
+  const rm = Math.sqrt(est.reduce((s, v, k) => s + (v - y[k]) ** 2, 0) / est.length); return { tt, y, raw, est, labs, rm }; }
+function draw() { const g = PE.v("g"), D = simulate(g);
+  PE.clear(S); const all = [...D.y, ...D.raw, ...D.est], lo = Math.min(...all) - .1, hi = Math.max(...all) + .1;
+  const A = PE.axes(S, [0, 14], [lo, hi], { xlab: "time [days]", ylab: "quality", dx: 0, dy: 1, nx: 7 });
+  PE.el("path", { d: PE.path(D.tt.map((t, k) => [t / 24, D.raw[k]]), A.x, A.y), fill: "none", stroke: "#c9d2db", "stroke-width": 1 }, S);
+  PE.el("path", { d: PE.path(D.tt.map((t, k) => [t / 24, D.y[k]]), A.x, A.y), fill: "none", stroke: "#1B3A57", "stroke-width": 1.4 }, S);
+  PE.el("path", { d: PE.path(D.tt.map((t, k) => [t / 24, D.est[k]]), A.x, A.y), fill: "none", stroke: PE.pal[1], "stroke-width": 1.4 }, S);
+  D.labs.forEach(l => PE.el("circle", { cx: A.x(l.s / 24), cy: A.y(l.v), r: 3, fill: PE.muted }, S));
+  const gs = Array.from({ length: 21 }, (_, i) => i / 20), rms = gs.map(x => simulate(x).rm);
+  PE.clear(G); const B = PE.axes(G, [0, 1], [0, Math.max(...rms) * 1.1], { xlab: "gain γ", ylab: "RMSE", dx: 1, dy: 2, nx: 5, ny: 3 });
+  PE.el("path", { d: PE.path(gs.map((x, i) => [x, rms[i]]), B.x, B.y), fill: "none", stroke: PE.pal[0], "stroke-width": 1.6 }, G);
+  PE.el("circle", { cx: B.x(g), cy: B.y(D.rm), r: 5, fill: PE.pal[1], stroke: "#fff" }, G);
+  const ib = rms.indexOf(Math.min(...rms));
+  document.getElementById("st").innerHTML = `RMSE against the truth: <b>${PE.fmt(D.rm, 3)}</b><br>without adaptation: <b>${PE.fmt(rms[0], 3)}</b><br>best gain in this scenario: <b>${PE.fmt(gs[ib], 2)}</b><br><span style="color:#6B7785">dark: true · light grey: raw model · orange: with bias update · dots: laboratory</span>`; }
+document.getElementById("at").onchange = draw; ["g", "ln"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 2))); ["li", "ld"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 1))); PE.bind("st0", draw, v => PE.fmt(v, 2)); PE.bind("dr", draw, v => PE.fmt(v, 3)); draw();
+</script></body></html>

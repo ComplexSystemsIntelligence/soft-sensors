@@ -1,0 +1,84 @@
+# 3. Preparing Data: Cleaning, Alignment and Delays
+
+@ sec-prep-pipeline
+E: Why should data preparation be written as a pipeline of code rather than done by hand in a spreadsheet?
++ so that exactly the same steps can be repeated on new data and in operation
+- because spreadsheets cannot store numbers
+- because pipelines always remove all outliers
+- because it makes the model nonlinear
+= The same preparation must run in training and online; manual steps cannot be reproduced.
+
+@ sec-cleaning
+E: What does the Hampel identifier detect?
++ spikes: values far from the moving median relative to the moving median absolute deviation
+- slow drifts over months
+- missing time stamps
+- delays between signals
+= It is robust because both the centre and the spread are estimated with medians.
+
+T: Which steps belong to cleaning the historian?
++ physical range checks
++ spike detection
++ run-length tests for frozen values
+- inventing values for long gaps by extrapolation
+= Long gaps should be handled without inventing data.
+
+@ sec-delays
+E: How are delays between an input and the target typically estimated?
++ by the cross-correlation of differenced signals
+- by the mean of the target
+- by the number of inputs
+- by the laboratory delay alone
+= Differencing removes trends that would otherwise dominate the correlation.
+
+I+: In closed-loop data, feedback can dominate the cross-correlation and mislead delay estimation.
+= Cross-check with measurements outside the loop and with process knowledge.
+
+@ sec-alignment
+E: At which time should the input window end when a laboratory result is aligned with process data?
++ at the sampling time of the sample, shifted by the process delays
+- at the time the result was entered
+- at midnight of the same day
+- at the time of the next laboratory sample
+= The sample reflects the process at the moment it was taken.
+
+E: What happens when the averaging window is much longer than the dynamics of the quality?
++ the relation is blurred, because the window averages over process states the sample did not see
+- the relation becomes sharper
+- the laboratory error disappears
+- the delay is automatically estimated
+= The window should match the dynamics of the quality.
+
+@ sec-lab-errors
+E: What should be done with laboratory results flagged as gross errors?
++ review them and exclude confirmed errors from training
+- delete them automatically without a trace
+- double their weight in training
+- use them only for validation
+= Flags are suggestions; a reviewed decision is recorded.
+
+I-: Every large laboratory residual is a laboratory error.
+= A real process change also produces large residuals; context decides.
+
+@ sec-steady-regimes
+E: Why are operating regimes identified in the data?
++ because models or procedures may need to treat regimes separately or check that all regimes are represented
+- to remove all transitions from the plant
+- to replace the laboratory
+- to compress the data
+= Gaussian mixtures or rule-based modes recover the regimes; models may be local or include regime indicators.
+
+@ sec-features
+T: Which are physically motivated features in the Pannon Column case?
++ pressure-compensated temperatures
++ the logarithm of the impurity composition as the target
+- the row number of the table
+- the name of the operator on shift
+= Such features can improve a soft sensor more than any choice of model.
+
+E: Why does a logarithmic target help a soft sensor for an impurity composition in a distillation column?
++ the temperature–composition relation of an impurity is close to exponential, so its logarithm is close to linear in the temperatures
+- the logarithm removes the laboratory error
+- the logarithm makes the estimate independent of the temperatures
+- the logarithm reduces the number of inputs
+= With a log target, a linear model such as PLS extrapolates along the physics.

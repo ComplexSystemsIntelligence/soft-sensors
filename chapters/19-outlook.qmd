@@ -1,0 +1,141 @@
+# Outlook {#sec-outlook}
+
+::: {.roadmap}
+Soft sensors have been built for half a century, and the core of the craft – good data, honest validation,
+simple models that respect the process, careful maintenance – has changed less than the tools. This closing
+chapter looks at the developments that are changing the tools now: foundation models and large language
+models, new interpretable network architectures, physics-informed learning, and the industrialisation of
+machine learning operations. For each it asks what is genuinely new for soft sensors and what remains to be
+shown. It ends with open questions for research and practice.
+
+**By the end of the chapter, the reader** will be able to judge the promise and the limits of foundation
+models, large language models, Kolmogorov–Arnold networks and physics-informed learning for soft sensors,
+and to name open research questions of the field.
+:::
+
+## What will not change {#sec-constants}
+
+Before the new, the constant. Every chapter of this book has returned to the same few facts: the reference
+is rare, noisy and late; process data are correlated, drifting and shaped by control; a soft sensor is only
+as good as the validation that shows it works on later data; and in operation it needs monitoring, adaptation
+and an owner. No model architecture removes these facts. The new methods below change what can be built; they
+do not change what must be checked.
+
+## Foundation models and time series {#sec-foundation-models}
+
+Foundation models are large models pretrained on broad data and adapted to many tasks [@bommasani2021]. For
+time series, models such as Chronos tokenise numerical series and train language-model architectures on
+large collections of public and synthetic series, so that they can forecast new series without task-specific
+training [@ansari2024]. For soft sensors, two uses are plausible. Pretrained representations of process
+signals could reduce the number of laboratory samples needed for a new sensor – the small-data problem of
+@sec-small-data – and zero-shot forecasting could serve as a baseline for the dynamics of input signals.
+Neither replaces the alignment of laboratory data, the process-aware validation or the monitoring of
+@sec-validation and @sec-monitoring, and the evidence on industrial soft sensor tasks is still thin. A sensible
+attitude is to treat them as one more candidate in the comparison of @sec-column-choice, validated by forward
+chaining like any other.
+
+## Large language models {#sec-llms}
+
+Large language models enter soft sensor work in two roles. As **assistants**, they already change how
+sensors are built: they write data preparation and validation code, draft cards and reports, explain
+methods and review designs – the sample prompts of every chapter are written for this role. Their output
+must be checked like a junior colleague's: code tested, numbers recomputed, references verified. As **models**,
+they are being explored for soft sensing itself: @tong2025 proposed embedding textual process knowledge
+with a large language model to build soft sensors for general industrial tasks. Whether such approaches
+are competitive with the simpler models of this book on real plant data, and how they can be validated,
+monitored and explained to operators, are open questions.
+
+## Interpretable networks {#sec-kan}
+
+Kolmogorov–Arnold networks replace the fixed activation functions of neural networks by learnable univariate
+functions on the edges, which can be plotted and sometimes replaced by symbolic expressions [@liu2024kan].
+For soft sensors this revives the idea of additive, inspectable models (@sec-additive) with more flexibility.
+@fricz2026 compared Kolmogorov–Arnold networks with deep learning networks for explainable industrial product
+quality prediction. Interpretable architectures matter because operators and engineers must trust a sensor
+and recognise when it is wrong (@sec-interpretability); but interpretability of the model is no substitute for
+validation of its estimates.
+
+## Physics-informed learning {#sec-piml-outlook}
+
+Physics-informed machine learning integrates differential equations, conservation laws and symmetries into
+learning [@karniadakis2021; @raissi2019]. For soft sensors, its value lies where the hybrid models of
+@sec-hybrid already showed it: physics provides structure that holds outside the training data, data provide
+what physics does not know. The melt index case showed the effect with a simple mixing filter; richer
+process models – reaction kinetics, column hydraulics – can be embedded in the same way. The practical
+challenges are the effort of writing the physics, the identifiability of its parameters from routine data and
+the maintenance of models with many parts.
+
+## Industrialised MLOps {#sec-mlops-outlook}
+
+The largest change in the coming years is likely to be less spectacular: soft sensors will be managed like
+other software. Registries, automated validation and release, monitoring dashboards and audit trails –
+the lifecycle of @sec-mlops – are becoming standard in industrial analytics platforms, pushed by the number of
+models in operation and by regulation such as the EU AI Act for systems in its scope (@sec-governance). For
+the practitioner, this means that the documentation and validation habits of this book will increasingly be
+expected rather than optional.
+
+## Open questions {#sec-open-questions}
+
+- **Small data.** How few laboratory samples are enough for a reliable sensor, and how can prior knowledge,
+  pretrained models or data from similar units reduce the number?
+- **Sampling design.** When and where should laboratory samples be taken so that they are most informative
+  for the sensor's validation and adaptation, rather than on a fixed schedule?
+- **Uncertainty in operation.** How can prediction intervals stay calibrated under drift, laboratory error
+  and adaptation – the coverage problem of @sec-column-acceptance?
+- **Adaptation with diagnosis.** How can adaptive sensors distinguish process changes from instrument faults
+  automatically (@sec-masking)?
+- **Transfer.** How can a sensor developed on one unit be transferred to a similar unit, or a spectroscopic
+  calibration to another instrument, with a minimum of new data?
+- **Benchmarks.** Which open, realistic benchmarks with known truth allow methods to be compared fairly – the
+  role the simulated cases of this book try to play?
+
+::: {.method}
+**Evaluating a new method for soft sensors.**
+
+1. State which problem of the soft sensor lifecycle it addresses: small data, nonlinearity, drift,
+   interpretability, uncertainty, deployment.
+2. Compare it with the simple baselines of this book by forward chaining on realistic data with known
+   operating changes.
+3. Check what it requires in operation: computation, monitoring, explanation, maintenance.
+4. Adopt it where it improves the lifecycle, not only the validation error.
+:::
+
+::: {.prompts}
+- *"Summarise the evidence, with references I can check, on time-series foundation models for soft sensor or
+  process quality prediction tasks. Separate peer-reviewed results from preprints and mark what you are unsure
+  of."*
+- *"Design a forward-chaining comparison of a pretrained time-series model and a log-PLS soft sensor on our data,
+  including the alignment of laboratory results and the metrics I should report."*
+:::
+
+## Summary {#sec-outlook-summary}
+
+- The core facts of soft sensing – rare references, correlated drifting data, validation on later data,
+  maintenance – do not change with new methods.
+- Foundation models and large language models are promising assistants and candidate models; their value for
+  industrial soft sensors remains to be demonstrated by honest validation.
+- Interpretable networks and physics-informed learning continue the ideas of additive and hybrid models.
+- MLOps practices are becoming standard; the lifecycle of this book will increasingly be expected.
+- Open questions concern small data, sampling design, uncertainty under drift, diagnosis, transfer and
+  benchmarks.
+
+## Review questions {.unnumbered}
+
+1. Which problems of soft sensor development could pretrained models help with, and which not?
+2. How should the output of a large language model assistant be checked?
+3. What do Kolmogorov–Arnold networks and additive models have in common?
+4. Why is physics-informed learning attractive for soft sensors, and what makes it hard in practice?
+
+## Exercises {.unnumbered}
+
+1. **Baseline comparison.** Choose a recent paper proposing a new soft sensor method and check whether it is
+   compared with a well-tuned linear baseline under forward-chaining validation.
+2. **A research proposal.** Pick one of the open questions and write a one-page research plan: hypothesis, data,
+   method, validation and expected contribution.
+
+## Further reading {.unnumbered}
+
+@bommasani2021 discuss foundation models; @ansari2024 present Chronos; @tong2025 explore large language models
+for soft sensing; @liu2024kan introduce Kolmogorov–Arnold networks and @fricz2026 apply them to product
+quality; @karniadakis2021 review physics-informed machine learning. @karimi2026 and @tomazic2023 collect recent
+work on learning-based soft sensing.

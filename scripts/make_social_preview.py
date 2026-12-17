@@ -1,0 +1,62 @@
+"""Build the social-media preview image (1280×640) of the GitHub repository.
+
+Usage:  python scripts/make_social_preview.py   ->  assets/social-preview.png
+Upload the image under the repository's Settings → Social preview.
+"""
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.font_manager import FontProperties
+from matplotlib.patches import Polygon
+
+ROOT = Path(__file__).resolve().parents[1]
+FONTS = ROOT / "assets" / "fonts"
+BLUE = "#285780"
+
+
+def fp(name: str, size: float) -> FontProperties:
+    return FontProperties(fname=FONTS / name, size=size)
+
+
+def main() -> None:
+    fig = plt.figure(figsize=(12.8, 6.4), dpi=100)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 1280)
+    ax.set_ylim(0, 640)
+    ax.axis("off")
+    ax.add_patch(Polygon([[0, 0], [1280, 0], [1280, 150], [0, 92]], closed=True, color=BLUE))
+    # a sensor trace: sparse laboratory points (orange) and the continuous estimate (blue)
+    t = np.linspace(760, 1210, 300)
+    y = 360 + 70 * np.sin((t - 760) / 70) + 25 * np.sin((t - 760) / 23)
+    ax.plot(t, y, color=BLUE, lw=3.2, alpha=0.9)
+    ax.fill_between(t, y - 22, y + 22, color="#9bbbd9", alpha=0.35, lw=0)
+    rng = np.random.default_rng(2026)
+    tl = np.arange(790, 1210, 60)
+    yl = 360 + 70 * np.sin((tl - 760) / 70) + 25 * np.sin((tl - 760) / 23) + rng.normal(0, 8, len(tl))
+    ax.scatter(tl, yl, s=90, color="#E07B39", zorder=4)
+    logo = plt.imread(ROOT / "assets" / "logo" / "pe-cimer-nevjel-fekvo-kek.png")
+    h = 56
+    w = h * logo.shape[1] / logo.shape[0]
+    ax.imshow(logo, extent=(82, 82 + w, 568, 568 + h), interpolation="lanczos", zorder=3)
+    ax.set_xlim(0, 1280)
+    ax.set_ylim(0, 640)
+    ax.text(80, 470, "Soft Sensors", fontproperties=fp("Raleway-Black.otf", 64), color=BLUE)
+    ax.text(84, 405, "in Practice", fontproperties=fp("IBMPlexSerif-Regular.otf", 34), color="#1d2733")
+    ax.text(84, 335, "A Lifecycle Methodology with Python", fontproperties=fp("IBMPlexSerif-Italic.otf", 24), color="#3a4654")
+    ax.text(84, 295, "with the pysoftsensor package", fontproperties=fp("IBMPlexSans-Regular.otf", 20), color="#3a4654")
+    ax.text(84, 205, "János Abonyi · Alex Kummer · Pál Péter Hanzelik", fontproperties=fp("Raleway-Bold.otf", 25), color=BLUE)
+    ax.text(84, 168, "University of Pannonia · Veszprém · 2026", fontproperties=fp("IBMPlexSans-Regular.otf", 18), color="#3a4654")
+    ax.text(84, 40, "complexsystemsintelligence.github.io/soft-sensors",
+            fontproperties=fp("IBMPlexSans-SemiBold.otf", 18), color="white")
+    ax.text(1196, 40, "web book · PDF · EPUB · Colab", fontproperties=fp("IBMPlexSans-Regular.otf", 16),
+            color="white", ha="right")
+    out = ROOT / "assets" / "social-preview.png"
+    fig.savefig(out, dpi=100, facecolor="white")
+    print("written:", out)
+
+
+if __name__ == "__main__":
+    main()

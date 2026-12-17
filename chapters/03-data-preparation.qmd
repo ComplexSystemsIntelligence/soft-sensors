@@ -1,0 +1,404 @@
+# Preparing Data: Cleaning, Alignment and Delays {#sec-data-preparation}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
+import pysoftsensor as pss
+pss.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+```
+
+::: {.roadmap}
+The quality of a soft sensor is decided before the first model is fitted. This chapter builds
+the training table of a soft sensor step by step: it cleans the historian (physical limits,
+spikes, frozen values, gaps), estimates transport delays, aligns every laboratory result with the
+slice of process history that produced it, screens the laboratory data for gross errors,
+identifies steady states and operating regimes, and finally uses process knowledge to construct
+better inputs. Each step is tested on the Pannon Column, where the planted faults and the true
+composition tell us whether the step did what it should.
+
+**By the end of the chapter, the reader** will be able to apply range checks, the Hampel
+identifier and frozen-value detection; estimate a dead time from data and explain why feedback
+control can mislead the estimate; align laboratory results correctly with window statistics and
+delays; detect laboratory gross errors; recognise steady states and operating regimes; and
+construct physically motivated features such as pressure-compensated temperatures and
+logarithmic composition targets.
+:::
+
+## A preparation pipeline {#sec-prep-pipeline}
+
+@fig-prep-pipeline shows the steps of this chapter. Two branches – the historian and the
+laboratory – are cleaned separately and joined in the alignment step, which produces the
+training table: one row per laboratory result, with the input summaries that describe the
+process state at the sampling time. Process knowledge enters as engineered features. Every step
+must be reproducible in operation: whatever is done to the training data must be done in the
+same way, with the same parameters, to the data the deployed soft sensor sees (@sec-deployment).
+
+![The data preparation pipeline of a soft sensor. The historian and the laboratory branches are cleaned separately; the alignment step joins them into the training table. Process knowledge contributes engineered features.](../figures/build/03-pipeline.svg){#fig-prep-pipeline width=100%}
+
+## Cleaning the historian {#sec-cleaning}
+
+### Physical limits
+
+The first and cheapest check is a **range check** against physically plausible limits: a flow
+cannot be negative, a column top temperature cannot exceed the boiling point of the heaviest
+component, a level is between 0 and 100 %. Limits come from instrument ranges and process
+knowledge, not from the data – limits derived from the data would declare every unusual but real
+event an error. `prep.range_check(df, {"F_feed": (0, 80), ...})` returns the mask of violations.
+
+### Spikes: the Hampel identifier
+
+Isolated spikes – a flow reading of zero for one sample, a doubled value from electrical
+interference – distort averages and, through them, the model. The **Hampel identifier**
+[@hampel1974; @pearson2002] compares every point with the median of a centred window and flags
+it when the deviation exceeds a multiple of a robust scale estimate:
+
+$$
+\lvert x_k - \operatorname{med}_k \rvert > n_\sigma \cdot 1.4826 \cdot \operatorname{MAD}_k ,
+$$ {#eq-hampel}
+
+where $\operatorname{med}_k$ is the window median and $\operatorname{MAD}_k$ the median absolute
+deviation from it; the factor 1.4826 makes the MAD a consistent estimate of the standard
+deviation for Gaussian noise. Medians are insensitive to the outliers they are meant to find,
+which is why the Hampel identifier works where a mean ± 3σ rule fails: a large spike inflates the
+standard deviation and hides itself. Flagged points are replaced by the window median.
+
+```{python}
+#| label: fig-hampel
+#| fig-cap: "The Hampel identifier on one day of the reflux flow (window 1 h, threshold 4σ). Spikes (red) are replaced by the running median; the ordinary variations of the signal are untouched."
+#| fig-height: 3.0
+x = dev.process.F_reflux.loc["2026-03-10":"2026-03-12"]
+f, m = pss.prep.hampel(x, "1h", 4)
+fig, ax = plt.subplots(figsize=(9, 3.0))
+ax.plot(x.index, x, lw=0.6, color="#6B7785", label="raw")
+ax.plot(f.index, f, lw=0.9, color="#2E6DB4", label="cleaned")
+ax.plot(x.index[m], x[m], "o", ms=4, color="#B23A48", label="flagged")
+ax.set_ylabel("F_reflux [t/h]"); ax.legend(ncol=3, loc="upper left")
+plt.tight_layout()
+```
+
+The window length and the threshold set the trade-off: a short window and a low threshold also
+remove fast genuine changes, a long window and a high threshold leave smaller spikes in. For
+soft sensors the cost of a missed spike is usually small – the inputs are averaged over a window
+anyway – so a conservative setting (window comparable to the averaging window, threshold 4–5σ)
+is appropriate.
+
+### Frozen values and gaps
+
+A transmitter that stops updating, or a communication link that fails, leaves the historian
+repeating the last value. Real measurements always fluctuate a little, so a value that does not
+change at all for hours is suspicious. `prep.flatline` flags runs of unchanged values longer than
+a minimum duration:
+
+```{python}
+frozen = pss.prep.flatline(dev.process.drop(columns="SP_tray6"), "2h")
+found = frozen.any(axis=1)
+runs = (found != found.shift()).cumsum()[found]
+episodes = pd.DataFrame({"start": runs.index.to_series().groupby(runs).first(),
+                         "end": runs.index.to_series().groupby(runs).last()})
+episodes["tag"] = [frozen.loc[s:e].sum().idxmax() for s, e in zip(episodes.start, episodes.end)]
+episodes.reset_index(drop=True)
+```
+
+Both episodes found in the development period are the planted communication losses of the
+pressure transmitter (@sec-running-cases-appendix). Note that set points are excluded from the
+check: a set point is *supposed* to stay constant.
+
+**Gaps** – periods with missing values in all tags – come from historian or network outages.
+Short gaps can be bridged by interpolation, but only up to a length that the process dynamics
+allow: interpolating across an hour of a signal with a time constant of minutes invents data. In
+the alignment step below a laboratory result is simply dropped when its input window contains no
+valid data.
+
+## Estimating delays {#sec-delays}
+
+A change in a process input reaches the quality variable with a dead time and a time constant. If
+the soft sensor uses the input at the sampling time, it relates the quality to a process state
+that had not yet had its effect. The classic estimate of a dead time is the lag that maximises
+the **cross-correlation** between the input and the output. Because slow trends dominate the
+correlation of raw process signals, it is computed on the differenced signals.
+
+```{python}
+#| label: fig-delay
+#| fig-cap: "Cross-correlation of the differenced reboiler duty with the differenced bottom temperature (left) and with the gas chromatograph reading (right). In the closed loop, the bottom temperature correlates with the duty instantaneously because the controller reacts to the temperature; the analyser reveals the true delay of the composition response plus its own analysis time."
+#| fig-height: 3.0
+lag_t, c_t = pss.prep.estimate_delay(dev.process.Q_reb, dev.process.T_bottom, "2h")
+gc = dev.analyser.value.resample("15min").mean()
+lag_a, c_a = pss.prep.estimate_delay(dev.process.Q_reb.resample("15min").mean(), gc, "3h")
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.0))
+ax[0].stem(c_t.index, c_t.values, basefmt=" "); ax[0].set_xlabel("lag [min]")
+ax[0].set_title("Q_reb → T_bottom")
+ax[1].stem(c_a.index, c_a.values, basefmt=" "); ax[1].set_xlabel("lag [min]")
+ax[1].set_title("Q_reb → analyser")
+plt.tight_layout()
+```
+
+The two panels tell a lesson about closed-loop data. Between the reboiler duty and the bottom
+temperature the largest correlation is at lag `{python} f"{lag_t / pd.Timedelta(minutes=1):.0f}"`
+minutes: the controller moves the duty in response to temperature changes, so the correlation
+is dominated by feedback, not by the causal path from duty to temperature. The analyser, which
+is outside the loop, shows the delay of the composition response together with the analyser's
+own sampling and analysis time: `{python} f"{lag_a / pd.Timedelta(minutes=1):.0f}"` minutes. In
+practice, delay estimates from closed-loop data should be cross-checked with step tests, with the
+process flowsheet (hold-ups and flows give residence times) and with the operators' experience.
+
+In the column, the tray and bottom temperatures respond to the composition almost immediately –
+they are thermodynamic consequences of it – so the soft sensor inputs need no delay. Flows and
+duties, if used, would.
+
+## Aligning laboratory results {#sec-alignment}
+
+The alignment step builds the training table. For a laboratory result with sampling time $t_s$
+and an input $x_j$ with delay $d_j$, the input value of the training row is the summary of the
+input over the window $(t_s - d_j - w,\ t_s - d_j]$ (@fig-alignment):
+
+$$
+\bar x_j(t_s) = \frac{1}{\lvert W_j \rvert} \sum_{t \in W_j} x_j(t), \qquad
+W_j = \{\, t : t_s - d_j - w < t \le t_s - d_j \,\}.
+$$ {#eq-alignment}
+
+![Aligning a laboratory result with the process history. Each input is averaged over a window of length *w* ending at the sampling time shifted back by the input's delay. Using a window at the result time – when the value appears in the LIMS – relates the quality to a process state hours later.](../figures/build/03-alignment.svg){#fig-alignment width=96%}
+
+Three choices define the alignment: the **window length** $w$, the **statistic** (mean, median,
+last value) and the **delays**. The window should be long enough to average out noise and short
+enough not to blur the changes the soft sensor must follow; a natural scale is the time constant
+of the quality response. @fig-window shows the effect of the window length on the column:
+very short windows keep noise, very long ones average over different compositions.
+
+```{python}
+#| label: fig-window
+#| fig-cap: "Effect of the averaging window on the error of a PLS soft sensor of the Pannon Column (forward-chaining cross-validation, error against the true composition at the sampling times). Windows of half an hour to an hour – comparable to the composition time constant – are best."
+#| fig-height: 3.0
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+res = []
+for w in ["5min", "15min", "30min", "1h", "2h", "4h", "8h"]:
+    t = pss.prep.align_lab(dev.process, lab, window=w, inputs=INPUTS)
+    truth_t = pss.prep.align_lab(dev.process, lab, window=w, inputs=INPUTS, value_col="true")
+    p = pss.validate.cross_val_predictions(pss.models.PLSRegressor(), t[INPUTS], t.y)
+    res.append((w, pss.validate.metrics(truth_t.y, p)["RMSE"]))
+res = pd.DataFrame(res, columns=["window", "RMSE"])
+fig, ax = plt.subplots(figsize=(6, 3.0))
+ax.plot(res.window, res.RMSE, "o-")
+ax.set_xlabel("averaging window"); ax.set_ylabel("RMSE vs truth [mol %]")
+plt.tight_layout()
+```
+
+{{< app lab-alignment title="Aligning laboratory results: window, delay and the wrong time stamp" height=640 >}}
+
+## Laboratory gross errors {#sec-lab-errors}
+
+Laboratory results are the reference of a soft sensor, but they are not error-free. Besides the
+random analysis error (repeatability), a small share of results are **gross errors**: a sample
+taken from the wrong point, a mislabelled bottle, a dilution error. A gross error in the training
+data pulls the model; in operation it triggers false alarms and wrong adaptation.
+
+Gross errors can be detected in three ways: by comparison with the neighbouring results (a
+Hampel identifier on the sequence of laboratory values), by comparison with an independent
+measurement (the online analyser), and, once a first model exists, by its residual. The first is
+available from the start:
+
+```{python}
+#| label: tbl-lab-outliers
+#| tbl-cap: "Detecting laboratory gross errors in the development period with a Hampel identifier on the sequence of results (window of 9 results). The simulator knows which results are gross errors."
+rows = []
+g = dev.lab.gross_error
+for ns in [3, 4, 5, 6]:
+    m = pss.prep.lab_outliers(dev.lab, n_sigmas=ns)
+    rows.append((ns, int(m.sum()), int((m & g).sum()), int(g.sum()), int((m & ~g).sum())))
+pd.DataFrame(rows, columns=["threshold [σ]", "flagged", "true gross errors found",
+                            "gross errors present", "false flags"]).set_index("threshold [σ]")
+```
+
+A Hampel identifier on the laboratory sequence finds the gross errors but also flags genuine
+rapid changes of the composition, because three samples a day are too few to follow the
+process. The flagged results should therefore be *reviewed*, not silently deleted: a result that
+coincides with a step in the bottom temperature is genuine, one that does not is suspect. In
+this book we remove the flagged results in development, accepting the loss of a few genuine
+samples, and treat isolated large residuals as gross errors in operation (@sec-monitoring).
+
+## Steady states and operating regimes {#sec-steady-regimes}
+
+### Steady states
+
+Some soft sensors – in particular steady-state first-principles models and some calibration
+procedures – should be trained or updated only when the process is at steady state. A simple and
+widely used detector compares the slope and the spread of a signal in a moving window with
+thresholds; the method of @cao1995 refines this with filtered variance ratios. `prep.steady_state`
+implements the slope-and-spread version:
+
+```{python}
+st = pss.prep.steady_state(dev.process.T_bottom.resample("10min").mean(), "2h")
+print(f"share of steady 10-minute intervals: {st.mean():.0%}")
+```
+
+### Operating regimes
+
+When a process has several operating modes, the relations between variables differ between them,
+and a single global model may fit none of them well. The modes may be known from the production
+plan, or identified from the data, for example by clustering with a Gaussian mixture model
+[@yu2008]. `prep.OperatingRegimes` fits such a model to scaled inputs. On the column, clustering
+the hourly temperatures into two groups recovers the summer and winter specifications almost
+perfectly:
+
+```{python}
+#| label: tbl-regimes
+#| tbl-cap: "Operating regimes identified by a Gaussian mixture model on the hourly tray and bottom temperatures (rows) against the true specification (columns), development period."
+cols = ["T_tray6", "T_tray12", "T_bottom"]
+H = dev.process[cols][dev.truth.running].resample("1h").mean().dropna()
+reg = pss.prep.OperatingRegimes(2).fit(H)
+mode = dev.truth["mode"].resample("1h").first().loc[H.index]
+pd.crosstab(pd.Series(reg.predict(H), index=H.index, name="regime"), mode)
+```
+
+Whether regime-specific models are worth their cost depends on the relation: if the same physics
+holds in all regimes – as in the column, where the temperature–composition relation does not
+depend on the specification – a global model with good features is better; if the physics changes
+– a different catalyst, a different product – local models are needed (@sec-models).
+
+## Features from process knowledge {#sec-features}
+
+The most effective preparation step is often not a filter but a transformation that encodes what
+is known about the process. Two examples from distillation illustrate the idea.
+
+**Pressure-compensated temperatures.** A tray temperature reflects composition *at a given
+pressure*: the boiling point of a mixture rises with pressure. A pressure change therefore moves
+the temperature without any change of composition. Subtracting the pressure effect, using the
+slope of the boiling point curve, gives a feature that tracks composition alone:
+
+$$
+T^{\mathrm{pc}} = T - \left(\frac{\partial T_b}{\partial P}\right)(P - P_0).
+$$ {#eq-pct}
+
+The slope is available from thermodynamic data or can be estimated from the plant data at constant
+composition. @mejdell1991 analysed the estimation of distillation compositions from multiple tray
+temperatures; pressure compensation is standard practice in inferential control of columns.
+
+**Logarithmic composition.** Near-pure products have impurity compositions that span orders of
+magnitude, and tray temperatures respond to them approximately linearly in the logarithm of the
+composition. A linear model of $\ln x$ instead of $x$ therefore matches the physics; it also
+guarantees positive estimates.
+
+```{python}
+#| label: tbl-features
+#| tbl-cap: "Effect of physically motivated features on a PLS soft sensor of the Pannon Column (forward-chaining cross-validation on the development period, error against the true composition at the sampling times). PC: pressure-compensated temperatures; log: PLS on ln(C4) with the estimate transformed back."
+def compensate(df):
+    df = df.copy()
+    for tag, slope in [("T_tray6", 3.1), ("T_tray12", 3.3), ("T_bottom", 3.4)]:
+        df[tag + "_pc"] = pss.prep.pressure_compensate(df[tag], df.P_top, slope, 10.5)
+    return df
+P = compensate(dev.process)
+PC = ["T_tray6_pc", "T_tray12_pc", "T_bottom_pc"]
+ALL = ["F_feed", "T_feed", "P_top", "T_top", "F_reflux", "T_tray6", "T_tray12", "T_bottom",
+       "Q_reb", "F_bottom", "L_sump"]
+variants = [("all eleven tags", ALL, False), ("temperatures + pressure", INPUTS, False),
+            ("pressure-compensated temperatures", PC, False),
+            ("temperatures + pressure, log target", INPUTS, True),
+            ("pressure-compensated, log target", PC, True)]
+rows = []
+for name, inp, log in variants:
+    t = pss.prep.align_lab(P, lab, inputs=inp)
+    tt = pss.prep.align_lab(P, lab, inputs=inp, value_col="true")
+    m = pss.models.PLSRegressor()
+    if log:
+        m = TransformedTargetRegressor(m, func=np.log, inverse_func=np.exp)
+    p = pss.validate.cross_val_predictions(m, t[inp], t.y)
+    r = pss.validate.metrics(tt.y, p)
+    rows.append((name, r["RMSE"], r["bias"], r["R2"]))
+feat = pd.DataFrame(rows, columns=["inputs", "RMSE", "bias", "R2"]).set_index("inputs").round(3)
+feat
+```
+
+The result is striking. Adding every available tag makes the model *worse* than the four
+temperatures and the pressure – the additional tags bring controller actions and noise rather
+than information. Pressure compensation helps a little. The logarithmic target reduces the error
+against the truth by a factor of about
+`{python} f"{feat.RMSE.iloc[1] / feat.RMSE.iloc[3]:.0f}"`: a linear model of the right variable
+captures the nonlinearity that no amount of tuning of a linear model of the wrong variable can.
+The lesson generalises: before reaching for a more flexible model, ask in which variables the
+physics is simple.
+
+::: {.method}
+**Building the training table of a soft sensor.**
+
+1. Check physical ranges; flag spikes with a Hampel identifier (window ≈ averaging window,
+   threshold 4–5σ) and replace them by the median; flag frozen values (unchanged for hours)
+   and gaps; exclude set points from these checks.
+2. Estimate delays by cross-correlation of differenced signals – preferably against a measurement
+   outside the control loop – and check them against residence times and step tests.
+3. Align every laboratory result with the window $(t_s - d_j - w,\ t_s - d_j]$ of each input,
+   using the **sampling** time; drop results whose windows lack data.
+4. Screen the laboratory results for gross errors (Hampel on the sequence, comparison with the
+   analyser) and review the flagged ones.
+5. Identify operating regimes from the plan or by clustering, and steady states where needed.
+6. Construct features from process knowledge: compensations, ratios, balances, logarithmic or
+   other transformations of the target.
+:::
+
+::: {.prompts}
+- *"Our soft sensor estimates [target] in a [unit]. Inputs are [list]. Which physically motivated
+  transformations or combined features would you consider (e.g. pressure compensation, ratios,
+  balances, logarithms)? Explain the physics behind each and say how confident you are."*
+- *"Write Python code with pandas that aligns laboratory results (columns sample_time, value)
+  with 30-minute means of historian tags ending at the sample time, with a per-tag delay.
+  Make sure no information after the sample time is used."*
+:::
+
+{{< notebook 03-data-preparation label="Chapter 3 – data preparation" >}}
+
+## Summary {#sec-data-preparation-summary}
+
+- Clean the historian with physical range checks, the Hampel identifier for spikes and run-length
+  tests for frozen values; handle gaps without inventing data.
+- Estimate delays by cross-correlation of differenced signals; in closed-loop data, feedback can
+  dominate the correlation, so cross-check with measurements outside the loop and with process
+  knowledge.
+- Align each laboratory result with input windows that end at the **sampling** time shifted by
+  the delays; the window length should match the dynamics of the quality.
+- Screen laboratory results for gross errors and review the flagged ones.
+- Recognise steady states and operating regimes when the model or the procedure needs them.
+- Physically motivated features – pressure compensation, the logarithm of an impurity composition
+  – can improve a soft sensor more than any choice of model.
+
+## Review questions {.unnumbered}
+
+1. Why does the Hampel identifier use the median and the MAD instead of the mean and the standard
+   deviation?
+2. How can you tell a frozen value from a genuinely constant signal?
+3. Why can the cross-correlation between a controller output and a controlled variable be
+   misleading for delay estimation?
+4. Write down the alignment window for a laboratory result sampled at 14:00 and an input with a
+   20-minute delay and a 30-minute averaging window.
+5. Why should flagged laboratory results be reviewed rather than deleted automatically?
+6. Why does a linear model of ln(C4) fit the column better than a linear model of C4?
+
+## Exercises {.unnumbered}
+
+1. **Spikes and averages.** Fit the PLS soft sensor of @tbl-features on the raw (uncleaned) and on
+   the Hampel-cleaned reflux flow as an additional input. Does cleaning matter when the inputs are
+   averaged over 30 minutes?
+2. **Wrong alignment.** Repeat @fig-window with the window ending at the result time instead of
+   the sampling time (`time_col="result_time"` in `align_lab`). How much does the error grow?
+3. **Delay of a flow input.** Add the feed flow with delays of 0, 15, 30 and 60 minutes to the
+   inputs. Which delay gives the smallest error, and why might none of them help?
+4. **Estimating the compensation slope.** Estimate the slope of the bottom temperature against the
+   pressure from periods in which the true composition is nearly constant. Compare with the value
+   used in the chapter.
+5. **Regime models.** Fit separate PLS models for the summer and winter regimes identified in
+   @tbl-regimes and compare them with the global model with the log target.
+
+## Further reading {.unnumbered}
+
+@pearson2002 discusses outliers in process data and the Hampel identifier; @hampel1974 introduced
+the influence curve behind robust estimation. @thornhill2004 and @kadlec2009 describe the defects
+of process data. Steady-state detection is treated by @cao1995, multimode modelling by @yu2008,
+and the estimation of distillation compositions from temperatures by @mejdell1991 and
+@luyben2006.

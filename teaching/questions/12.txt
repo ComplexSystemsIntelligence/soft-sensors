@@ -1,0 +1,76 @@
+# 12. Adaptation and Maintenance
+
+@ sec-why-drift
+T: Which causes make soft sensors drift?
++ catalyst deactivation
++ fouling of heat exchangers or reboilers
++ feed changes
++ instrument drift and replacement
+- a constant laboratory method
+= Adaptation is part of every long-lived sensor.
+
+@ sec-levels
+P: Match each level of adaptation with its description.
+~ bias update :: an offset updated with every laboratory result
+~ recursive or moving-window re-estimation :: the model parameters follow new samples
+~ retraining :: the model is rebuilt on a new data set and validated again
+= From the lightest to the heaviest intervention.
+
+S: A bias update has gain γ = 0.3. The current bias is 0.10; a laboratory result exceeds the raw estimate at its sampling time by 0.30. What is the new bias?
+> 0.16 ± 0.001
+= b = 0.10 + 0.3·(0.30 − 0.10) = 0.16.
+
+E: What can a bias update not follow?
++ a change of the sensitivities (slopes) of the relation
+- a slow drift of the level
+- a step in the level
+- a calibration offset of the laboratory
+= Changing slopes need re-estimation of the model.
+
+E: What is estimator wind-up in recursive least squares?
++ growth of the covariance matrix when the data contain no excitation, so the coefficients wander
+- a mechanical failure of the analyser
+- the bias reaching its limit
+- the laboratory delay growing
+= Forgetting discounts old data even when new data carry no information.
+
+S: What is the approximate effective memory, in samples, of RLS with forgetting factor λ = 0.98?
+> 50 ± 1
+= About 1/(1 − λ) = 50 samples.
+
+@ sec-bias-tuning
+E: At which time must the residual of a bias update be computed?
++ at the sampling time of the laboratory sample
+- at the arrival time of the result
+- at midnight
+- at the time of the last retraining
+= Using the estimate at the arrival time adds the process change during the laboratory delay.
+
+T: Which safeguards matter more than the exact value of the bias gain?
++ a limit on the step of a single update
++ rejection of isolated gross errors
++ correct timing of the residual
+- a gain of exactly 0.5
+= In the column case the error was flat over a wide range of gains.
+
+@ sec-masking
+E: Why can an adaptive soft sensor hide a faulty instrument?
++ adaptation corrects the estimate whatever the cause of the error, absorbing the fault into the bias or the model
+- because faulty instruments always read zero
+- because the laboratory stops sampling
+- because the applicability domain is switched off
+= Input-side monitoring must gate adaptation.
+
+I+: A large or growing accumulated bias is itself a diagnostic signal.
+= It says the model and the process disagree; someone should find out why.
+
+I-: Retraining during an instrument drift is harmless because the new model learns the process.
+= It learns the faulty instrument as if it were the process, and must be retrained again after the repair.
+
+@ sec-maintenance
+T: Which events should trigger a review of a soft sensor?
++ replacement or recalibration of an input instrument
++ a new catalyst, feed or product
++ a change of the laboratory method
+- a new operator joining the shift
+= Maintenance connects the sensor to its instruments, the process and the laboratory.

@@ -1,0 +1,270 @@
+# Interpretable Soft Sensors {#sec-interpretability}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestRegressor
+import pysoftsensor as pss
+pss.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+
+def compensate(df):
+    df = df.copy()
+    for tag, slope in [("T_tray6", 3.1), ("T_tray12", 3.3), ("T_bottom", 3.4)]:
+        df[tag + "_pc"] = pss.prep.pressure_compensate(df[tag], df.P_top, slope, 10.5)
+    return df
+
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+table = pss.prep.align_lab(dev.process, lab, inputs=INPUTS)
+X, ylog = table[INPUTS], np.log(table.y)
+```
+
+::: {.roadmap}
+An operator who sees a soft sensor jump will ask why; an engineer who inherits it will ask what it
+depends on; an auditor will ask whether it behaves as the physics says. This chapter treats
+interpretability as a design requirement of soft sensors. It distinguishes models that are
+interpretable by construction from post-hoc explanations of black boxes, shows how to decompose an
+estimate into input contributions, how to read importance and dependence plots and where they
+mislead, and how to check a model against physical expectations before release.
+
+**By the end of the chapter, the reader** will be able to compute and display the input contributions
+of a linear soft sensor; read the shape functions of an additive model; use permutation importance and
+partial dependence with awareness of correlated inputs; check the signs and monotonicity of a model
+against process knowledge; and present a soft sensor's behaviour to operators.
+:::
+
+## Why interpretability matters for soft sensors {#sec-why-interpretable}
+
+A soft sensor that operators do not trust is switched off, whatever its validation error. Trust grows
+when the estimate moves for reasons people recognise – "the bottom temperature dropped, so there is
+more butane in the gasoline" – and when the sensor's mistakes can be traced to a cause. Three groups
+need explanations: **operators**, who need to know what drives the estimate *now*; **engineers**, who
+need to know what the model depends on and whether that will hold after the next change; and
+**reviewers** – process safety, quality assurance, regulators – who need evidence that the model
+respects the physics and fails safely.
+
+@rudin2019 argues that for high-stakes decisions one should use models that are interpretable by
+design instead of explaining black boxes after the fact, because post-hoc explanations are
+approximations that can be wrong exactly where it matters. For soft sensors the argument is strong:
+@sec-models showed that transparent models on physically chosen inputs are also the most robust, so
+interpretability often costs nothing.
+
+## Interpretable by construction {#sec-interpretable-design}
+
+### Linear models and contributions
+
+The estimate of a linear model is a sum of input contributions. With coefficients $b_j$ and a
+reference point $\bar{\mathbf x}$ (the training mean, or a recent normal state),
+
+$$
+\hat y - \hat y(\bar{\mathbf x}) = \sum_j b_j\,(x_j - \bar x_j) ,
+$$ {#eq-contributions}
+
+and each term says how much input $j$ moves the estimate away from the reference. Contributions are
+exact – not approximations – and they are in the units of the target. For a model of $\ln y$, the
+contributions are relative changes. `pss.explain.linear_contributions` computes them for PLS and other
+linear models. @fig-contributions decomposes the estimate of the column soft sensor over three days in
+which the butane content rose: the bottom temperature carries most of the change, with a smaller,
+consistent contribution from the tray-12 temperature.
+
+```{python}
+#| label: fig-contributions
+#| fig-cap: "Input contributions to the column soft sensor (PLS on ln C4) over three days, relative to the training mean. The estimate (black) is the sum of the contributions; the rise of the butane content is attributed mainly to the bottom temperature."
+#| fig-height: 3.6
+pls = pss.models.PLSRegressor().fit(X, ylog)
+sensor = pss.SoftSensor(pss.models.PLSRegressor(), INPUTS).fit(table=table.assign(y=ylog))
+F = sensor.features_frame(dev.process).loc["2026-02-12":"2026-02-15"].resample("30min").mean()
+C = pss.explain.linear_contributions(pls, F, reference=X)
+fig, ax = plt.subplots(figsize=(9, 3.6))
+pos = C.clip(lower=0); neg = C.clip(upper=0)
+bottom_p = np.zeros(len(C)); bottom_n = np.zeros(len(C))
+for c, col in zip(INPUTS, pss.plotting.PALETTE):
+    ax.bar(C.index, pos[c], bottom=bottom_p, width=0.02, color=col, label=c)
+    ax.bar(C.index, neg[c], bottom=bottom_n, width=0.02, color=col)
+    bottom_p += pos[c].to_numpy(); bottom_n += neg[c].to_numpy()
+ax.plot(C.index, C.sum(axis=1), color="#1F2933", lw=1.4, label="sum = Δ ln C4")
+ax.set_ylabel("contribution to ln C4"); ax.legend(ncol=5, fontsize=8, loc="upper left")
+plt.tight_layout()
+```
+
+### Latent variables
+
+PLS adds a second level of interpretation: the **loadings** show which inputs move together in each
+latent variable, and the **VIP scores** (@sec-filter) summarise each input's importance. The same latent
+space supports monitoring (@sec-monitoring): an estimate based on inputs far from the latent space of
+the training data is flagged before it is trusted.
+
+### Additive models
+
+A generalised additive model is a sum of univariate shape functions (@sec-additive). Each can be
+plotted and compared with expectations – is the effect monotone, does it saturate, is the slope
+plausible? @fig-gam-shapes shows the shape functions of an additive model of the column. The bottom
+temperature has a strong, almost linear negative effect on ln C4, as the boiling-point relation
+predicts; the other effects are small.
+
+```{python}
+#| label: fig-gam-shapes
+#| fig-cap: "Shape functions of an additive soft sensor of the column (spline GAM on ln C4, development period). The bottom temperature has the expected strong negative, nearly linear effect; the effects of the other inputs, which are correlated with it, are small and less certain."
+#| fig-height: 3.0
+gam = pss.models.SplineGAM().fit(X, ylog)
+shapes = gam.shape_functions()
+fig, ax = plt.subplots(1, 4, figsize=(9.5, 3.0), sharey=True)
+for a, (name, s) in zip(ax, shapes.items()):
+    a.plot(s.index, s.values); a.set_xlabel(name)
+ax[0].set_ylabel("effect on ln C4")
+plt.tight_layout()
+```
+
+### Semi-mechanistic models
+
+The most interpretable soft sensors are those whose parameters are physical constants, like the
+kinetic constants of the melt index model of @sec-hybrid. A reviewer can compare them with independent
+knowledge, and a change in them – a catalyst batch, a fouling heat exchanger – has a physical
+meaning. Kolmogorov–Arnold networks aim at a similar goal from the machine learning side: their
+learned univariate edge functions can be inspected and replaced by symbolic formulas; @fricz2026
+analysed this interpretability on an industrial soft sensor.
+
+## Post-hoc explanations {#sec-posthoc}
+
+When a model is not interpretable by construction – a random forest, a neural network – post-hoc
+methods explain its behaviour:
+
+- **Permutation importance**: the increase of the validation error when one input is randomly shuffled.
+- **Partial dependence**: the average estimate as one input varies over a grid, with the others fixed
+  at their observed values.
+- **SHAP values** [@lundberg2017]: additive attributions of each estimate to the inputs, based on
+  Shapley values from cooperative game theory.
+
+All three have the same weakness on process data: **correlated inputs**. Shuffling one of two strongly
+correlated temperatures creates combinations that never occur in the process; partial dependence
+averages over such impossible combinations; and SHAP values split the credit between correlated
+inputs in ways that depend on the method's assumptions. @tbl-importance shows the effect: the
+permutation importances of a random forest and of PLS on the same data rank the correlated
+temperatures differently.
+
+```{python}
+#| label: tbl-importance
+#| tbl-cap: "Permutation importance (increase of RMSE in ln C4 when the input is shuffled, last third of the development data) for PLS and a random forest trained on the first two thirds. The two models distribute the importance differently among the correlated temperatures."
+n = len(X)
+tr, te = slice(0, 2 * n // 3), slice(2 * n // 3, n)
+rf = RandomForestRegressor(300, min_samples_leaf=3, random_state=0).fit(X.iloc[tr], ylog.iloc[tr])
+pl = pss.models.PLSRegressor().fit(X.iloc[tr], ylog.iloc[tr])
+imp = pd.DataFrame({"PLS": pss.explain.importance(pl, X.iloc[te], ylog.iloc[te]).importance,
+                    "random forest": pss.explain.importance(rf, X.iloc[te], ylog.iloc[te]).importance})
+imp.round(3)
+```
+
+Post-hoc explanations are useful for **debugging** – finding that a model relies on a tag it should not
+– and for **communication**, if their assumptions are stated. They are not a substitute for a model
+whose structure is understood.
+
+## Checking a model against physics {#sec-physics-check}
+
+Before release, a soft sensor should pass a short **plausibility check** against process knowledge:
+
+1. **Signs.** For each input, the expected direction of its effect (from physics or experience) and the
+   model's direction. A wrong sign usually means collinearity, a confounded relation or a leaked
+   variable.
+2. **Monotonicity.** Partial dependence or shape functions should be monotone where the physics is.
+3. **Magnitudes.** Sensitivities should be of plausible size – a 1 °C change of a tray temperature
+   should not change the composition by a factor of ten.
+4. **Extremes.** Estimates at the edges of and slightly beyond the training range should remain
+   physically possible (positive compositions, bounded fractions).
+
+```{python}
+#| label: tbl-sign-check
+#| tbl-cap: "Sign check of the column soft sensor (PLS on ln C4): expected sign of the effect of each input on the butane content at constant other inputs, the sign of the model coefficient, and the sensitivity in ln C4 per unit change of the input."
+expected = {"T_tray6": "−", "T_tray12": "−", "T_bottom": "−", "P_top": "+"}
+coef = pd.Series(pls.coef_, index=INPUTS)
+pd.DataFrame({"expected": pd.Series(expected),
+              "model": np.where(coef < 0, "−", "+"),
+              "sensitivity [ln C4 per unit]": coef.round(3)})
+```
+
+For the column, higher temperatures at fixed pressure mean less butane, and higher pressure at fixed
+temperatures means more butane (the same temperature corresponds to a lighter mixture at higher
+pressure). Individual coefficients of a multivariate model can nevertheless show unexpected signs when
+inputs are strongly correlated: the model may combine two temperatures into a difference. A wrong sign
+is therefore a reason to look closer – at the latent variables, at the shape functions, at a model with
+fewer inputs – not automatically an error. The checks and their outcome belong in the soft sensor card.
+
+## Explaining the soft sensor to operators {#sec-explain-operators}
+
+For operators the most useful explanation is usually not a plot of coefficients but answers to three
+practical questions, displayed next to the estimate:
+
+- **Why did the estimate change?** The two or three largest contributions over the last hours, in
+  process terms ("bottom temperature −1.2 °C").
+- **Can I trust it now?** The prediction interval and the applicability-domain flag (@sec-monitoring);
+  a clear visual distinction between a normal estimate and one outside the validated range.
+- **What happens if I change something?** A what-if calculation for the main manipulated variables,
+  with the warning that a data-driven model describes correlations, not necessarily causes.
+
+::: {.method}
+**Making a soft sensor interpretable.**
+
+1. Prefer models that are interpretable by construction: linear models on physical features,
+   additive models, semi-mechanistic models.
+2. Decompose estimates into input contributions; display the main contributions to operators.
+3. Use permutation importance, partial dependence and SHAP for debugging, with the correlation of
+   inputs in mind.
+4. Run a plausibility check – signs, monotonicity, magnitudes, extremes – and document it in the card.
+5. Show the interval and the applicability-domain flag with every estimate.
+:::
+
+::: {.prompts}
+- *"Here are the coefficients of our PLS soft sensor with their input descriptions [paste]. Which
+  signs agree with the process physics, which are suspicious, and why could a correlated input
+  have an unexpected sign?"*
+- *"Write a short explanation for operators of why the soft sensor estimate rose over the last
+  four hours, given these input contributions [paste]. Use plain process language."*
+:::
+
+{{< notebook 09-interpretability label="Chapter 9 – interpretable soft sensors" >}}
+
+## Summary {#sec-interpretability-summary}
+
+- Interpretability is a design requirement: operators, engineers and reviewers need different
+  explanations.
+- Linear models give exact input contributions; PLS adds loadings and VIP; additive models show shape
+  functions; semi-mechanistic models have physical parameters.
+- Permutation importance, partial dependence and SHAP explain black boxes but are distorted by
+  correlated inputs; use them for debugging and with stated assumptions.
+- A plausibility check of signs, monotonicity, magnitudes and extremes belongs to every release.
+- Operators need to know why the estimate changed, whether it can be trusted now, and what a change
+  would do.
+
+## Review questions {.unnumbered}
+
+1. Why are the contributions of a linear model exact, while SHAP values of a random forest are not
+   unique?
+2. What does a contribution mean when the model predicts the logarithm of the target?
+3. Why can permutation importance mislead when inputs are correlated?
+4. Give two reasons why a coefficient of a multivariate model can have an unexpected sign.
+5. What information should accompany a soft sensor estimate on the operator display?
+
+## Exercises {.unnumbered}
+
+1. **Contributions in operation.** Compute the contributions of the column soft sensor during the
+   thermocouple drift in the operation period. Which input do they blame?
+2. **Monotone additive model.** Fit the additive model with only the pressure-compensated bottom
+   temperature and check that its shape function is monotone over the whole range.
+3. **SHAP.** If the `shap` package is available, compute SHAP values for the random forest of
+   @tbl-importance and compare them with the linear contributions of PLS on the same samples.
+4. **Sign check with fewer inputs.** Refit the model with the pressure-compensated temperatures only.
+   Do all signs now agree with expectations?
+
+## Further reading {.unnumbered}
+
+@rudin2019 makes the case for interpretable models in high-stakes decisions; @caruana2015 shows the
+value of intelligible additive models. @lundberg2017 introduce SHAP values. @hastie1986 describe
+generalised additive models. @liu2024kan introduce Kolmogorov–Arnold networks and @fricz2026 analyse
+their interpretability for industrial quality prediction.

@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use the book or its code, please cite it as below."
+title: "Soft Sensors in Practice: A Lifecycle Methodology with Python"
+version: "1.0.0"
+date-released: "2026-12-17"
+authors:
+  - family-names: "Abonyi"
+    given-names: "János"
+    email: "janos@abonyilab.com"
+    orcid: "https://orcid.org/0000-0001-8593-1493"
+    affiliation: "University of Pannonia"
+  - family-names: "Kummer"
+    given-names: "Alex"
+    orcid: "https://orcid.org/0000-0002-6550-5101"
+    affiliation: "University of Pannonia"
+  - family-names: "Hanzelik"
+    given-names: "Pál Péter"
+    orcid: "https://orcid.org/0000-0002-4518-2915"
+license: CC-BY-4.0
+repository-code: "https://github.com/ComplexSystemsIntelligence/soft-sensors"
+url: "https://complexsystemsintelligence.github.io/soft-sensors/"
+abstract: >-
+  An open-access book on the development, validation, deployment, monitoring and maintenance of
+  soft sensors (software sensors, inferential sensors), with the companion Python package
+  pysoftsensor, three simulated industrial cases with known truth, interactive browser apps and
+  Google Colab notebooks.
+keywords:
+  - soft sensor
+  - inferential sensor
+  - virtual sensor
+  - MLOps
+  - process analytics
+  - Python
+  - textbook
+identifiers:
+  - type: url
+    value: "https://complexsystemsintelligence.github.io/soft-sensors/"
+    description: "Web book"
+preferred-citation:
+  type: book
+  title: "Soft Sensors in Practice: A Lifecycle Methodology with Python"
+  authors:
+    - family-names: "Abonyi"
+      given-names: "János"
+    - family-names: "Kummer"
+      given-names: "Alex"
+    - family-names: "Hanzelik"
+      given-names: "Pál Péter"
+  publisher:
+    name: "University of Pannonia"
+  year: 2026
+  url: "https://complexsystemsintelligence.github.io/soft-sensors/"

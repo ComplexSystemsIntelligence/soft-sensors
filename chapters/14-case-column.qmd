@@ -1,0 +1,276 @@
+# Case Study: The Pannon Column from Start to Finish {#sec-case-column}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
+import pysoftsensor as pss
+pss.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+
+def logged(model):
+    return TransformedTargetRegressor(model, func=np.log, inverse_func=np.exp)
+
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+truth, running = ops.truth.C4_bottom, ops.truth.running
+```
+
+::: {.roadmap}
+The Pannon Column has accompanied every chapter, each time from the angle of one method. This chapter
+runs through its whole lifecycle in one pass, as a project would: the charter and its acceptance
+criteria, the data preparation, the choice among candidate sensors, the release, and four months of
+operation in which the sensor is judged against its acceptance criteria and its monitoring against the
+events planted in the simulator. It is meant as a template: the same sequence, with other data, is the
+skeleton of an industrial soft sensor project.
+
+**By the end of the chapter, the reader** will be able to carry a soft sensor project through all
+lifecycle phases; select a sensor from candidates against acceptance criteria; evaluate a monitoring
+scheme by the events it detects; and use a soft sensor, an online analyser and the laboratory to check
+one another.
+:::
+
+## Charter {#sec-column-charter}
+
+The debutaniser separates butanes from the gasoline fraction; the butane content of the bottom product
+(C4, mol %) must stay below the specification of the gasoline pool, while every unnecessary tenth of a
+percent below it costs reboiler steam and gasoline volume. A gas chromatograph analyses the bottom
+product four times an hour; the laboratory measures it three times a day (@sec-running-cases). The
+soft sensor's **role** is threefold:
+
+- to give a continuous estimate while the chromatograph is out of service – several days a year;
+- to check the chromatograph's plausibility, because a drifting analyser misleads the controller and the
+  operators without anyone noticing;
+- to give operators a trend between analyser cycles that reacts to the temperatures immediately.
+
+The **acceptance criteria**, fixed before modelling, follow from these roles: over each month of
+operation, RMSE against the reference below 0.10 mol % and absolute bias below 0.05 mol %; at least
+85 % of the laboratory results inside the nominal 90 % interval (a wider interval is acceptable for a
+back-up, a narrower one is not); and every estimate outside the validated input region flagged.
+
+## Data and preparation {#sec-column-data}
+
+Four months of historian data (5-minute averages of twelve tags), 332 laboratory results and the
+chromatograph readings form the development period, January to April. The preparation follows
+@sec-data-preparation: quality report and cleaning, the logarithm of the target, alignment of each
+laboratory result with the 30-minute process average before its sampling time, and removal of laboratory
+gross errors.
+
+```{python}
+#| label: tbl-column-quality
+#| tbl-cap: "Data quality of the development period: share of missing, spike and frozen values for the tags considered as inputs."
+q = pss.prep.quality_report(dev.process)
+q.loc[["T_tray6", "T_tray12", "T_bottom", "P_top", "T_top", "Q_reb", "F_feed"],
+      ["missing %", "spikes %", "frozen %"]].round(2)
+```
+
+```{python}
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+print(f"{len(dev.lab) - len(lab)} laboratory gross errors removed; {len(lab)} results used")
+```
+
+## Choosing the sensor {#sec-column-choice}
+
+Three candidates are compared by forward-chaining validation on the development period (@sec-splits):
+PLS on the four inputs selected in @sec-input-selection, the same with a logarithmic target, and the
+logarithmic model with two additional inputs – the top temperature and the reboiler duty – that a plant
+engineer might argue for.
+
+```{python}
+#| label: tbl-column-candidates
+#| tbl-cap: "Candidate soft sensors for the column: pooled forward-chaining predictions of the development period (5 folds, 6-sample gap), against the laboratory."
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+cands = {"PLS, 4 inputs": (pss.models.PLSRegressor(), INPUTS),
+         "log-PLS, 4 inputs": (logged(pss.models.PLSRegressor()), INPUTS),
+         "log-PLS, 6 inputs": (logged(pss.models.PLSRegressor()), INPUTS + ["T_top", "Q_reb"])}
+rows = {}
+for k, (m, inp) in cands.items():
+    s = pss.SoftSensor(m, inp, window="30min").fit(dev.process, lab)
+    p = pss.validate.cross_val_predictions(s.model, s.table_[inp], s.table_.y,
+                                           cv=pss.validate.BlockedTimeSplit(5, gap=6))
+    ok = ~np.isnan(p)
+    rows[k] = pss.validate.metrics(s.table_.y[ok], p[ok])
+pd.DataFrame(rows).T[["n", "RMSE", "bias", "R2", "max_abs"]].round(3)
+```
+
+The logarithmic target is clearly better; the two extra inputs add nothing. The simplest adequate
+candidate – log-PLS on four temperatures and the top pressure – is chosen.
+
+```{python}
+sensor = pss.SoftSensor(logged(pss.models.PLSRegressor()), INPUTS, window="30min", name="DC-C4",
+                        target="C4_bottom", unit="mol %", output_limits=(0.01, 10)).fit(dev.process, lab)
+card = sensor.card(purpose="C4 in the debutaniser bottoms: analyser back-up and plausibility check",
+                   owner="process control engineer, area 2", approved_by="unit owner",
+                   monitoring={"domain": "T², SPE 99 %", "residuals": "EWMA λ 0.2",
+                               "adaptation": "bias update, gain 0.3"})
+print("release check – missing fields:", card.check() or "none")
+```
+
+## Operation against the acceptance criteria {#sec-column-acceptance}
+
+The sensor goes into operation on 1 May with the bias update. @tbl-column-acceptance judges each month
+against the acceptance criteria, using the true composition that only a simulator knows; in a plant the
+laboratory would stand in for it, with its own error added.
+
+```{python}
+#| label: tbl-column-acceptance
+#| tbl-cap: "Monthly performance of the released column soft sensor (bias update) against the acceptance criteria: RMSE < 0.10 mol % and |bias| < 0.05 mol % against the true composition, at least 85 % of the laboratory results inside the 90 % interval; and the share of estimates outside the applicability domain."
+run = pss.simulate_operation(sensor, ops.process, ops.lab, adapt="bias")
+tl = run.timeline.where(running)
+e = tl.yhat - truth
+g = e.index.to_period("M")
+L = run.labs
+lo = run.timeline.lo.reindex(L.sample_time, method="pad").to_numpy()
+hi = run.timeline.hi.reindex(L.sample_time, method="pad").to_numpy()
+cover = pd.Series((L.value.to_numpy() >= lo) & (L.value.to_numpy() <= hi),
+                  index=pd.DatetimeIndex(L.sample_time))
+acc = pd.DataFrame({"RMSE": e.groupby(g).apply(lambda x: np.sqrt(np.nanmean(x ** 2))),
+                    "bias": e.groupby(g).mean(),
+                    "laboratory coverage": cover.groupby(cover.index.to_period("M")).mean(),
+                    "outside domain": (~run.timeline.inside).where(running).astype(float).groupby(g).mean()})
+acc["meets criteria"] = np.where((acc.RMSE < 0.10) & (acc.bias.abs() < 0.05)
+                                 & (acc["laboratory coverage"] >= 0.85), "yes", "no")
+acc.round(3)
+```
+
+The sensor meets its RMSE and bias criteria until August, when the drifting bottom thermocouple – an
+input fault, not a model fault – breaks it (@sec-masking). The coverage criterion is the harder one: in
+July, after the end of the summer specification moved the column to a new operating point, the errors
+grew faster than the rolling conformal interval adapted, and too many laboratory results fell outside it.
+Coverage is a property of the interval method and of the residuals it learns from, and it needs its own
+review; a month that fails on coverage alone calls for a wider interval, not a new model.
+
+## Did the monitoring see the events? {#sec-column-events}
+
+The simulator planted seven events in the operation period. @tbl-column-events lists, for each, how the
+two monitoring signals of the soft sensor reacted: the share of estimates outside the applicability
+domain during the event – to be compared with the quarter of all estimates that are outside anyway,
+because the column moves to operating points not seen in development – and the first alarm of the EWMA
+chart of the laboratory residuals.
+
+```{python}
+#| label: tbl-column-events
+#| tbl-cap: "Planted events of the operation period and the reaction of the soft sensor's monitoring: share of the estimates outside the applicability domain during the event (all running time: about 25 %), and hours from the start of the event until the first EWMA alarm on the laboratory residuals (within the event or the week after; a dash: no alarm)."
+rows = []
+for _, ev in ops.events[ops.events.start >= ops.process.index[0]].sort_values("start").iterrows():
+    L = run.labs[(run.labs.result_time >= ev.start) & (run.labs.result_time <= ev.end + pd.Timedelta("7D"))]
+    al = L.result_time[L.alarm]
+    rows.append({"event": ev.kind, "start": ev.start.strftime("%d %b"),
+                 "days": round((ev.end - ev.start) / pd.Timedelta("1D"), 1),
+                 "outside domain": round(float((~run.timeline.inside.loc[ev.start:ev.end]).mean()), 2),
+                 "EWMA alarm [h]": round((al.min() - ev.start) / pd.Timedelta("1h"), 1) if len(al) else "–"})
+pd.DataFrame(rows).set_index("event")
+```
+
+The table repays a careful reading. The data gap, the shutdown and the frozen pressure put most
+estimates outside the domain, and the new crude and the thermocouple drift clearly more than usual – the
+domain sees what happens to the inputs. The residual chart responds to the thermocouple drift within about
+a day, because the bias update cannot quite keep up with it; most slower changes are absorbed by the bias
+update before they become alarms. Events that do not touch the soft sensor's inputs or its
+reference – the analyser's calibration drift and outage – are invisible to its monitoring, as they should
+be. The alarms listed against them belong to other causes: the one a month after the start of the
+analyser drift to the change of operating point at the end of the summer specification in mid-July, the
+one shortly after the analyser outage to the end of the thermocouple fault. The analyser's problems are
+visible from another angle.
+
+## Soft sensor, analyser and laboratory {#sec-column-triangle}
+
+The chromatograph, the soft sensor and the laboratory measure the same quantity in three independent ways.
+Comparing them pairwise is a powerful diagnostic: when two agree and the third does not, the third is the
+suspect. @fig-column-triangle shows the daily difference between the chromatograph and the soft sensor,
+and between the laboratory and the soft sensor.
+
+```{python}
+#| label: fig-column-triangle
+#| fig-cap: "Daily mean differences between the gas chromatograph and the soft sensor (blue) and between the laboratory and the soft sensor (orange), with the planted analyser calibration drift and the thermocouple fault shaded. During the analyser drift only the chromatograph disagrees; during the thermocouple fault both disagree with the soft sensor."
+#| fig-height: 3.4
+A = ops.analyser["value"].dropna()
+est = run.timeline.yhat.reindex(A.index, method="nearest")
+ok = running.reindex(A.index, method="nearest")
+d_gc = (A - est)[ok].resample("1D").mean()
+d_lab = run.labs.set_index("sample_time").residual.resample("1D").mean()
+fig, ax = plt.subplots(figsize=(9, 3.4))
+pss.plotting.shade_events(ax, ops.events[ops.events.kind.isin(["analyser drift", "sensor fault"])])
+ax.plot(d_gc.index, d_gc, color="#285780", lw=1.2, label="chromatograph − soft sensor")
+ax.plot(d_lab.index, d_lab, "o-", ms=2.5, lw=0.8, color="#E07B39", label="laboratory − soft sensor")
+ax.axhline(0, color="#8A9BAD", lw=0.6)
+ax.set_ylabel("difference [mol %]"); ax.legend(fontsize=8, loc="upper left")
+plt.tight_layout()
+```
+
+During the analyser's calibration drift the chromatograph disagrees with the soft sensor while the
+laboratory agrees with it: the analyser is wrong. During the thermocouple fault, both the chromatograph and
+the laboratory disagree with the soft sensor (until its bias update catches up): the soft sensor is wrong.
+This triangle is one of the most valuable uses of a soft sensor in a plant with online analysers – it turns
+three imperfect measurements into a self-checking system – and it is the reason why the charter listed the
+plausibility check among the roles.
+
+## Lessons {#sec-column-lessons}
+
+- **Fix the criteria first.** The monthly acceptance table is a test only because the criteria were
+  written before the model.
+- **Choose the simplest adequate candidate.** The logarithm mattered, extra inputs did not.
+- **Judge monitoring by events.** A list of what happened in the plant, compared with what the
+  monitoring flagged, shows which signals are worth their alarms.
+- **Use redundancy.** Analyser, soft sensor and laboratory check one another; none of them is the truth.
+
+::: {.method}
+**A soft sensor project in brief.**
+
+1. Charter: roles, users, acceptance criteria, data inventory.
+2. Data: quality report, cleaning, target transformation, alignment, gross errors.
+3. Candidates: a few sensors of increasing complexity, compared by forward chaining; choose the simplest
+   adequate one.
+4. Release: card, check, registry, shadow mode.
+5. Operation: monthly acceptance review; event review of the monitoring; pairwise comparison with
+   analysers and the laboratory.
+:::
+
+::: {.prompts}
+- *"Here is a one-page description of our [unit] and the role of a planned soft sensor. Draft acceptance
+  criteria and explain how each follows from the role."*
+- *"Our plant has a soft sensor, an online analyser and laboratory results for the same quantity. Write
+  Python code that computes the three pairwise differences daily and flags which of the three is the
+  likely outlier."*
+:::
+
+{{< notebook 14-case-column label="Chapter 14 – column case" >}}
+
+## Summary {#sec-case-column-summary}
+
+- The column project runs through charter, data, candidates, release and operation in the order of
+  CRISP-ML(Q).
+- The released log-PLS sensor meets its accuracy criteria until an input fault; interval coverage needs its
+  own review.
+- The applicability domain reacts within hours to input-side events; residual charts confirm errors;
+  events outside the sensor's inputs are invisible to its monitoring.
+- Comparing the soft sensor with the analyser and the laboratory identifies which of the three is wrong.
+
+## Review questions {.unnumbered}
+
+1. Why are acceptance criteria stated per month rather than for the whole operation period?
+2. Why did the analyser's calibration drift not trigger the soft sensor's monitoring?
+3. How can a soft sensor, an analyser and the laboratory be used to decide which one is wrong?
+4. Why is interval coverage harder to guarantee than RMSE?
+
+## Exercises {.unnumbered}
+
+1. **Without adaptation.** Repeat the acceptance table without the bias update. Which months fail, and
+   why?
+2. **Analyser plausibility alarm.** Design a chart on the daily chromatograph − soft sensor difference
+   and tune it so that it alarms during the analyser drift but not otherwise.
+3. **Back-up mode.** During the analyser outages, how accurate is the soft sensor? Compare with the
+   alternative of holding the last analyser value.
+4. **Your own unit.** Write a one-page charter for a soft sensor in a process you know, with roles,
+   acceptance criteria and a data inventory.
+
+## Further reading {.unnumbered}
+
+@fortuna2007 describe the debutaniser soft sensor that inspired this case and its industrial context;
+@kulcsar2013 evaluate online analysers with statistical process control; @studer2021 give the lifecycle
+model followed here.

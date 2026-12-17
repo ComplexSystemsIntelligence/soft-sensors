@@ -1,0 +1,24 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{bx/.style={pe/step, text width=30mm, minimum height=12mm, font=\scriptsize},
+           zone/.style={draw=#1, line width=0.7pt, rounded corners=4pt, dashed}}
+  \draw[zone=muted] (-0.4,-0.5) rectangle (3.9,4.4); \node[pe/note, anchor=south west] at (-0.4,4.45) {\textbf{plant network (Level 1–2)}};
+  \draw[zone=peblue] (5.4,-0.5) rectangle (9.7,4.4); \node[pe/note, anchor=south west, text=peblue] at (5.4,4.45) {\textbf{edge / soft sensor host}};
+  \draw[zone=cD] (11.2,-0.5) rectangle (15.5,4.4); \node[pe/note, anchor=south west, text=cD] at (11.2,4.45) {\textbf{business network (Level 3)}};
+  \node[bx] (dcs) at (1.75,3.2) {\textbf{DCS / PLC}\\live tags, quality flags};
+  \node[bx] (apc) at (1.75,0.8) {\textbf{APC, operator display}\\uses the estimate};
+  \node[bx, fill=pelight] (run) at (7.55,3.2) {\textbf{online runner}\\window, delays, features,\\model, interval, domain};
+  \node[bx] (safe) at (7.55,0.8) {\textbf{fail-safe logic}\\hold, flag, fall back};
+  \node[pe/data, text width=20mm] (hist) at (13.35,3.4) {\scriptsize historian};
+  \node[pe/data, text width=20mm, fill=cB!10, draw=cB] (lims) at (13.35,1.9) {\scriptsize LIMS};
+  \node[bx, draw=cD, fill=cD!10] (reg) at (13.35,0.35) {\textbf{model registry}\\versions, cards, logs};
+  \draw[pe/flow] (dcs) -- node[above=1pt, pe/note]{OPC UA / MQTT} (run);
+  \draw[pe/flow] (run) -- (safe);
+  \draw[pe/flow] (safe) -- node[above=1pt, pe/note]{estimate + flags} (apc);
+  \draw[pe/thin] (run.north east) ++(0,-0.2) -- node[above=1pt, pe/note]{archive} (hist.west |- 3.6,3.6);
+  \draw[pe/flow, draw=cB] (lims.west) -- node[above=1pt, pe/note, text=cB]{lab feedback} (9.1,1.9) |- ([yshift=-3mm]run.east);
+  \draw[pe/back] (reg.west) -- node[below=1pt, pe/note]{approved version} (safe.east |- reg.west) -- (safe.east);
+\end{tikzpicture}
+\end{document}

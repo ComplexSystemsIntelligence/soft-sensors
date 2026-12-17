@@ -1,0 +1,80 @@
+# 9. Interpretable Soft Sensors
+
+@ sec-why-interpretable
+P: Match each audience with the explanation it needs.
+~ operators :: why the estimate changed and whether it can be trusted now
+~ process engineers :: which inputs matter and whether the relation is physical
+~ reviewers and auditors :: documented validation, limits and assumptions
+= Interpretability is a design requirement with several audiences.
+
+@ sec-interpretable-design
+E: What gives exact input contributions to an estimate?
++ a linear model: each contribution is coefficient times input deviation
+- a random forest
+- a deep neural network
+- permutation importance
+= Contributions of linear models add up exactly to the estimate.
+
+T: Which models are interpretable by construction?
++ linear models and PLS (coefficients, loadings, VIP)
++ additive models (shape functions)
++ semi-mechanistic models (physical parameters)
+- unconstrained deep networks
+= Post-hoc methods are needed for black boxes.
+
+@ sec-posthoc
+E: Why are permutation importance and partial dependence distorted by correlated inputs?
++ permuting or varying one input alone creates combinations that never occur in the process
+- they cannot be computed for linear models
+- they ignore the target
+- they use the laboratory delay
+= Use them for debugging, with stated assumptions.
+
+I+: SHAP values explain a single estimate by attributing it to the inputs.
+= Their meaning still depends on how correlated inputs are treated.
+
+@ sec-physics-check
+T: What does a plausibility check against physics include?
++ signs of the effects
++ monotonicity
++ magnitudes compared with process knowledge
++ behaviour at the extremes of the input range
+- the speed of the computer
+= Such a check belongs to every release.
+
+E: A soft sensor estimates higher butane in the bottoms when the bottom temperature rises at constant pressure. What does this indicate?
++ an implausible sign: more heat drives butane up the column, so the bottoms should get leaner
+- a correct physical relation
+- a laboratory error
+- a delay problem only
+= A wrong sign usually means confounding or collinearity, and the model must be revised.
+
+@ sec-explain-operators
+T: What do operators need to know about a soft sensor estimate?
++ why it changed
++ whether it can be trusted now
++ what a change in a manipulated variable would do
+- the source code of the model
+= Clear, short explanations build trust.
+
+I-: Showing operators the full model equations is the best way to explain a soft sensor.
+= They need the main drivers, the trust signals and the expected effects.
+
+E: Which trust signals can a display show with a soft sensor estimate?
++ the prediction interval and whether the inputs are inside the validated region
+- the model's training time
+- the developer's name
+- the number of trees
+= The applicability domain flag tells whether the estimate is validated for the current conditions.
+
+@ sec-interpretable-design
+E: What does the VIP score of a PLS model summarise?
++ the importance of each input across the PLS components
+- the prediction interval of the estimate
+- the delay of each input
+- the number of laboratory samples
+= Inputs with VIP above about 1 are usually considered important.
+
+@ sec-posthoc
+I-: Partial dependence plots show causal effects of an input on the target.
+= They show the model's response, which can differ from the process's causal behaviour, especially with correlated inputs.

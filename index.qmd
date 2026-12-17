@@ -1,0 +1,161 @@
+```{=html}
+<section class="cs-hero" aria-label="Soft Sensors in Practice – A Lifecycle Methodology with Python">
+  <img class="cs-crest" src="assets/logo/pe-cimer-feher.svg" alt="" aria-hidden="true">
+  <canvas id="cs-net" aria-hidden="true"></canvas>
+  <div class="cs-inner">
+    <div class="cs-kicker">Open textbook · University of Pannonia</div>
+    <h1 class="cs-title">Soft Sensors in Practice</h1>
+    <p class="cs-sub">A Lifecycle Methodology with Python</p>
+    <p class="cs-lead">From the historian export and the laboratory table to a monitored, self-maintaining estimator running next to the process: data preparation, models, validation, deployment, monitoring and adaptation – every step run in Python with the open <b>pysoftsensor</b> package on three simulated plants with known truth.</p>
+    <div class="cs-btns">
+      <a class="cs-btn primary" href="chapters/01-soft-sensors.html">Start reading <span aria-hidden="true">→</span></a>
+      <a class="cs-btn ghost" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/01-soft-sensors.ipynb" target="_blank" rel="noopener">Run it in Colab <span aria-hidden="true">↗</span></a>
+      <a class="cs-btn ghost" href="teaching/">Slides and quizzes <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="cs-stats" aria-label="At a glance">
+      <li><b>19</b><span>chapters</span></li>
+      <li><b>17</b><span>Colab notebooks</span></li>
+      <li><b>9</b><span>browser apps</span></li>
+      <li><b>230</b><span>quiz questions</span></li>
+      <li><b>3</b><span>running cases</span></li>
+    </ul>
+  </div>
+  <svg class="cs-slant" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 1440,30 1440,40 0,110" fill="#E07B39"/><polygon points="0,110 1440,40 1440,110" fill="#fff"/></svg>
+</section>
+<script>
+(function(){
+  var c=document.getElementById('cs-net'); if(!c||!c.getContext) return;
+  var ctx=c.getContext('2d'), dpr=Math.min(window.devicePixelRatio||1,2), W=0, H=0, nodes=[], edges=[], bridges=[], hubs=[];
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function rnd(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+  function build(){
+    var r=c.getBoundingClientRect(); W=r.width; H=r.height; c.width=W*dpr; c.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    var R=rnd(7), centers=[[.32,.30],[.76,.26],[.58,.66]], sizes=[16,14,15]; nodes=[];
+    centers.forEach(function(cc,k){for(var i=0;i<sizes[k];i++){var a=R()*6.283,d=Math.sqrt(-2*Math.log(R()+1e-9))*.075;nodes.push({x:cc[0]+Math.cos(a)*d,y:cc[1]+Math.sin(a)*d*.85,c:k,r:2.2+R()*2.6,p:R()*6.283,s:.3+R()*.5});}});
+    edges=[]; var seen={};
+    nodes.forEach(function(n,i){nodes.map(function(m,j){return [(m.x-n.x)*(m.x-n.x)+(m.y-n.y)*(m.y-n.y),j];}).filter(function(e){return e[1]!==i;}).sort(function(a,b){return a[0]-b[0];}).slice(0,3).forEach(function(e){var k=Math.min(i,e[1])+'-'+Math.max(i,e[1]);if(!seen[k]){seen[k]=1;edges.push([i,e[1]]);}});});
+    bridges=[]; hubs=[];
+    [[0,1],[1,2],[0,2]].forEach(function(p){var best=[9,0,0];nodes.forEach(function(a,i){if(a.c!==p[0])return;nodes.forEach(function(b,j){if(b.c!==p[1])return;var d=(a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);if(d<best[0])best=[d,i,j];});});bridges.push([best[1],best[2]]);hubs.push(best[1],best[2]);});
+  }
+  function pos(n,t){var a=still?0:t*.00025*n.s; return [(n.x+Math.cos(n.p+a)*.012)*W,(n.y+Math.sin(n.p+a*1.3)*.016)*H];}
+  function draw(t){
+    ctx.clearRect(0,0,W,H); var P=nodes.map(function(n){return pos(n,t);});
+    ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=1.2; ctx.beginPath();
+    edges.forEach(function(e){ctx.moveTo(P[e[0]][0],P[e[0]][1]);ctx.lineTo(P[e[1]][0],P[e[1]][1]);}); ctx.stroke();
+    ctx.strokeStyle='rgba(224,123,57,.9)'; ctx.lineWidth=1.8; ctx.setLineDash([5,5]); ctx.lineDashOffset=still?0:-t*.01; ctx.beginPath();
+    bridges.forEach(function(e){ctx.moveTo(P[e[0]][0],P[e[0]][1]);ctx.lineTo(P[e[1]][0],P[e[1]][1]);}); ctx.stroke(); ctx.setLineDash([]);
+    nodes.forEach(function(n,i){ctx.beginPath(); var h=hubs.indexOf(i)>=0; ctx.fillStyle=h?'#E07B39':'rgba(255,255,255,.78)'; ctx.arc(P[i][0],P[i][1],h?5.5:n.r,0,6.283); ctx.fill();});
+    if(!still) requestAnimationFrame(draw);
+  }
+  build(); requestAnimationFrame(draw);
+  var to; window.addEventListener('resize',function(){clearTimeout(to);to=setTimeout(function(){build(); if(still) draw(0);},150);});
+})();
+</script>
+```
+
+# Preface {.unnumbered}
+
+The quality of a product is often known only hours after it has been made. A sample is taken,
+carried to the laboratory, analysed and entered into the information system – and by the time
+the result appears on the operator's screen, the process has moved on. Online analysers close
+part of the gap, but they are expensive, need constant maintenance and fail at the worst
+moment. Between two laboratory results the operator steers by experience and by the
+temperatures, pressures and flows that the control system records every few seconds.
+
+A **soft sensor** turns these routine measurements into a continuous estimate of the
+hard-to-measure quality variable. The idea is half a century old – inferential control was
+formulated in the 1970s [@joseph1978] and the term *soft sensor* became common in the early
+1990s [@tham1991] – and it has become one of the most widespread applications of data-driven
+modelling in industry [@kadlec2009; @lawrence2024]. Today almost every refinery, polymer plant
+and fermentation facility runs some, and the major automation vendors sell soft sensor modules
+as part of their advanced control and digital twin products.
+
+Building a soft sensor is easy: a few lines of Python fit a regression model to historical data.
+Keeping it right for years is not. Laboratory results arrive late and occasionally wrong,
+instruments drift, the feed changes, a heat exchanger fouls, a controller is retuned, a new
+product grade is introduced – and the model that looked excellent in the project report slowly
+becomes a source of confident errors. Surveys of industrial practice have long identified
+maintenance, not model building, as the main obstacle to the wider use of soft sensors
+[@kadlec2009; @kadlec2011], and a recent review notes that deep learning, despite the research
+attention it attracts, has seen limited industrial success in this field [@lawrence2024].
+
+This book is therefore organised around the **lifecycle** of a soft sensor, not around model
+families. It follows a soft sensor from the definition of its purpose through data preparation,
+input selection, modelling, validation and release to deployment, monitoring, adaptation and,
+eventually, retirement. The guiding principle is that a soft sensor running in a plant is a
+piece of measurement equipment: it needs a data sheet, a known range of validity, a calibration
+procedure, a maintenance plan and someone responsible for it. The modern name for this
+discipline is MLOps – machine learning operations – and the book adapts its ideas, in
+particular the CRISP-ML(Q) process model [@studer2021], to the specific conditions of process
+plants.
+
+## Who is this book for? {.unnumbered}
+
+The book is written for process, control and data engineers who build or maintain soft sensors,
+for MSc and PhD students of chemical, process and control engineering and of data science, and
+for everyone who wants to understand what it takes to run a data-driven model next to a
+process. We assume a working knowledge of linear algebra, basic statistics and Python; the
+mathematical background of the key methods (least squares, principal components, partial least
+squares, control charts) is summarised in [Appendix -@sec-mathematics], and the companion
+package in [Appendix -@sec-pysoftsensor].
+
+## How the book is organised {.unnumbered}
+
+**Part I** (Chapters 1–2) explains what soft sensors are for and what makes industrial process
+data different from the datasets of machine learning textbooks. **Part II** (Chapters 3–9)
+covers development: data preparation and the alignment of laboratory results, input selection
+and sensor placement, data-driven model families, hybrid and semi-mechanistic models, data
+reconciliation and data fusion, validation with honest uncertainty, and interpretability.
+**Part III** (Chapters 10–13) is about operation: deployment, monitoring, adaptation and the
+MLOps process that ties them together. **Part IV** (Chapters 14–17) applies the whole
+methodology to complete case studies, and **Part V** (Chapters 18–19) discusses the
+organisational and economic side of soft sensor projects and the directions in which the field
+is moving.
+
+## Three running cases {.unnumbered}
+
+The chapters work on three simulated plants generated by the companion package. Each simulator
+returns not only the data a plant engineer would see – the historian, the laboratory table, the
+analyser readings – but also the *true* quality variable at every time step and a list of the
+faults and drifts that were planted in the data. Every method can therefore be judged against
+the truth, which is impossible with real plant data.
+
+- **Pannon Column** – a debutanizer; the butane content of the bottom product is estimated from
+  tray temperatures, pressure and flows. Laboratory samples three times a day, an online gas
+  chromatograph with outages and drift, a temperature control loop, two operating modes, an
+  unmeasured change of the feed, reboiler fouling and a drifting thermocouple.
+- **Pannon Polymer** – a gas-phase polyethylene reactor; the melt index of the product is
+  estimated through grade transitions with a semi-mechanistic model in the spirit of
+  @mcauley1991.
+- **Pannon Spectra** – near-infrared-like spectra of a blending step, for spectral
+  pre-processing, calibration and data fusion.
+
+## The pysoftsensor package {.unnumbered}
+
+Every number and every data figure in the book is computed with
+[pysoftsensor](https://github.com/ComplexSystemsIntelligence/pysoftsensor), an open-source
+Python package written for this book. It covers the whole lifecycle – data preparation, input
+selection, models, data reconciliation, validation, explanation, deployment, monitoring,
+adaptation and lifecycle records – and builds only on NumPy, pandas, SciPy and scikit-learn
+[@pedregosa2011]. Each chapter has a [Google Colab notebook](https://github.com/ComplexSystemsIntelligence/soft-sensors/tree/main/notebooks)
+that installs the package and runs the chapter's code; most chapters also have a small
+interactive app that runs in the browser.
+
+## Conventions {.unnumbered}
+
+Each chapter opens with a short roadmap and the learning outcomes, and closes with a summary,
+review questions, exercises and further reading. Running-case boxes mark the parts that work
+on one of the three plants. A box titled *The method in brief* summarises each method or
+algorithm in a few steps. Boxes with *sample prompts* show how to ask an AI assistant for help
+with the chapter's tasks – with the instruction to mark uncertainty and never to invent
+references, because a language model is a useful colleague but not a source.
+
+## Acknowledgements {.unnumbered}
+
+The book builds on two decades of soft sensor research at the University of Pannonia, much of it
+carried out with industrial partners; we thank our former and present colleagues and students
+for the joint work summarised here. The research was supported by the National Research,
+Development and Innovation Office of Hungary (NKFIH) through the OTKA K 143482 project.
+
+*Veszprém, December 2026*\
+*János Abonyi, Alex Kummer, Pál Péter Hanzelik*

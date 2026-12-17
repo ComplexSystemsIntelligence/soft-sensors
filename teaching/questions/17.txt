@@ -1,0 +1,83 @@
+# 17. Soft Sensors beyond Process Plants
+
+@ sec-what-carries-over
+T: Which elements of the soft sensor anatomy carry over to other fields?
++ an inexpensive, frequent indirect measurement
++ a rare or expensive reference
++ validation on later data and monitoring in operation
+- the debutaniser's temperatures
+= What changes is the nature of the signals and therefore the features and validation units.
+
+@ sec-manufacturing
+E: What did the activity-time software sensor of Ruppert and Abonyi (2018) estimate?
++ the activity times of operators in a wire-harness manufacturing process
+- the melt index of a polymer
+- the road quality under a car
+- the energy use of a building
+= Fixture sensors and an indoor positioning system were merged with product data.
+
+I+: Constraints on the recursively estimated parameters made the activity-time sensor robust to poor raw data.
+= The estimation problem can be ill-conditioned.
+
+@ sec-vehicles
+E: Why were the vehicle vibration signals resampled by spatial frequency in the road-quality sensor?
++ to reduce the dependence of the spectra on driving speed
+- to compress the data
+- to remove the gyroscope
+- to align them with the laboratory
+= A road profile excites the vehicle at frequencies proportional to speed.
+
+E: Into how many quality classes did the road-quality soft sensor of Nagy et al. (2023) classify road sections?
++ four
+- two
+- ten
+- one hundred
+= A decision-tree classifier on spectral and PCA features was used.
+
+@ sec-buildings
+E: What dominates the data of building and utility soft sensors?
++ weather and use: daily, weekly and seasonal patterns
+- laboratory delays
+- grade transitions
+- spectral scatter
+= A validation that does not span a full season is optimistic.
+
+@ sec-bioprocesses
+E: What is the natural validation unit of a bioprocess soft sensor?
++ the batch: leave whole batches out
+- the individual sample, shuffled
+- the wavelength
+- the operator
+= Batches are short trajectories; samples within a batch are strongly related.
+
+I+: Hybrid models built on mass balances are especially effective for bioprocesses.
+= The balances hold in every batch while the kinetics vary.
+
+@ sec-edge
+T: What does edge deployment bring?
++ low latency
++ local operation when the network is down
++ constraints on memory and computing power
+- freedom from versioning
+= For fleets of devices, the registry must know which version runs where.
+
+@ sec-buildings
+E: What is a virtual sensor in a building automation system typically used for?
++ estimating flows or energies that are not measured, and backing up faulty physical sensors
+- replacing the building's electricity supply
+- controlling the elevators
+- printing reports
+= Li et al. (2011) reviewed virtual sensing in building systems.
+
+@ sec-bioprocesses
+T: Which online measurements are typical inputs of bioprocess soft sensors?
++ off-gas composition
++ oxygen uptake
++ base addition
++ spectra
+- the colour of the fermenter
+= Biomass, substrate and product are measured off-line hours apart.
+
+@ sec-manufacturing
+I+: Event data (a fixture closed, a product entered a station) differ from the sampled signals of a process historian.
+= Feature engineering turns event streams into durations and counts.

@@ -1,0 +1,79 @@
+# 8. Validation and Uncertainty
+
+@ sec-validation-purpose
+E: What should be fixed before a soft sensor is validated?
++ the acceptance criteria and the validation scheme, following from the sensor's role
+- the colour of the plots
+- the final model coefficients
+- the number of laboratory samples to discard
+= Otherwise validation becomes a negotiation rather than a test.
+
+@ sec-splits
+P: Match each validation scheme with its property on process data.
+~ random K-fold :: optimistic, because neighbours leak between training and test sets
+~ forward chaining :: matches operation: train on the past, test on the future
+~ blocked split with gaps :: suits stationary periods, limits leakage
+= Operation-like hold-outs are the final test.
+
+I+: A gap between training and test blocks reduces leakage from autocorrelation.
+= Samples close in time are nearly identical.
+
+@ sec-lab-error
+E: The RMSE of a soft sensor against the laboratory is 0.10 and the laboratory's repeatability (sd) is 0.06. Approximately what is the RMSE against the truth?
++ 0.08
+- 0.04
+- 0.16
+- 0.10
+= sqrt(0.10² − 0.06²) = 0.08, assuming independent laboratory error.
+
+S: RMSE against the laboratory 0.13, laboratory sd 0.05. Estimated RMSE against the truth?
+> 0.12 ± 0.005
+= sqrt(0.13² − 0.05²) = 0.12.
+
+I-: The laboratory value is the true value of the quality variable.
+= It is an estimate with its own error; that error is part of every observed residual.
+
+@ sec-indicators
+T: Which indicators should a validation report contain besides R²?
++ bias
++ RMSE
++ share within tolerance
++ trend agreement
++ maximum error
+- the number of lines of code
+= R² alone depends on the range of the data and hides bias.
+
+@ sec-intervals
+E: Under which assumption does a split conformal interval guarantee its coverage?
++ exchangeability of calibration and future residuals
+- normality of the residuals
+- a linear model
+- no laboratory error
+= Under drift, rolling intervals from recent residuals stay better calibrated.
+
+E: How is the split conformal half-width computed from n calibration residuals at level 1 − α?
++ as the ⌈(n+1)(1−α)⌉-th smallest absolute residual
+- as twice the standard deviation of the residuals
+- as the largest residual
+- as the mean absolute residual
+= The finite-sample correction gives coverage of at least 1 − α.
+
+@ sec-analyser-validation
+E: How are online analysers validated against the laboratory in the book?
++ with individuals and EWMA charts of the analyser–laboratory differences
+- by comparing their maximum values
+- by asking the vendor
+- by correlating them with the time of day
+= The same tools later monitor soft sensors.
+
+I+: An EWMA chart detects a slow analyser calibration drift sooner than an individuals chart.
+= EWMA accumulates small persistent deviations.
+
+@ sec-validation-report
+T: What belongs in a validation report?
++ data and periods used
++ validation scheme and acceptance criteria
++ indicators with intervals
++ limitations and the valid input ranges
+- only the best result of many trials
+= The report is the evidence for release.

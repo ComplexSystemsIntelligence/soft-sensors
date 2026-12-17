@@ -1,0 +1,12 @@
+# Packages needed to build the book and run the examples
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+scikit-learn>=1.4
+pyyaml>=6
+jupyter
+nbclient
+nbformat
+# the book's companion package (the PyPI release: pip install pysoftsensor)
+pysoftsensor @ git+https://github.com/ComplexSystemsIntelligence/pysoftsensor.git

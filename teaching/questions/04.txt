@@ -1,0 +1,75 @@
+# 4. Choosing Inputs and Placing Sensors
+
+@ sec-why-fewer
+E: Why does the book recommend few inputs for a soft sensor?
++ every input is a maintenance obligation and a possible point of failure, and few inputs reduce overfitting
+- because PLS cannot handle more than five inputs
+- because historians store only a few tags
+- because more inputs always reduce accuracy in training
+= An input that fails, drifts or is recalibrated affects the sensor; few robust inputs are easier to maintain.
+
+@ sec-candidates
+T: Which inputs should process knowledge flag or remove from the candidate list?
++ inputs without a physical path to the target
++ set points that do not carry process information
++ controller outputs whose meaning depends on the control structure
+- temperatures on trays near the product
+= Process knowledge also adds physically motivated combinations.
+
+I+: A controller output can be a useful input because it carries the disturbance that feedback removed from the controlled variable.
+= Its meaning, however, changes if the control structure or tuning changes.
+
+@ sec-filter
+P: Match each filter method with what it measures.
+~ correlation :: linear association of an input with the target
+~ mutual information :: general (also nonlinear) dependence
+~ VIP :: importance of an input in a fitted PLS model
+~ Lasso :: inputs kept by an L1-penalised regression
+= Filters screen quickly but judge inputs one at a time.
+
+E: What is the main weakness of filter methods?
++ they cannot see redundancy: two strongly correlated inputs both rank high
+- they need a neural network
+- they always select all inputs
+- they need laboratory data at every time stamp
+= Wrapper methods judge subsets with the real model.
+
+@ sec-wrapper
+E: How must wrapper methods be validated on process data?
++ with time-ordered (forward-chaining) validation
+- with random K-fold cross-validation
+- on the training data only
+- with leave-one-out on shuffled samples
+= Random splits reward inputs that track time-correlated noise.
+
+I-: Input selections beyond the first few inputs are usually stable across time periods.
+= They are often unstable; prefer inputs selected consistently and with a physical explanation.
+
+E: What does forward selection do?
++ adds inputs one at a time, each time the one that improves the validated error most
+- removes the input with the largest coefficient
+- selects inputs at random
+- keeps all inputs with positive correlation
+= It stops when no further input improves the validated error meaningfully.
+
+@ sec-placement
+E: What criterion does the sensor placement method of the book minimise?
++ the estimation variance of the target
+- the number of laboratory samples
+- the cost of the cheapest sensor
+- the number of tags in the historian
+= New measurement locations are chosen greedily and across operating regimes.
+
+I+: A sensor placement that is optimal in one operating regime may be poor in another.
+= That is why placement is evaluated across regimes.
+
+E: Why is greedy placement used rather than an exhaustive search?
++ the number of combinations grows combinatorially with the number of candidate locations
+- because exhaustive search gives wrong results
+- because greedy search uses the laboratory less
+- because the variance cannot be computed for subsets
+= Greedy selection adds the best location given those already chosen.
+
+@ sec-filter
+I+: The VIP score of an input is computed from a fitted PLS model.
+= It weights the input's contribution to each component by the target variance that component explains.

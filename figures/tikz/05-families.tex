@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[pelight] (0,0) rectangle (5,3.5);
+  \fill[cD!8] (5,0) rectangle (10,3.5);
+  \fill[cB!8] (0,3.5) rectangle (5,7);
+  \fill[cE!6] (5,3.5) rectangle (10,7);
+  \draw[-{Stealth[length=2.4mm]}, ink, line width=0.8pt] (0,0) -- (10.4,0) node[below left, font=\small, align=right]{flexibility (nonlinearity, interactions)};
+  \draw[-{Stealth[length=2.4mm]}, ink, line width=0.8pt] (0,0) -- (0,7.4) node[above, font=\small, align=center]{data needed to stay reliable\\outside the training range};
+  \node[pe/note, anchor=north west] at (0.15,6.9) {\textbf{transparent, needs structure}};
+  \node[pe/note, anchor=north east] at (9.85,6.9) {\textbf{flexible, data-hungry}};
+  \node[pe/note, anchor=south west] at (0.15,0.15) {\textbf{robust workhorses}};
+  \node[pe/note, anchor=south east] at (9.85,0.15) {\textbf{local and hybrid}};
+  \tikzset{m/.style={circle, fill=#1, inner sep=2.2pt}, ml/.style={font=\scriptsize, text=ink, anchor=west}}
+  \node[m=peblue] at (1.0,1.0) {}; \node[ml] at (1.15,1.0) {PLS, PCR, ridge};
+  \node[m=peblue] at (1.6,1.9) {}; \node[ml] at (1.75,1.9) {dynamic PLS / FIR};
+  \node[m=cD] at (6.3,1.5) {}; \node[ml] at (6.45,1.5) {hybrid: physics + data};
+  \node[m=cD] at (7.1,2.6) {}; \node[ml] at (7.25,2.6) {LW-PLS, just-in-time};
+  \node[m=cB] at (3.0,4.6) {}; \node[ml] at (3.15,4.6) {additive models (GAM)};
+  \node[m=cB] at (4.0,5.6) {}; \node[ml] at (4.15,5.6) {Gaussian process};
+  \node[m=cE] at (6.8,4.5) {}; \node[ml] at (6.95,4.5) {random forest, boosting};
+  \node[m=cE] at (7.6,5.6) {}; \node[ml] at (7.75,5.6) {neural networks};
+  \node[m=cE] at (8.2,6.4) {}; \node[ml] at (8.35,6.4) {deep, KAN};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,43 @@
+% Back cover of the book (B5, 176 × 250 mm) in the University of Pannonia visual identity.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{pe-tikz}
+\usepackage{graphicx}
+\usepackage{fontspec}
+\newfontfamily\cvbold{Raleway}[Path=../../assets/fonts/, Extension=.otf, UprightFont=*-Bold]
+\newfontfamily\cvserif{IBMPlexSerif}[Path=../../assets/fonts/, Extension=.otf,
+  UprightFont=*-Regular, ItalicFont=*-Italic]
+\newfontfamily\cvsans{IBMPlexSans}[Path=../../assets/fonts/, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-SemiBold]
+\definecolor{cvblue}{HTML}{285780}
+\definecolor{cvdark}{HTML}{1C3F5E}
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \fill[cvblue] (0,0) rectangle (176,250);
+  \fill[cvdark] (0,0) -- (176,0) -- (176,46) -- (0,28) -- cycle;
+  \node[anchor=north west, inner sep=0, text=white] at (20,226)
+    {\cvbold\fontsize{20}{24}\selectfont Soft Sensors in Practice};
+  \fill[white] (20.5,214) -- (56,214) -- (54.6,211.6) -- (19.1,211.6) -- cycle;
+  \node[anchor=north west, inner sep=0, text=white, text width=136mm, align=left]
+    at (20,202) {\hyphenpenalty=10000\exhyphenpenalty=10000\cvserif\fontsize{11}{16}\selectfont
+    The quality of a product is often known only hours after it was made, when the
+    laboratory result arrives. A soft sensor closes this gap: a model that estimates the
+    hard-to-measure variable continuously from routine process measurements. Building one is
+    easy; keeping it right for years is not. This book follows the whole life of a soft
+    sensor – data preparation and the alignment of delayed laboratory results, input selection,
+    data-driven, hybrid and interpretable models, data reconciliation, validation with honest
+    uncertainty, deployment, monitoring, adaptation and the records that make it an instrument
+    the plant can trust.\par\medskip
+    Three simulated plants with known truth run through the chapters – a debutanizer, a
+    polyethylene reactor and a spectroscopic blending step – and every number is computed
+    with the open-source pysoftsensor package. Colab notebooks and browser apps let the reader
+    try every method.\par\medskip
+    \cvsans\fontsize{9.5}{13}\selectfont For process, control and data engineers, MSc and PhD
+    students, and everyone who builds or maintains models that run next to a process.};
+  \node[anchor=south, inner sep=0] at (88,58)
+    {\includegraphics[width=46mm]{../../assets/logo/pe-cimer-nevjel-allo-feher.pdf}};
+  \node[anchor=base west, inner sep=0, text=white] at (20,13)
+    {\cvsans\bfseries\fontsize{10}{12}\selectfont complexsystemsintelligence.github.io/soft-sensors};
+  \node[anchor=base west, inner sep=0, text=white] at (20,6.5)
+    {\cvsans\fontsize{8.5}{10}\selectfont Text and figures are licensed under CC BY 4.0, the program code under the MIT licence.};
+\end{tikzpicture}
+\end{document}

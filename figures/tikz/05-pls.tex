@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % X block
+  \draw[peblue, line width=0.9pt, fill=pelight] (0,0) rectangle (3.2,2.6);
+  \node[font=\small] at (1.6,1.3) {$\mathbf{X}$};
+  \node[pe/note] at (1.6,-0.3) {$n$ samples $\times$ $p$ inputs (autoscaled)};
+  \foreach \i in {0.4,0.8,...,2.8}{\draw[white, line width=0.6pt] (\i,0.05) -- (\i,2.55);}
+  % y block
+  \draw[cB, line width=0.9pt, fill=cB!12] (8.4,0) rectangle (8.9,2.6);
+  \node[font=\small] at (8.65,1.3) {$\mathbf{y}$};
+  \node[pe/note, text=cB] at (8.65,-0.3) {laboratory};
+  % scores
+  \draw[cD, line width=0.9pt, fill=cD!12] (5.0,0) rectangle (6.1,2.6);
+  \draw[white, line width=0.6pt] (5.55,0.05) -- (5.55,2.55);
+  \node[font=\small] at (5.55,1.3) {$\mathbf{T}$};
+  \node[pe/note, text=cD, align=center] at (5.55,-0.38) {scores: $a \ll p$\\latent variables};
+  % arrows
+  \draw[pe/flow] (3.25,1.7) -- node[above, font=\scriptsize, text=ink]{$\mathbf{t}_a = \mathbf{X}_a\mathbf{w}_a$} (4.95,1.7);
+  \draw[pe/flow, draw=cB] (6.15,1.7) -- node[above, font=\scriptsize, text=ink]{$\hat{\mathbf{y}} = \mathbf{T}\mathbf{q}$} (8.35,1.7);
+  \draw[pe/back] (8.65,-0.6) -- (8.65,-1.1) -- node[below, font=\scriptsize, text=muted]{the weights $\mathbf{w}_a$ maximise $\operatorname{cov}(\mathbf{X}_a\mathbf{w},\mathbf{y})$: the output steers the projection} (1.6,-1.1) -- (1.6,-0.6);
+  % deflation note
+  \node[pe/note, align=left, anchor=west] at (0,3.15) {after each component: $\mathbf{X}_{a+1} = \mathbf{X}_a - \mathbf{t}_a\mathbf{p}_a^{\top}$ (deflation); the number of components $a$ is chosen by time-ordered cross-validation};
+\end{tikzpicture}
+\end{document}

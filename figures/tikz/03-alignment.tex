@@ -1,0 +1,26 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[-{Stealth[length=2.2mm]}, ink, line width=0.8pt] (0,0) -- (12.5,0) node[right, font=\small]{time};
+  % signal
+  \draw[cA, line width=1.0pt, domain=0:12, samples=200, smooth] plot (\x, {1.2+0.35*sin(\x*55)+0.15*sin(\x*170)});
+  \node[pe/note, anchor=west, text=cA] at (0.1,2.0) {input tag $x_j(t)$};
+  % sample time
+  \draw[cB, line width=1.2pt] (9,-0.15) -- (9,2.4);
+  \node[font=\scriptsize, text=cB, anchor=south] at (9,2.4) {sampling time $t_s$};
+  \draw[cB, line width=1.2pt, dashed] (11.6,-0.15) -- (11.6,2.4);
+  \node[font=\scriptsize, text=cB, anchor=south] at (11.6,2.4) {result time $t_r$};
+  % delay and window
+  \draw[cD, line width=1.0pt, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (7.6,-0.55) -- (9,-0.55);
+  \node[font=\scriptsize, text=cD, anchor=north] at (8.3,-0.6) {delay $d_j$};
+  \fill[cD!15] (4.6,0.05) rectangle (7.6,2.15);
+  \draw[cD, line width=0.8pt] (4.6,0.05) rectangle (7.6,2.15);
+  \draw[cD, line width=1.0pt, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (4.6,-0.55) -- (7.6,-0.55);
+  \node[font=\scriptsize, text=cD, anchor=north] at (6.1,-0.6) {window $w$};
+  \node[font=\scriptsize, text=ink, align=center] at (6.1,1.85) {$\bar x_j = $ mean over\\$(t_s-d_j-w,\ t_s-d_j]$};
+  % wrong alignment
+  \draw[cE, line width=0.8pt, dashed] (10.1,0.05) rectangle (11.6,1.6);
+  \node[font=\scriptsize, text=cE, align=center, anchor=north] at (10.85,-0.15) {wrong: window\\at result time};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,69 @@
+# 7. Data Reconciliation and Data Fusion
+
+@ sec-why-reconcile
+E: What does data reconciliation do?
++ adjusts measurements, in proportion to their inaccuracy, so that they satisfy balance equations
+- removes all measurements that disagree with the model
+- replaces measurements with laboratory values
+- averages all flows
+= In the linear case the weighted least-squares solution is explicit.
+
+I+: In reconciliation, a meter with a larger variance is adjusted more.
+= The adjustments are proportional to the measurement variances.
+
+@ sec-gross-errors
+P: Match each test with its purpose.
+~ global test :: decides whether the balance residuals are larger than measurement noise explains
+~ measurement test :: points to the most suspect measurement
+~ serial elimination :: removes suspects one by one to locate gross errors
+= Detectability depends on redundancy.
+
+S: The global test of two independent balances gives χ² = 9.2. With 2 degrees of freedom, p = exp(−χ²/2). What is p? (three decimals)
+> 0.010 ± 0.001
+= p ≈ 0.010, so at the 5 % level a gross error is indicated.
+
+I-: Every gross error can be located if there is at least one balance equation.
+= Errors in measurements that appear only together in the same balances cannot be told apart.
+
+@ sec-reconciliation-soft-sensors
+T: How can reconciliation help soft sensors?
++ by giving them more accurate, consistent inputs
++ by estimating unmeasured quantities from balances
++ by treating soft sensor estimates as additional measurements
+- by removing the need for laboratory validation
+= Reconciliation and soft sensors complement each other.
+
+@ sec-fusion
+E: What is the variance of the inverse-variance weighted fusion of two unbiased, independent estimates with variances 4 and 4?
++ 2
+- 4
+- 8
+- 1
+= 1/(1/4 + 1/4) = 2: never worse than the best source.
+
+S: Two unbiased, independent estimates have variances 1 and 4. What is the variance of their inverse-variance weighted fusion?
+> 0.8 ± 0.01
+= 1/(1/1 + 1/4) = 0.8.
+
+I+: Biased sources must be corrected before they are fused by inverse-variance weighting.
+= Fusion assumes unbiasedness; a biased source pulls the fused estimate away.
+
+P: Match each fusion level with its description.
+~ low level :: raw data blocks (e.g. spectra and process variables) are concatenated
+~ mid level :: features extracted from each block are combined
+~ high level :: the estimates of separate models are combined
+= Block scaling and time-ordered validation are essential.
+
+E: Why is block scaling needed when spectra and process variables are fused at low level?
++ so that the block with many variables (the spectrum) does not dominate the latent variables by sheer number
+- to make the spectra positive
+- to remove the temperature effect
+- to align the time stamps
+= Each block is scaled to comparable total variance.
+
+E: What is often the main practical benefit of fusing a soft sensor with an analyser?
++ availability: an estimate is available when one source fails
+- the fused value never has errors
+- the analyser no longer needs calibration
+- the laboratory can be closed
+= Fusion gains accuracy only when both sources are unbiased and comparable.

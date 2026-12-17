@@ -1,0 +1,36 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[node distance=7mm and 5mm]
+  \tikzset{st/.style={pe/step, text width=27mm, minimum height=13mm},
+           op/.style={pe/stepfill, text width=27mm, minimum height=13mm}}
+  % development row
+  \node[font=\footnotesize\bfseries, text=peblue, anchor=west] at (-1.9,1.25) {Development (Part II)};
+  \node[st] (s1) at (0,0) {\textbf{1 Goal and data}\\[-1pt]{\scriptsize purpose, accuracy}};
+  \node[st, right=of s1] (s2) {\textbf{2 Preparation}\\[-1pt]{\scriptsize clean, align, delays}};
+  \node[st, right=of s2] (s3) {\textbf{3 Inputs}\\[-1pt]{\scriptsize selection, placement}};
+  \node[st, right=of s3] (s4) {\textbf{4 Model}\\[-1pt]{\scriptsize data-driven, hybrid}};
+  \node[st, right=of s4] (s5) {\textbf{5 Validation}\\[-1pt]{\scriptsize time order, uncertainty}};
+  \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5}{\draw[pe/flow] (\a) -- (\b);}
+  % gate
+  \node[pe/decision, below=9mm of s5, text width=16mm, font=\scriptsize] (g) {release\\check};
+  \draw[pe/flow] (s5) -- (g);
+  \node[pe/note, right=1mm of g, align=left, anchor=west] {soft sensor card\\complete and approved};
+  % operation row (right to left)
+  \node[op, below=9mm of g] (o1) {\textbf{6 Deployment}\\[-1pt]{\scriptsize edge, service, registry}};
+  \node[op, left=11mm of o1] (o2) {\textbf{7 Monitoring}\\[-1pt]{\scriptsize residuals, domain, drift}};
+  \node[op, left=11mm of o2] (o3) {\textbf{8 Adaptation}\\[-1pt]{\scriptsize bias, window, retrain}};
+  \node[st, left=11mm of o3, draw=muted, text width=24mm] (ret) {\textbf{Retirement}\\[-1pt]{\scriptsize documented replacement}};
+  \node[st, below=9mm of o2, draw=cB, text width=27mm] (lab) {\textbf{Laboratory}\\[-1pt]{\scriptsize rare, delayed reference}};
+  \node[font=\footnotesize\bfseries, text=peblue, anchor=north west] at (ret.south west |- lab.north) {Operation (Part III)};
+  \draw[pe/flow] (g) -- node[right, pe/note]{yes} (o1);
+  \draw[pe/flow] (o1) -- (o2);
+  \draw[pe/flow] (o2) -- node[below, pe/note]{alarm} (o3);
+  \draw[pe/flow, draw=cB] (lab) -- (o2);
+  \draw[pe/flow, draw=cB] (lab.west) -| (o3.south);
+  \draw[pe/back] (g.west) -| node[pos=0.25, above, pe/note]{no: improve} (s4.south);
+  \draw[pe/back] (o3.north) -- ++(0,0.55) -| node[pos=0.2, above, pe/note]{major change: retrain} (s2.south);
+  \draw[pe/back] (o3.north east) ++(-0.3,0) -- ++(0,0.3) -| node[pos=0.25, above, pe/note]{bias update, new version} (o1.north west) ;
+  \draw[pe/thin, draw=muted] (o3) -- (ret);
+\end{tikzpicture}
+\end{document}

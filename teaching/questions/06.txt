@@ -1,0 +1,75 @@
+# 6. Hybrid and Semi-Mechanistic Models
+
+@ sec-why-hybrid
+P: Match each hybrid structure with its description.
+~ parallel :: a data-driven model corrects the residual of a first-principles model
+~ serial :: a data-driven model estimates an unknown parameter or rate inside a first-principles model
+~ semi-mechanistic :: physics gives the model structure, data give its parameters
+= Hybrid models take what is certain from physics and what is uncertain from data.
+
+I+: Hybrid models usually extrapolate better than purely data-driven ones when the physics holds outside the training data.
+= The structure carries the known relation into new conditions.
+
+@ sec-melt-index
+E: Why does the melt index of a fluidised-bed reactor lag behind the recipe?
++ the bed is well mixed, so the product is an average of polymer made over about one residence time
+- the laboratory is slow
+- the catalyst is fed in batches
+- the melt index is measured at the reactor inlet
+= The log melt index of the bed follows the instantaneous value through a first-order filter.
+
+E: What is the residence time of the bed approximately equal to?
++ bed mass divided by production rate
+- reactor volume times temperature
+- catalyst feed divided by hydrogen ratio
+- laboratory delay plus sampling interval
+= It may vary with the production rate, so it is computed from measurements.
+
+@ sec-semimechanistic
+E: Why does filtering each recipe variable with the mixing filter make the problem a linear regression?
++ the filter is linear, so the log melt index of the bed is linear in the filtered (mixed) recipe variables
+- because the filter removes all noise
+- because the filter makes the inputs independent
+- because the filter changes the target to a constant
+= This turns a dynamic problem into a static regression on mixed inputs.
+
+I+: The coefficients of the semi-mechanistic melt index model can be compared with kinetic constants.
+= They are physical parameters; poorly determined ones become visible.
+
+@ sec-hybrid-comparison
+E: How did the semi-mechanistic sensor perform on an unseen grade compared with data-driven models?
++ it was the most accurate, because its structure extrapolates
+- it failed completely
+- it was equal to a random forest
+- it could not be evaluated
+= Data-driven models without the structure extrapolate poorly to a grade they never saw.
+
+E: What does a static model do during a grade transition?
++ it jumps with the recipe and runs ahead of the product
+- it follows the product exactly
+- it stays at the old grade forever
+- it oscillates
+= Static models miss the residence-time mixing.
+
+@ sec-observers
+E: What does a state observer (e.g. a Kalman filter) add to a dynamic model?
++ it corrects the model's states with measurements as they arrive, closing the loop between model and plant
+- it removes the need for measurements
+- it replaces the laboratory with a constant
+- it makes the model static
+= Observers are the classical hybrid of model and data.
+
+@ sec-piml
+I+: Physics-informed machine learning embeds physical laws, such as differential equations, in the training of models.
+= It generalises hybrid modelling.
+
+T: What are the practical challenges of physics-informed and hybrid models?
++ the effort of writing the physics
++ identifiability of the parameters from routine data
++ maintenance of models with many parts
+- they cannot use any data
+= Structure brings robustness at the cost of engineering effort.
+
+@ sec-melt-index
+I+: The logarithm of the instantaneous melt index is approximately linear in the logarithm of the hydrogen-to-ethylene ratio.
+= This log-linear kinetics is the basis of the semi-mechanistic model.

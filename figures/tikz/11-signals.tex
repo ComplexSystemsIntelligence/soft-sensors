@@ -1,0 +1,25 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{pe-tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{sig/.style={pe/step, text width=34mm, minimum height=10mm, font=\scriptsize},
+           act/.style={pe/step, text width=34mm, minimum height=10mm, font=\scriptsize, fill=pelight},
+           hd/.style={font=\footnotesize\bfseries, text=peblue}}
+  \node[hd] at (1.9,5.1) {signal};
+  \node[hd] at (6.9,5.1) {typical cause};
+  \node[hd] at (11.9,5.1) {action};
+  \node[sig] (s1) at (1.9,4.2) {\textbf{data health}\\missing, frozen, out of range};
+  \node[sig] (s2) at (1.9,2.8) {\textbf{applicability domain}\\T² or SPE above limit};
+  \node[sig] (s3) at (1.9,1.4) {\textbf{input drift}\\PSI / KS against training};
+  \node[sig, draw=cB] (s4) at (1.9,0.0) {\textbf{residual chart}\\EWMA / CUSUM alarm};
+  \node[sig] (c1) at (6.9,4.2) {instrument or communication fault};
+  \node[sig] (c2) at (6.9,2.8) {new operating region or faulty input};
+  \node[sig] (c3) at (6.9,1.4) {new feed, season, grade; slow change};
+  \node[sig] (c4) at (6.9,0.0) {model bias: drift, fault, lab error};
+  \node[act] (a1) at (11.9,4.2) {hold last good value, flag, repair};
+  \node[act] (a2) at (11.9,2.8) {flag estimate; contribution analysis; collect lab samples};
+  \node[act] (a3) at (11.9,1.4) {review; plan retraining when residuals confirm};
+  \node[act] (a4) at (11.9,0.0) {bias update; if persistent, retrain or repair};
+  \foreach \i in {1,2,3,4}{\draw[pe/flow] (s\i) -- (c\i); \draw[pe/flow] (c\i) -- (a\i);}
+\end{tikzpicture}
+\end{document}

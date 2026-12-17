@@ -1,0 +1,87 @@
+# 14. Case Study: The Pannon Column from Start to Finish
+
+@ sec-column-charter
+T: Which roles does the column's charter give the soft sensor?
++ continuous estimate while the chromatograph is out of service
++ plausibility check of the chromatograph
++ an immediate trend for operators between analyser cycles
+- replacement of the laboratory
+= The acceptance criteria follow from these roles.
+
+E: Why is the coverage criterion of the column sensor one-sided (at least 85 % of laboratory results inside the 90 % interval)?
++ a wider interval is acceptable for a back-up, a narrower one is not
+- because coverage cannot exceed 90 %
+- because the laboratory has no error
+- because the interval is always too wide
+= A conservative interval errs on the safe side.
+
+@ sec-column-data
+T: Which steps prepare the column's development data?
++ quality report and cleaning
++ logarithm of the target
++ alignment with a 30-minute window before the sampling time
++ removal of laboratory gross errors
+- shuffling the samples
+= The preparation follows Chapter 3.
+
+@ sec-column-choice
+E: Which candidate was chosen for the column sensor, and why?
++ log-PLS on four inputs: the logarithm clearly helped, two extra inputs added nothing
+- PLS without logarithm: it had the smallest bias
+- log-PLS on six inputs: more inputs are always better
+- a random forest: it had the highest training R²
+= Choose the simplest adequate candidate.
+
+@ sec-column-acceptance
+E: What broke the column sensor's accuracy criteria in August?
++ the drifting bottom thermocouple, an input fault rather than a model fault
+- the new crude in May
+- the reboiler cleaning
+- the analyser outage
+= The bias update could not keep up with the drift.
+
+I+: A month that fails on interval coverage alone calls for a wider interval rather than a new model.
+= Coverage is a property of the interval method and its residuals.
+
+@ sec-column-events
+E: Why did the analyser's calibration drift not trigger the soft sensor's monitoring?
++ it affects neither the soft sensor's inputs nor its laboratory reference
+- because the monitoring was switched off
+- because the drift was too large
+- because the laboratory was out of service
+= Events outside the sensor's inputs and reference are invisible to its monitoring, as they should be.
+
+E: Why must the share of estimates outside the applicability domain during an event be compared with its overall level?
++ about a quarter of all estimates are outside anyway, because the column moves to operating points not seen in development
+- because the domain is never reached
+- because T² is always below its limit
+- because the share is a laboratory value
+= A coincidental flag is not a detection.
+
+@ sec-column-triangle
+E: During the analyser calibration drift, the chromatograph disagrees with the soft sensor while the laboratory agrees with it. Which source is suspect?
++ the chromatograph
+- the soft sensor
+- the laboratory
+- none of them
+= When two agree and the third does not, the third is the suspect.
+
+E: During the thermocouple fault, both the chromatograph and the laboratory disagree with the soft sensor. Which source is suspect?
++ the soft sensor
+- the chromatograph
+- the laboratory
+- the historian
+= The faulty input makes the soft sensor wrong until its bias update catches up.
+
+@ sec-column-lessons
+T: Which lessons does the column case draw?
++ fix the acceptance criteria first
++ choose the simplest adequate candidate
++ judge monitoring by events
++ use redundancy between analyser, soft sensor and laboratory
+- trust the analyser without checks
+= None of the three measurements is the truth.
+
+@ sec-column-acceptance
+I+: In the column case, interval coverage is judged against laboratory results, because a plant has no true value.
+= The simulator's truth is used only to show what really happened.

@@ -1,0 +1,74 @@
+# 11. Monitoring a Soft Sensor in Operation
+
+@ sec-two-signals
+P: Match each monitoring signal with what it detects.
+~ applicability domain :: inputs outside the validated region, at every time step
+~ residual control chart :: errors confirmed by laboratory results
+~ data health checks :: missing, frozen and out-of-range inputs
+= A complete scheme combines all three.
+
+@ sec-applicability-domain
+E: What does a large SPE with a normal T² indicate?
++ the inputs break the correlation structure of the training data, as a faulty sensor typically does
+- an unusual but familiar combination along the principal directions
+- a perfect estimate
+- a laboratory gross error
+= SPE measures the distance from the PCA model plane; T² the distance within it.
+
+I-: An estimate outside the applicability domain is always wrong.
+= It is unvalidated: the model may extrapolate well, but nobody has checked.
+
+E: Which distribution gives the T² limit of a PCA model with k components fitted on n samples?
++ the F distribution with k and n − k degrees of freedom (scaled)
+- the normal distribution
+- the uniform distribution
+- the Poisson distribution
+= The SPE limit uses the Jackson–Mudholkar or Box's approximation.
+
+@ sec-drift-tests
+E: What is the main limitation of input drift statistics such as the PSI for process soft sensors?
++ they flag every change of operating point, harmful or not
+- they cannot be computed for continuous variables
+- they need the true value of the target
+- they are always zero
+= They serve as context for the other signals rather than as alarms.
+
+I+: By a common rule of thumb, a PSI above 0.25 indicates a large distribution shift.
+= Below 0.1 indicates stability.
+
+@ sec-residual-charts
+P: Match each control chart with its strength.
+~ Shewhart :: detects large errors quickly
+~ EWMA :: detects small persistent biases in a few samples
+~ CUSUM :: optimal for detecting a shift of a given size
+= The typical failure of a soft sensor is a small persistent bias.
+
+S: An EWMA chart has λ = 0.2 and L = 3. What is the asymptotic half-width of its limits, in units of σ? (two decimals)
+> 1.00 ± 0.01
+= L·sqrt(λ/(2−λ)) = 3·sqrt(0.2/1.8) = 1.00.
+
+E: What is the average run length (ARL) of a control chart?
++ the expected number of samples until the first alarm
+- the length of the training period
+- the number of laboratory samples per day
+- the duration of a shift
+= It should be long in control and short after a shift.
+
+I+: The σ of a residual chart must include the laboratory's error.
+= Residuals are computed against laboratory results, which have their own error.
+
+@ sec-gross-operation
+E: How does simulate_operation treat an isolated residual larger than 5σ?
++ as a laboratory gross error: recorded but not used for adaptation
+- as a real step change to be followed immediately
+- by stopping the simulation
+- by doubling the bias
+= Two consecutive large residuals of the same sign are accepted as a real shift.
+
+@ sec-signals-actions
+T: Which design rules reduce alarm fatigue?
++ separate information from alarms
++ combine signals before alarming
++ tie every alarm to a defined action and person
+- alarm on every PSI value above zero
+= An alarm without a response is noise.

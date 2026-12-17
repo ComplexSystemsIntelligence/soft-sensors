@@ -1,0 +1,81 @@
+# 19. Outlook
+
+@ sec-constants
+I+: New model architectures do not remove the need for process-aware validation and monitoring.
+= Rare references, correlated drifting data and maintenance remain.
+
+@ sec-foundation-models
+E: What is a time-series foundation model such as Chronos?
++ a large model pretrained on many time series that can forecast new series without task-specific training
+- a physical model of a distillation column
+- a laboratory information system
+- a control chart
+= For soft sensors its value has still to be shown by honest validation.
+
+E: How should a pretrained model be evaluated for a soft sensor task?
++ as one more candidate, compared with simple baselines by forward chaining on realistic data
+- by its size
+- by its performance on public forecasting benchmarks only
+- by random cross-validation
+= The same rules apply to every candidate.
+
+@ sec-llms
+T: How should the output of a large language model assistant be treated?
++ code tested
++ numbers recomputed
++ references verified
+- accepted as final without review
+= Like the work of a junior colleague.
+
+@ sec-kan
+E: What distinguishes Kolmogorov–Arnold networks from standard neural networks?
++ learnable univariate functions on the edges, which can be plotted and sometimes made symbolic
+- they have no parameters
+- they are decision trees
+- they require spectra as inputs
+= They revive the idea of additive, inspectable models.
+
+@ sec-piml-outlook
+E: Where does physics-informed learning add most value for soft sensors?
++ where physics provides structure that holds outside the training data
+- where no physical knowledge exists
+- where data are unlimited and stationary
+- where the laboratory is perfect
+= The melt index mixing model is a simple example.
+
+@ sec-mlops-outlook
+I+: Registries, automated validation and audit trails are becoming standard in industrial analytics platforms.
+= The lifecycle practices of the book will increasingly be expected.
+
+@ sec-open-questions
+T: Which open research questions does the book name?
++ how few laboratory samples are enough
++ when to take laboratory samples
++ calibrated uncertainty under drift
++ distinguishing process changes from instrument faults automatically
++ transfer between units and instruments
+= Open, realistic benchmarks with known truth are also needed.
+
+@ sec-llms
+E: What did Tong et al. (2025) explore?
++ embedding textual process knowledge with a large language model to build soft sensors
+- a new laboratory method
+- a hardware analyser
+- a control chart
+= Whether such approaches are competitive on real plant data is open.
+
+@ sec-kan
+I-: An interpretable model architecture makes validation of its estimates unnecessary.
+= Interpretability of the model is no substitute for validation of its estimates.
+
+@ sec-foundation-models
+I+: Pretrained representations might reduce the number of laboratory samples needed for a new soft sensor.
+= This is a plausible use that still needs evidence on industrial tasks.
+
+@ sec-open-questions
+E: Why does the book call for open, realistic benchmarks with known truth?
++ so that methods can be compared fairly against what really happened, not only against noisy laboratory values
+- because real data are illegal to share
+- because benchmarks replace validation
+- because simulators are always accurate
+= The simulated cases of the book try to play this role.

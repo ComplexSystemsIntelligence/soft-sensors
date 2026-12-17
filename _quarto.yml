@@ -1,0 +1,204 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - apps/
+    - assets/webfonts/
+    - assets/logo/
+    - assets/social-preview.png
+    - teaching/index.html
+    - teaching/quizzes/
+    - teaching/slides/
+  render:
+    - index.qmd
+    - "chapters/*.qmd"
+    - "appendices/*.qmd"
+    - references.qmd
+
+book:
+  title: "Soft Sensors in Practice"
+  subtitle: "A Lifecycle Methodology with Python"
+  author:
+    - "János Abonyi"
+    - "Alex Kummer"
+    - "Pál Péter Hanzelik"
+  date: "2026-12-17"
+  date-format: "MMMM YYYY"
+  publisher: "University of Pannonia"
+  publisher-place: "Veszprém"
+  site-url: "https://complexsystemsintelligence.github.io/soft-sensors/"
+  repo-url: "https://github.com/ComplexSystemsIntelligence/soft-sensors"
+  repo-actions: [edit, issue, source]
+  output-file: "soft-sensors"
+  downloads: [pdf, epub]
+  search: true
+  page-navigation: true
+  favicon: assets/logo/pe-betulogo-kek.svg
+  cover-image: assets/cover.png
+  cover-image-alt: "Cover of the book Soft Sensors in Practice"
+  # Shared series bar: title → the book's opening page; on the right the companion package,
+  # the teaching materials and the series home page
+  navbar:
+    title: "Soft Sensors in Practice"
+    logo: assets/logo/pe-cimer-nevjel-fekvo-feher.svg
+    logo-alt: "University of Pannonia"
+    logo-href: https://complexsystemsintelligence.github.io/soft-sensors/
+    right:
+      - text: "pysoftsensor"
+        href: https://complexsystemsintelligence.github.io/pysoftsensor/
+      - text: "Teaching materials"
+        href: https://complexsystemsintelligence.github.io/soft-sensors/teaching/
+      - text: "All textbooks"
+        href: https://complexsystemsintelligence.github.io/#textbooks
+  sidebar:
+    logo: assets/logo/pe-cimer-nevjel-fekvo-kek.svg
+    logo-alt: "University of Pannonia"
+    logo-href: https://complexsystemsintelligence.github.io/soft-sensors/
+  page-footer:
+    background: "#285780"
+    foreground: "#FFFFFF"
+    left: |
+      © 2026 János Abonyi, Alex Kummer, Pál Péter Hanzelik · [University of Pannonia](https://uni-pannon.hu/en/) ·
+      [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+    right: |
+      [![](/assets/logo/pe-cimer-nevjel-fekvo-feher.svg){height=38px fig-alt="University of Pannonia"}](https://uni-pannon.hu/en/)
+  open-graph:
+    image: assets/social-preview.png
+    locale: en_GB
+  twitter-card:
+    image: assets/social-preview.png
+    card-style: summary_large_image
+  chapters:
+    - index.qmd
+    - part: "I. Foundations"
+      chapters:
+        - chapters/01-soft-sensors.qmd
+        - chapters/02-process-data.qmd
+    - part: "II. Development"
+      chapters:
+        - chapters/03-data-preparation.qmd
+        - chapters/04-input-selection.qmd
+        - chapters/05-data-driven-models.qmd
+        - chapters/06-hybrid-models.qmd
+        - chapters/07-reconciliation-fusion.qmd
+        - chapters/08-validation.qmd
+        - chapters/09-interpretability.qmd
+    - part: "III. Operation"
+      chapters:
+        - chapters/10-deployment.qmd
+        - chapters/11-monitoring.qmd
+        - chapters/12-adaptation.qmd
+        - chapters/13-mlops.qmd
+    - part: "IV. Case Studies"
+      chapters:
+        - chapters/14-case-column.qmd
+        - chapters/15-case-polymer.qmd
+        - chapters/16-case-spectroscopy.qmd
+        - chapters/17-beyond-process-plants.qmd
+    - part: "V. Practice and Outlook"
+      chapters:
+        - chapters/18-industrial-practice.qmd
+        - chapters/19-outlook.qmd
+    - references.qmd
+  appendices:
+    - appendices/a-pysoftsensor.qmd
+    - appendices/b-running-cases.qmd
+    - appendices/c-mathematics.qmd
+    - appendices/d-glossary.qmd
+
+# metadata used by the series extension (repository and website – editable in one place)
+book-repo: "ComplexSystemsIntelligence/soft-sensors"
+book-branch: "main"
+book-site: "https://complexsystemsintelligence.github.io/soft-sensors/"
+
+bibliography: references.bib
+csl: _extensions/pannon/apa.csl
+lang: en-GB
+filters:
+  - pannon
+  # links that launch programs and external links open in a new browser tab
+  - path: _extensions/pannon/new-tab.lua
+    at: post-render
+
+crossref:
+  chapters: true
+
+execute:
+  freeze: auto
+  echo: true
+  warning: false
+  message: false
+
+jupyter: python3
+
+format:
+  html:
+    include-in-header:
+      text: |
+        <script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    theme:
+      light: [cosmo, _extensions/pannon/pannon.scss, assets/series.scss, assets/portal.scss]
+    css: assets/pannon-fonts.css
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    number-depth: 3
+    title-block-banner: true
+    title-block-banner-color: "#FFFFFF"
+    code-copy: true
+    code-overflow: wrap
+    code-fold: false
+    code-tools: false
+    html-math-method: mathjax
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    reference-location: margin
+    citation-location: document
+    lightbox: true
+  pdf:
+    documentclass: scrbook
+    classoption: [paper=b5, fontsize=10pt, DIV=12, headings=optiontoheadandtoc]
+    pdf-engine: xelatex
+    keep-tex: false
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    number-depth: 3
+    colorlinks: true
+    linkcolor: "peblue"
+    urlcolor: "peblue"
+    citecolor: "peblue"
+    mainfont: IBMPlexSerif
+    mainfontoptions:
+      - Path=assets/fonts/
+      - Extension=.otf
+      - UprightFont=*-Regular
+      - BoldFont=*-Bold
+      - ItalicFont=*-Italic
+      - BoldItalicFont=*-BoldItalic
+    sansfont: IBMPlexSans
+    sansfontoptions:
+      - Path=assets/fonts/
+      - Extension=.otf
+      - UprightFont=*-Regular
+      - BoldFont=*-SemiBold
+      - ItalicFont=*-Italic
+    monofont: IBMPlexMono
+    monofontoptions:
+      - Path=assets/fonts/
+      - Extension=.otf
+      - UprightFont=*-Regular
+      - BoldFont=*-Bold
+      - ItalicFont=*-Italic
+      - Scale=0.86
+    mathfont: latinmodern-math.otf
+    include-in-header: _extensions/pannon/pannon-header.tex
+    fig-pos: "htbp"
+    code-block-bg: "#F4F6F8"
+    code-block-border-left: "#285780"
+  epub:
+    cover-image: assets/cover.png
+    toc: true
+    number-sections: true
+    html-math-method: mathml
+    css: assets/epub.css

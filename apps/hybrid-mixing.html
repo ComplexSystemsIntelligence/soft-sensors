@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Residence-time mixing: why the product lags behind the recipe</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<header><h1>Residence-time mixing: why the product lags behind the recipe</h1><p>A grade change in a fluidised-bed reactor: the recipe changes in an hour, the product follows with the residence time.</p></header>
+<main>
+<div class="controls">
+  <label>Residence time τ [h] <span class="val" id="tau-v"></span></label><input type="range" id="tau" min="1" max="8" step="0.5" value="3.5">
+  <label>Recipe change duration [h] <span class="val" id="rc-v"></span></label><input type="range" id="rc" min="0" max="4" step="0.5" value="1">
+  <label>Target melt index of new grade <span class="val" id="mi1-v"></span></label><input type="range" id="mi1" min="0.5" max="8" step="0.1" value="4">
+  <label>Specification band [±%] <span class="val" id="band-v"></span></label><input type="range" id="band" min="3" max="15" step="1" value="8">
+  <label>Laboratory sampling interval [h] <span class="val" id="li-v"></span></label><input type="range" id="li" min="1" max="8" step="0.5" value="4">
+  <label>Soft sensor model</label><select id="mod"><option value="mix">semi-mechanistic (with mixing)</option><option value="stat">static (no mixing)</option></select>
+  <div class="stat" id="st"></div>
+  <div class="note">ln MI of the product follows ln MI of the instantaneous recipe through a first-order filter with time constant τ (bed mass / production rate). A static model that ignores the mixing jumps with the recipe and declares the product on specification far too early.</div>
+</div>
+<div class="panel"><svg id="s" width="560" height="340" viewBox="0 0 560 340"></svg></div>
+</main>
+<script>
+const S = document.getElementById("s"), MI0 = 2.0, DT = 1 / 12, TMAX = 30;
+function draw() { const tau = PE.v("tau"), rc = PE.v("rc"), mi1 = PE.v("mi1"), band = PE.v("band") / 100, li = PE.v("li"), mod = document.getElementById("mod").value, r = PE.rng(5);
+  const t = [], inst = [], bed = []; let yb = Math.log(MI0);
+  for (let k = 0; k <= TMAX / DT; k++) { const tt = k * DT - 2, fr = rc > 0 ? Math.min(1, Math.max(0, tt / rc)) : (tt >= 0 ? 1 : 0), ui = Math.log(MI0) + fr * (Math.log(mi1) - Math.log(MI0));
+    yb = yb + Math.min(DT / tau, 1) * (ui - yb); t.push(tt); inst.push(Math.exp(ui)); bed.push(Math.exp(yb)); }
+  const est = mod === "mix" ? bed : inst, inBand = v => Math.abs(v / mi1 - 1) <= band;
+  const first = arr => { for (let k = 0; k < arr.length; k++) if (t[k] >= 0 && arr.slice(k).every(inBand)) return t[k]; return NaN; };
+  const tTrue = first(bed), tEst = first(est);
+  const labs = []; for (let ts = 0; ts <= TMAX - 2; ts += li) { const k = Math.round((ts + 2) / DT); labs.push({ t: ts, v: bed[k] * Math.exp(0.04 * PE.normal(r)) }); }
+  let tLab = NaN; for (let i = 1; i < labs.length; i++) if (inBand(labs[i].v) && inBand(labs[i - 1].v)) { tLab = labs[i].t + 1.25; break; }
+  PE.clear(S); const all = [...inst, ...bed, mi1 * (1 + band)], lo = 0, hi = Math.max(...all) * 1.1;
+  const A = PE.axes(S, [-2, TMAX - 2], [lo, hi], { xlab: "time from start of transition [h]", ylab: "melt index [g/10 min]", dx: 0, dy: 1, nx: 7 });
+  PE.el("rect", { x: A.x(-2), y: A.y(mi1 * (1 + band)), width: A.x(TMAX - 2) - A.x(-2), height: A.y(mi1 * (1 - band)) - A.y(mi1 * (1 + band)), fill: "#E6EAEE" }, S);
+  PE.el("path", { d: PE.path(t.map((v, k) => [v, inst[k]]), A.x, A.y), fill: "none", stroke: PE.muted, "stroke-width": 1.2, "stroke-dasharray": "4,3" }, S);
+  PE.el("path", { d: PE.path(t.map((v, k) => [v, bed[k]]), A.x, A.y), fill: "none", stroke: "#1B3A57", "stroke-width": 2 }, S);
+  PE.el("path", { d: PE.path(t.map((v, k) => [v, est[k]]), A.x, A.y), fill: "none", stroke: PE.pal[1], "stroke-width": 1.6 }, S);
+  labs.forEach(l => PE.el("circle", { cx: A.x(l.t), cy: A.y(l.v), r: 4, fill: PE.muted, stroke: "#fff" }, S));
+  [[tTrue, "#1B3A57"], [tEst, PE.pal[1]], [tLab, PE.muted]].forEach(([v, c]) => { if (!isNaN(v)) PE.el("line", { x1: A.x(v), x2: A.x(v), y1: A.y(hi), y2: A.y(lo), stroke: c, "stroke-dasharray": "3,3" }, S); });
+  const f = v => isNaN(v) ? "not within the window" : PE.fmt(v, 1) + " h";
+  document.getElementById("st").innerHTML = `On specification – true: <b>${f(tTrue)}</b><br>soft sensor: <b>${f(tEst)}</b><br>two laboratory results (reported): <b>${f(tLab)}</b><br><span style="color:#6B7785">dashed grey: instantaneous recipe MI · dark: product MI · orange: soft sensor · dots: laboratory</span>`; }
+document.getElementById("mod").onchange = draw; ["tau", "rc", "li"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 1))); PE.bind("mi1", draw, v => PE.fmt(v, 1)); PE.bind("band", draw, v => PE.fmt(v, 0)); draw();
+</script></body></html>

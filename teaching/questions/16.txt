@@ -1,0 +1,78 @@
+# 16. Case Study: Spectroscopic Soft Sensors
+
+@ sec-spectra-basics
+E: Why is PLS the standard model for spectroscopic calibrations?
++ absorbances at neighbouring wavelengths are almost perfectly correlated and the component spectra overlap
+- spectra contain only a few wavelengths
+- PLS needs no reference values
+- spectra are nonlinear in concentration
+= By Beer–Lambert, the ideal spectrum is a weighted sum of component spectra.
+
+P: Match each distortion of a process spectrum with its cause.
+~ multiplicative scatter :: path length, particle size, bubbles
+~ additive baseline :: instrument, window, stray light
+~ band shift :: temperature
+~ instrument change :: new lamp, detector or probe
+= None of them has to do with composition.
+
+@ sec-preprocessing
+P: Match each pre-processing method with what it removes.
+~ SNV :: offset and scaling of each spectrum by its own mean and standard deviation
+~ MSC :: offset and slope relative to the mean calibration spectrum
+~ first derivative :: constant baselines
+~ second derivative :: linear baselines
+= Savitzky–Golay derivatives also smooth the noise.
+
+E: Why must pre-processing be part of the model pipeline?
++ so that it is fitted on the calibration data only and applied identically to new spectra
+- because it makes PLS nonlinear
+- because spectra cannot be stored otherwise
+- because it removes the need for references
+= MSC, for example, learns its reference spectrum from the calibration set.
+
+I+: Calibration data should contain the nuisance variation that operation will bring.
+= Then instrument changes such as a lamp replacement do little harm.
+
+@ sec-regression-vector
+E: What does a regression vector with large oscillating weights where no component absorbs suggest?
++ the model has learnt noise or an artefact and may not survive an instrument change
+- the model is excellent
+- the laboratory is wrong
+- the temperature is constant
+= Trimming the wavelength range to the informative region is the usual remedy.
+
+@ sec-spectra-fusion
+E: Why did adding temperature as a single extra input not improve the spectroscopic calibration?
++ the temperature effect is a band shift, which is not additive; interaction terms are needed
+- the temperature was not measured
+- PLS cannot use process variables
+- the spectra already contained the temperature exactly
+= Temperature × spectrum interactions let the model correct the shift wavelength by wavelength.
+
+I-: A density meter alone can replace the spectrometer in the blend case.
+= Density depends on all components and on temperature; it is much less accurate.
+
+@ sec-spectra-maintenance
+P: Match each maintenance tool with its purpose.
+~ robust calibration design :: include expected nuisance variation in the calibration set
+~ calibration transfer :: map a calibration to a new instrument with transfer samples
+~ applicability domain of pre-processed spectra :: flag spectra unlike the calibration
+= Residual charts against the laboratory confirm accuracy.
+
+E: What is the simplest form of calibration transfer?
++ a slope and bias correction of the predictions using a few transfer samples
+- recalibration with thousands of new samples
+- discarding the old instrument's model without replacement
+- changing the wavelength axis by hand
+= Direct and piecewise direct standardisation map the spectra themselves.
+
+E: Which standard describes the validation of multivariate spectroscopic analysers?
++ ASTM D6122
+- ISO 9001
+- IEC 62541
+- ISO/IEC 42001
+= ASTM D3764 covers process stream analysers in general.
+
+@ sec-spectra-basics
+I+: By the Beer–Lambert law, the ideal absorbance spectrum of a mixture is a concentration-weighted sum of the component spectra.
+= Real process spectra deviate through scatter, baselines, band shifts and instrument changes.

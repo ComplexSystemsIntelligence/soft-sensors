@@ -1,0 +1,325 @@
+# Validation and Uncertainty {#sec-validation}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
+from sklearn.model_selection import KFold, cross_val_predict
+import pysoftsensor as pss
+pss.set_style()
+pd.set_option("display.max_columns", 12)
+pd.set_option("display.width", 110)
+column = pss.datasets.make_column()
+dev, ops = column.split("2026-05-01")
+lab = dev.lab[~pss.prep.lab_outliers(dev.lab, n_sigmas=5)]
+INPUTS = ["T_tray6", "T_tray12", "T_bottom", "P_top"]
+```
+
+::: {.roadmap}
+A soft sensor is released on the strength of its validation. This chapter asks what validation must
+show and how to make it honest: how to split time-ordered, autocorrelated data; how to separate the
+model's error from the laboratory's; which accuracy indicators matter to operators and engineers; how
+to attach a prediction interval with a coverage guarantee – and why that guarantee breaks under drift;
+and how to validate an online analyser against the laboratory with statistical process control. The
+results are the numbers that go into the soft sensor card.
+
+**By the end of the chapter, the reader** will be able to choose a validation scheme that matches
+operation; decompose the observed error into model and laboratory contributions; report industrial
+accuracy indicators; construct split and rolling conformal prediction intervals and check their
+coverage; and evaluate an online analyser with individuals and EWMA charts against laboratory
+results.
+:::
+
+## What validation must show {#sec-validation-purpose}
+
+Validation answers a question that depends on the role of the soft sensor (@sec-roles): Is it
+accurate enough to show trends to operators? To back up the analyser? To replace it? To close a
+control loop? The question defines the **acceptance criteria** – the required error, the allowed bias,
+the required trend agreement, the conditions under which the sensor must work – and they should be
+written down *before* the first model is fitted, together with the validation scheme. Criteria chosen
+after seeing the results tend to be met.
+
+Three properties of soft sensor data make validation harder than in textbook machine learning:
+
+1. **Time order and autocorrelation.** Neighbouring samples are similar; a test sample with a
+   training neighbour a few hours away is not a fair test [@bergmeir2018; @roberts2017].
+2. **Non-stationarity.** The future contains conditions the past did not (@sec-nonstationarity); a
+   good validation must include them, or at least simulate them.
+3. **An imperfect reference.** The target is measured by the laboratory, with its own error; the
+   observed residual is the sum of the model's error and the laboratory's.
+
+## Splitting time-ordered data {#sec-splits}
+
+@fig-splits summarises the schemes. **Random K-fold** interleaves test and training samples; with
+autocorrelated data it measures interpolation between neighbours and is optimistic (@sec-first-sensor).
+**Blocked** cross-validation uses contiguous blocks as test sets and removes a gap on both sides to
+break the autocorrelation; it uses all data but trains partly on the future, so it suits stationary
+periods. **Forward chaining** trains on an expanding window of the past and tests on the next block;
+it is the honest default for soft sensors. An **operation-like hold-out** goes one step further: the
+last part of the record is replayed as if the sensor were running – with laboratory delays,
+monitoring and adaptation (@sec-monitoring, @sec-adaptation).
+
+![Validation schemes for time-ordered data. Random K-fold mixes past and future; blocked cross-validation with gaps reduces autocorrelation leakage but still trains on the future; forward chaining trains only on the past; an operation-like hold-out replays the end of the record with the real laboratory delays and adaptation.](../figures/build/08-splits.svg){#fig-splits width=100%}
+
+`pss.validate.BlockedTimeSplit` implements forward chaining and blocked splits with a gap; it plugs
+into scikit-learn's model selection functions. `pss.validate.cross_val_predictions` pools the
+out-of-sample predictions of all folds, which gives more stable indicators than averaging per-fold
+values.
+
+```{python}
+#| label: tbl-schemes
+#| tbl-cap: "The same soft sensor (PLS on ln C4) under different validation schemes, development period of the Pannon Column; error against the laboratory and against the truth at the sampling times (mol %)."
+model = TransformedTargetRegressor(pss.models.PLSRegressor(), func=np.log, inverse_func=np.exp)
+table = pss.prep.align_lab(dev.process, lab, inputs=INPUTS)
+truth_t = pss.prep.align_lab(dev.process, lab, inputs=INPUTS, value_col="true").y
+schemes = {
+    "random 5-fold": KFold(5, shuffle=True, random_state=0),
+    "blocked 5-fold, gap 9 samples": pss.validate.BlockedTimeSplit(5, gap=9, mode="blocked"),
+    "forward chaining, 5 folds": pss.validate.BlockedTimeSplit(5),
+    "forward chaining, gap 9 samples": pss.validate.BlockedTimeSplit(5, gap=9),
+}
+rows = {}
+for name, cv in schemes.items():
+    p = pss.validate.cross_val_predictions(model, table[INPUTS], table.y, cv)
+    rows[name] = {"RMSE vs lab": pss.validate.metrics(table.y, p)["RMSE"],
+                  "RMSE vs truth": pss.validate.metrics(truth_t, p)["RMSE"],
+                  "bias vs truth": pss.validate.metrics(truth_t, p)["bias"]}
+pd.DataFrame(rows).T.round(3)
+```
+
+With the physically right model of the column the schemes differ less than with the naive model of
+@sec-first-sensor – a well-specified model is less sensitive to how it is validated – but the ordering
+remains: schemes that train on the future look better.
+
+## The laboratory is not the truth {#sec-lab-error}
+
+If the laboratory error $e_\ell$ is independent of the model error $e_m$, the observed residual
+$r = y_{\mathrm{lab}} - \hat y$ has variance
+
+$$
+\sigma_r^2 = \sigma_m^2 + \sigma_\ell^2 ,
+$$ {#eq-error-decomposition}
+
+so the model's own error can be estimated as $\sigma_m^2 = \sigma_r^2 - \sigma_\ell^2$ when the
+laboratory's repeatability $\sigma_\ell$ is known – from duplicate analyses, from the method's
+precision statement or from round-robin tests. Two consequences matter in practice. First, a soft
+sensor cannot be shown to be better than the laboratory by comparing it with the laboratory: when
+$\sigma_m \ll \sigma_\ell$, the observed residual is dominated by laboratory noise. Second, acceptance
+criteria should be stated for $\sigma_m$, or for $\sigma_r$ with the laboratory's contribution made
+explicit.
+
+```{python}
+#| echo: false
+ok = ~column.lab.gross_error
+lab_sd = float((column.lab.value - column.lab.true)[ok].std())
+p_fc = pss.validate.cross_val_predictions(model, table[INPUTS], table.y)
+r_sd = float(np.nanstd(table.y - p_fc))
+m_sd = float(np.nanstd(truth_t - p_fc))
+```
+
+In the column, the laboratory's standard deviation is `{python} f"{lab_sd:.3f}"` mol % (known here
+from the simulation). The forward-chaining residual against the laboratory has a standard deviation of
+`{python} f"{r_sd:.3f}"` mol %; subtracting the laboratory variance gives
+`{python} f"{np.sqrt(max(r_sd**2 - lab_sd**2, 0)):.3f}"` mol %, of the same order as the error
+against the truth, `{python} f"{m_sd:.3f}"` mol %. The soft sensor is more accurate than the laboratory
+that validates it: most of the observed residual is the laboratory's noise, and the estimate of the
+model's own error from @eq-error-decomposition is correspondingly uncertain.
+
+## Industrial accuracy indicators {#sec-indicators}
+
+RMSE summarises accuracy in one number, but operators and engineers ask more specific questions,
+and the validation report should answer them (@tbl-indicators):
+
+- **Bias** – the mean error. A biased soft sensor shifts the product off specification systematically;
+  a bias is also the first symptom of drift.
+- **Share within tolerance** – how often the error is within the laboratory's reproducibility or the
+  specification's margin. This is the number most easily understood outside the project team.
+- **Trend agreement** – how often the estimate moves in the same direction as the true value between
+  consecutive samples. Operators use soft sensors mostly for trends.
+- **Maximum error** – the worst case in the validation period, with its time and circumstances.
+- **R²** – the share of variance explained. It depends on the variance of the target in the test
+  period and is meaningless for a period with little variation.
+
+```{python}
+#| label: tbl-indicators
+#| tbl-cap: "Industrial accuracy indicators of the column soft sensor (PLS on ln C4) over four months of operation with bias update, against the truth at the laboratory sampling times and against the laboratory itself. Tolerance ±0.1 mol %."
+sensor = pss.SoftSensor(model, INPUTS, alpha=0.1, name="DC-C4", target="C4_bottom",
+                        unit="mol %").fit(dev.process, lab)
+run = pss.simulate_operation(sensor, ops.process, ops.lab, adapt="bias")
+L = run.labs[~run.labs.gross_error]
+true_at = ops.truth.C4_bottom.reindex(pd.DatetimeIndex(L.sample_time), method="pad").to_numpy()
+pd.DataFrame({"vs truth": pss.validate.metrics(true_at, L.yhat_at_sample, tol=0.1),
+              "vs laboratory": pss.validate.metrics(L.value, L.yhat_at_sample, tol=0.1)}).round(3)
+```
+
+## Prediction intervals {#sec-intervals}
+
+An estimate without uncertainty invites over-confidence. A **prediction interval** $[\hat y - q,
+\hat y + q]$ with coverage $1-\alpha$ tells the operator how far the true value may be. Conformal
+prediction gives such intervals for any model with a distribution-free guarantee
+[@vovk2005; @lei2018; @angelopoulos2023]. In its simplest, **split** form:
+
+1. Fit the model on a training part of the data.
+2. Compute the absolute residuals $|y_i - \hat y_i|$ on a separate calibration part of $n$ samples.
+3. Take $q$ as the $\lceil (n+1)(1-\alpha) \rceil$-th smallest residual.
+
+If the calibration and the future samples are exchangeable, the interval covers the true value with
+probability at least $1-\alpha$. `pss.SoftSensor` calibrates $q$ on the newest `calib_fraction` of the
+training data; `pss.validate.SplitConformal` wraps any regressor.
+
+The guarantee rests on exchangeability, which drift violates. **Rolling conformal** intervals take $q$
+from the most recent laboratory residuals instead, so the interval widens when the sensor starts to err
+(`pss.validate.RollingConformal`, used by `simulate_operation`). @fig-coverage compares the two on the
+column's operation period, judged against the truth.
+
+```{python}
+#| label: fig-coverage
+#| fig-cap: "Coverage of 90 % prediction intervals over four months of operation of a linear-target PLS soft sensor of the column, judged against the true composition. A fixed split-conformal interval over-covers at first and under-covers after the process drifts; rolling conformal intervals with bias update stay close to the nominal level, widening when the sensor errs."
+#| fig-height: 3.2
+lin = pss.SoftSensor(pss.models.PLSRegressor(), INPUTS, alpha=0.1).fit(dev.process, lab)
+truth = ops.truth.C4_bottom.where(ops.truth.running)
+cov = {}
+for adapt in ["none", "bias"]:
+    tl = pss.simulate_operation(lin, ops.process, ops.lab, adapt=adapt).timeline
+    ok = truth.notna()
+    if adapt == "none":
+        cov["fixed split-conformal"] = ((truth >= tl.yhat_raw - lin.q_) & (truth <= tl.yhat_raw + lin.q_))[ok]
+    cov[f"rolling conformal, {adapt} adaptation"] = ((truth >= tl.lo) & (truth <= tl.hi))[ok]
+cov = pd.DataFrame({k: v.resample("15D").mean() for k, v in cov.items()})
+fig, ax = plt.subplots(figsize=(8, 3.2))
+for c in cov:
+    ax.plot(cov.index, cov[c], "o-", ms=3, label=c)
+ax.axhline(0.9, color="#B23A48", ls="--", lw=1)
+ax.set_ylabel("coverage (15-day)"); ax.set_ylim(0.4, 1.02); ax.legend(fontsize=8, loc="lower left")
+plt.tight_layout()
+```
+
+Gaussian process regression [@rasmussen2006] and ensembles also provide predictive variances; they are
+useful *shapes* of uncertainty – wider where data are sparse – but their calibration should still be
+checked against held-out laboratory results.
+
+{{< app conformal title="Conformal prediction intervals: coverage under drift" height=600 >}}
+
+## Validating online analysers {#sec-analyser-validation}
+
+Online analysers are validated against the laboratory with the same logic. Standard practices exist for
+process stream analysers in general [@astmd3764] and for multivariate spectroscopic analysers
+[@astmd6122]; their common core is statistical process control of the differences between the analyser
+and the reference. @kulcsar2013 developed an SPC-based performance evaluation of online analysers along
+these lines. `pss.validate.analyser_check` implements it:
+
+1. Pair every laboratory result with the analyser reading closest to its sampling time.
+2. Compute the differences $d = y_{\mathrm{analyser}} - y_{\mathrm{lab}}$.
+3. Estimate the mean and the standard deviation of $d$ (from the moving range) on a reference period,
+   and test the bias.
+4. Monitor $d$ with an individuals chart (large errors) and an EWMA chart (small persistent biases).
+
+```{python}
+#| label: fig-analyser
+#| fig-cap: "SPC evaluation of the Pannon Column gas chromatograph against the laboratory. The individuals (grey) and EWMA (blue) statistics of the analyser–laboratory difference stay within their limits until the planted calibration drift (shaded), when the EWMA chart signals persistently."
+#| fig-height: 3.2
+rep = pss.validate.analyser_check(column.analyser.value, column.lab[~column.lab.gross_error])
+pr = rep.pairs
+fig, ax = plt.subplots(figsize=(9, 3.2))
+ev = column.events[column.events.kind == "analyser drift"].iloc[0]
+ax.axvspan(ev.start, ev.end, color="#E6EAEE")
+ax.plot(pr.time, pr.d, ".", ms=3, color="#6B7785", label="difference")
+ax.plot(pr.time, pr.ewma, lw=1.2, color="#2E6DB4", label="EWMA")
+w = 3.0 * (rep.limits[1] - rep.bias) / 3.0 * np.sqrt(0.2 / 1.8)
+ax.axhline(rep.bias + w, color="#2E6DB4", ls="--", lw=0.8); ax.axhline(rep.bias - w, color="#2E6DB4", ls="--", lw=0.8)
+ax.axhline(rep.limits[1], color="#B23A48", ls=":", lw=0.8); ax.axhline(rep.limits[0], color="#B23A48", ls=":", lw=0.8)
+al = pr[pr.alarm_ewma]
+ax.plot(al.time, al.ewma, "o", ms=3, color="#B23A48", label="EWMA alarm")
+ax.set_ylabel("analyser − lab [mol %]"); ax.legend(ncol=3, fontsize=8, loc="upper left")
+plt.tight_layout()
+```
+
+```{python}
+#| label: tbl-analyser
+#| tbl-cap: "Summary of the analyser check: number of pairs, bias and standard deviation of the differences in the reference period, t-test of the bias, control limits of the individuals chart and the number of alarms."
+rep.summary().to_frame("value")
+```
+
+The same procedure validates a soft sensor against the laboratory in operation – it is exactly the
+output-side monitoring of @sec-monitoring.
+
+## The validation report {#sec-validation-report}
+
+The validation of a soft sensor ends with a report that becomes part of its card (@sec-mlops):
+the acceptance criteria and whether they were met; the data and the period used; the validation
+scheme; the indicators of @sec-indicators against the laboratory and, where possible, an estimate of
+the model's own error; the prediction interval and its coverage on held-out data; the range of inputs
+covered; known limitations (conditions not seen, inputs with doubtful reliability); and the result of
+an operation-like replay if available.
+
+::: {.method}
+**Validating a soft sensor.**
+
+1. Write the acceptance criteria and the validation scheme before modelling; derive them from the
+   sensor's role.
+2. Use forward chaining (with a gap) for model selection and an operation-like hold-out for the final
+   check; never random K-fold alone.
+3. Report bias, RMSE, share within tolerance, trend agreement and maximum error; separate the model's
+   error from the laboratory's with @eq-error-decomposition.
+4. Attach a conformal prediction interval; check its coverage on held-out data; in operation, use a
+   rolling interval.
+5. Validate analysers and soft sensors against the laboratory with individuals and EWMA charts of the
+   differences.
+:::
+
+::: {.prompts}
+- *"Our soft sensor will be used as [role]. Propose acceptance criteria (bias, RMSE, share within
+  tolerance, trend agreement) and a validation scheme, given that the laboratory's repeatability is
+  [value]. Explain each choice."*
+- *"Explain split conformal prediction intervals to an operator in five sentences, without formulas,
+  and say what can make the stated coverage wrong."*
+:::
+
+{{< notebook 08-validation label="Chapter 8 – validation and uncertainty" >}}
+
+## Summary {#sec-validation-summary}
+
+- Acceptance criteria and the validation scheme come first and follow from the sensor's role.
+- Forward chaining and operation-like hold-outs match operation; random K-fold is optimistic, blocked
+  splits with gaps suit stationary periods.
+- The laboratory's error is part of every observed residual; estimate the model's own error by
+  subtracting the laboratory variance.
+- Report bias, RMSE, share within tolerance, trend agreement and maximum error, not just R².
+- Split conformal intervals have a coverage guarantee under exchangeability; under drift, rolling
+  intervals from recent residuals stay calibrated.
+- Online analysers are validated against the laboratory with individuals and EWMA charts of the
+  differences – the same tool monitors soft sensors.
+
+## Review questions {.unnumbered}
+
+1. Why should acceptance criteria be fixed before modelling?
+2. When is blocked cross-validation with gaps preferable to forward chaining, and when not?
+3. A soft sensor's residual against the laboratory has a standard deviation of 0.12; the laboratory's
+   repeatability is 0.10. What is the model's own error?
+4. Why is trend agreement important to operators?
+5. What assumption gives split conformal intervals their coverage guarantee, and what violates it in
+   process plants?
+6. Why does an EWMA chart detect a small analyser bias earlier than an individuals chart?
+
+## Exercises {.unnumbered}
+
+1. **Gap size.** Plot the forward-chaining error of the column soft sensor against the gap size (0–30
+   samples). At what gap does the error stop growing? Relate it to the autocorrelation of the target.
+2. **Calibration fraction.** Fit the soft sensor with `calib_fraction` of 0.1, 0.25 and 0.5 and compare
+   the coverage of the fixed interval in operation.
+3. **Interval width.** Implement an interval whose width depends on the applicability-domain distance
+   (T² ratio) of the inputs and compare its coverage with the rolling conformal interval.
+4. **Analyser reference period.** Vary the reference period of `analyser_check` (20, 40, 80 pairs) and
+   compare the time of the first EWMA alarm during the drift.
+
+## Further reading {.unnumbered}
+
+@bergmeir2018 and @roberts2017 discuss cross-validation for dependent data. Conformal prediction is
+introduced by @vovk2005, with regression-specific results in @lei2018 and a gentle introduction in
+@angelopoulos2023; @taquet2022 describe the MAPIE library. Validation of process analysers is the
+subject of @astmd3764 and @astmd6122, and @kulcsar2013 present SPC-based analyser evaluation.
+@montgomery2019 is the standard reference on control charts.

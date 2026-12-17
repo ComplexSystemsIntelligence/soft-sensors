@@ -1,0 +1,136 @@
+# Mathematical Summary {#sec-mathematics}
+
+This appendix collects the formulas behind the methods of the book in the form in which `pysoftsensor`
+implements them. Notation: $\mathbf X$ ($n\times p$) is the matrix of autoscaled inputs, $\mathbf y$ the
+centred target, $\hat y$ an estimate, $r = y - \hat y$ a residual, $\alpha$ a significance level.
+
+## Partial least squares {#sec-math-pls}
+
+PLS extracts latent components $\mathbf t_a = \mathbf X_{a-1}\mathbf w_a$ with weights
+$\mathbf w_a \propto \mathbf X_{a-1}^\top \mathbf y_{a-1}$, i.e. the directions of maximal covariance with
+the target, deflating $\mathbf X$ and $\mathbf y$ after each component [@wold2001; @geladi1986]. With
+$\mathbf W$, $\mathbf P$ (loadings $\mathbf p_a = \mathbf X_{a-1}^\top \mathbf t_a / \mathbf t_a^\top\mathbf t_a$)
+and $\mathbf q$ (target loadings), the regression vector is
+
+$$
+\mathbf b = \mathbf W(\mathbf P^\top \mathbf W)^{-1}\mathbf q .
+$$
+
+**Number of components.** For $A = 1,\dots,A_{\max}$ the cross-validated RMSE and its standard error over
+folds are computed; the **one-standard-error rule** chooses the smallest $A$ whose RMSE is within one standard
+error of the minimum.
+
+**VIP scores** measure the importance of input $j$:
+$\mathrm{VIP}_j = \sqrt{p\sum_a SS_a\, (w_{ja}/\lVert\mathbf w_a\rVert)^2 / \sum_a SS_a}$, with $SS_a$ the
+target variance explained by component $a$.
+
+**Locally weighted PLS.** For a query $\mathbf x_q$, sample weights
+$\omega_i = \exp(-d_i/(\varphi\,\sigma_d))$ with $d_i$ the Euclidean distance between $\mathbf x_i$ and
+$\mathbf x_q$ (autoscaled), $\sigma_d$ the standard deviation of the distances and $\varphi$ a locality
+parameter; a weighted PLS model is fitted and evaluated at $\mathbf x_q$.
+
+## Residence-time mixing {#sec-math-mixing}
+
+A perfectly mixed vessel with residence time $\tau(t)$ (bed mass over production rate) filters a property
+$u$ as $\tau\,\mathrm d y/\mathrm d t = u - y$. Discretised with step $\Delta t$:
+
+$$
+y_k = y_{k-1} + \min\!\left(\frac{\Delta t}{\tau_k}, 1\right)(u_k - y_{k-1}) .
+$$
+
+Applied to $\ln \mathrm{MI}$ and its recipe inputs, the filter turns the dynamic melt index problem into a
+static regression on mixed inputs (@sec-semimechanistic).
+
+## Data reconciliation {#sec-math-reconciliation}
+
+Measurements $\mathbf x$ with covariance $\mathbf V$ must satisfy linear balances $\mathbf A \mathbf x = 0$.
+The weighted least-squares adjustment and the reconciled values are
+
+$$
+\hat{\mathbf x} = \mathbf x - \mathbf V\mathbf A^\top(\mathbf A\mathbf V\mathbf A^\top)^{-1}\mathbf A\mathbf x .
+$$
+
+The **global test** compares $\chi^2 = \mathbf r^\top(\mathbf A\mathbf V\mathbf A^\top)^{-1}\mathbf r$, with
+balance residuals $\mathbf r = \mathbf A\mathbf x$, against the $\chi^2$ distribution with
+$\operatorname{rank}\mathbf A$ degrees of freedom. The **measurement test** standardises each adjustment
+$a_i$ by its standard deviation $\sqrt{(\mathbf V\mathbf A^\top(\mathbf A\mathbf V\mathbf A^\top)^{-1}\mathbf A\mathbf V)_{ii}}$
+and compares it with the normal distribution; serial elimination removes the most suspect measurement and
+repeats the test [@narasimhan2000].
+
+## Validation metrics {#sec-math-metrics}
+
+$$
+\mathrm{RMSE} = \sqrt{\tfrac1n\textstyle\sum r_i^2},\quad
+\mathrm{bias} = \tfrac1n\textstyle\sum (\hat y_i - y_i),\quad
+R^2 = 1 - \frac{\sum r_i^2}{\sum (y_i-\bar y)^2} .
+$$
+
+If the laboratory error is independent with variance $\sigma_\ell^2$, the RMSE against the laboratory
+satisfies $\mathrm{RMSE}^2_{\mathrm{lab}} \approx \mathrm{RMSE}^2_{\mathrm{true}} + \sigma_\ell^2$
+(@sec-lab-error).
+
+## Conformal intervals {#sec-math-conformal}
+
+**Split conformal.** With $n_c$ calibration residuals, the interval is $\hat y \pm q$, where $q$ is the
+$\lceil (n_c+1)(1-\alpha)\rceil$-th smallest absolute calibration residual; under exchangeability the
+coverage is at least $1-\alpha$ [@vovk2005; @angelopoulos2023]. **Rolling conformal** recomputes $q$ from the
+most recent residuals in operation, trading the exchangeability guarantee for adaptation to drift.
+
+## Applicability domain {#sec-math-domain}
+
+With a PCA model of $k$ components of the autoscaled training inputs (scores $t_a$, variances $\lambda_a$):
+
+$$
+T^2 = \sum_{a=1}^k \frac{t_a^2}{\lambda_a},\qquad
+T^2_{\lim} = \frac{k(n-1)(n+1)}{n(n-k)}\,F_{1-\alpha}(k, n-k) .
+$$
+
+$\mathrm{SPE} = \lVert \mathbf x - \mathbf P\mathbf P^\top\mathbf x\rVert^2$. With $\theta_i = \sum_{a>k}\lambda_a^i$
+and $h_0 = 1 - 2\theta_1\theta_3/(3\theta_2^2)$, the Jackson–Mudholkar limit [@jackson1979] is
+
+$$
+\mathrm{SPE}_{\lim} = \theta_1\left[\frac{c_\alpha\sqrt{2\theta_2 h_0^2}}{\theta_1} + 1 +
+\frac{\theta_2 h_0(h_0-1)}{\theta_1^2}\right]^{1/h_0} ;
+$$
+
+when the residual eigenvalues are very uneven ($h_0 \le 0.05$) Box's approximation
+$\mathrm{SPE}_{\lim} = g\,\chi^2_{1-\alpha}(h)$ with $g=\theta_2/\theta_1$, $h=\theta_1^2/\theta_2$ is used.
+
+## Control charts {#sec-math-charts}
+
+With target $\mu$ and $\sigma$ estimated from the average moving range ($\overline{MR}/1.128$) of reference
+residuals:
+
+- **Shewhart:** alarm if $|r_k - \mu| > L\sigma$.
+- **EWMA** [@roberts1959]: $z_k = \lambda r_k + (1-\lambda) z_{k-1}$, alarm if
+  $|z_k-\mu| > L\sigma\sqrt{\tfrac{\lambda}{2-\lambda}\left[1-(1-\lambda)^{2k}\right]}$.
+- **CUSUM** [@page1954]: $C^+_k = \max(0, C^+_{k-1} + r_k - \mu - K)$,
+  $C^-_k = \max(0, C^-_{k-1} - r_k + \mu - K)$ with $K = k\sigma$; alarm if either exceeds $H = h\sigma$.
+
+## Drift statistics {#sec-math-drift}
+
+The **population stability index** over bins $b$ defined by quantiles of the reference sample:
+$\mathrm{PSI} = \sum_b (p^{\mathrm{cur}}_b - p^{\mathrm{ref}}_b)\ln(p^{\mathrm{cur}}_b/p^{\mathrm{ref}}_b)$,
+with a small constant added to empty bins. The two-sample **Kolmogorov–Smirnov** statistic is the maximal
+distance between the empirical distribution functions.
+
+## Adaptation {#sec-math-adaptation}
+
+**Bias update:** $b_k = b_{k-1} + \gamma\,(y_{\mathrm{lab},k} - \hat y_{\mathrm{raw}}(t_{s,k}) - b_{k-1})$,
+optionally with the step limited to $\pm\Delta_{\max}$.
+
+**Recursive least squares** with forgetting factor $\lambda$:
+
+$$
+\mathbf K_k = \frac{\mathbf P_{k-1}\boldsymbol\varphi_k}{\lambda + \boldsymbol\varphi_k^\top\mathbf P_{k-1}\boldsymbol\varphi_k},\quad
+\boldsymbol\theta_k = \boldsymbol\theta_{k-1} + \mathbf K_k\,(y_k - \boldsymbol\varphi_k^\top\boldsymbol\theta_{k-1}),\quad
+\mathbf P_k = \frac{\mathbf P_{k-1} - \mathbf K_k\boldsymbol\varphi_k^\top\mathbf P_{k-1}}{\lambda} ,
+$$
+
+with an effective memory of about $1/(1-\lambda)$ samples.
+
+## The same-limit rule {#sec-math-same-limit}
+
+To keep the probability of violating an upper specification limit $y_{\max}$ at $\alpha$, the mean must stay
+at $y_{\max} - z_{1-\alpha}\sigma$. Reducing the standard deviation from $\sigma_0$ to $\sigma_1$ allows the
+mean to move by $z_{1-\alpha}(\sigma_0-\sigma_1)$ at the same violation probability (@sec-value).
