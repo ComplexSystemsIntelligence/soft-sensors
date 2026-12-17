@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data reconciliation and gross error detection</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<header><h1>Data reconciliation and gross error detection</h1><p>Five flow meters on two balance nodes: reconciled flows, the global test and the measurement test.</p></header>
+<main>
+<div class="controls">
+  <label>Meter with a gross error</label><select id="gm"><option value="-1">none</option><option value="0">F1 (feed)</option><option value="1">F2</option><option value="2" selected>F3</option><option value="3">F4</option><option value="4">F5</option></select>
+  <label>Size of the gross error [%] <span class="val" id="gs-v"></span></label><input type="range" id="gs" min="-20" max="20" step="1" value="8">
+  <label>Meter accuracy (sd) [%] <span class="val" id="sd-v"></span></label><input type="range" id="sd" min="0.5" max="4" step="0.25" value="1.5">
+  <label>Significance level <span class="val" id="al-v"></span></label><input type="range" id="al" min="0.01" max="0.1" step="0.01" value="0.05">
+  <button id="new">New noise</button>
+  <div class="stat" id="st"></div>
+  <div class="note">Balances: F1 = F2 + F3 and F3 = F4 + F5. Weighted least squares adjusts every meter in proportion to its variance so that both balances close. The global test checks whether the balance residuals are larger than the meters' accuracy explains; the measurement test points to the most suspect meter. With two balances only, some gross errors cannot be told apart.</div>
+</div>
+<div class="panel"><svg id="s" width="560" height="200" viewBox="0 0 560 200"></svg><div id="tb"></div><svg id="z" width="560" height="170" viewBox="0 0 560 170"></svg></div>
+</main>
+<script>
+const S = document.getElementById("s"), Z = document.getElementById("z"), TRUE = [100, 40, 60, 35, 25], A = [[1, -1, -1, 0, 0], [0, 0, 1, -1, -1]], NM = ["F1", "F2", "F3", "F4", "F5"]; let seed = 1;
+const inv2 = M => { const d = M[0][0] * M[1][1] - M[0][1] * M[1][0]; return [[M[1][1] / d, -M[0][1] / d], [-M[1][0] / d, M[0][0] / d]]; };
+function chi2sf2(x) { return Math.exp(-x / 2); }
+function zcrit(a) { // two-sided normal quantile by bisection
+  const cdf = z => 0.5 * (1 + erf(z / Math.SQRT2)); let lo = 0, hi = 6; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (2 * (1 - cdf(m)) > a) lo = m; else hi = m; } return (lo + hi) / 2; }
+function erf(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; }
+function drawNet(x, xr) { PE.clear(S);
+  const box = (cx, cy, t) => { PE.el("rect", { x: cx - 32, y: cy - 20, width: 64, height: 40, rx: 4, fill: "#E8EEF4", stroke: "#285780" }, S); const e = PE.el("text", { x: cx, y: cy + 4, "text-anchor": "middle", style: "font-size:12px;fill:#1C3F5E;font-weight:600" }, S); e.textContent = t; };
+  box(190, 100, "node 1"); box(360, 100, "node 2");
+  const arrow = (x1, y1, x2, y2, i) => { PE.el("line", { x1, y1, x2, y2, stroke: "#1F2933", "stroke-width": 1.5, "marker-end": "url(#ah)" }, S);
+    const t = PE.el("text", { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 18, "text-anchor": "middle", style: "font-size:11px;fill:#1F2933" }, S); t.textContent = `${NM[i]}: ${PE.fmt(x[i], 1)}`;
+    const u = PE.el("text", { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 5, "text-anchor": "middle", style: "font-size:11px;fill:#C8711E" }, S); u.textContent = `→ ${PE.fmt(xr[i], 1)}`; };
+  const d = PE.el("defs", {}, S), m = PE.el("marker", { id: "ah", markerWidth: 8, markerHeight: 8, refX: 7, refY: 4, orient: "auto" }, d); PE.el("path", { d: "M0,0 L8,4 L0,8 z", fill: "#1F2933" }, m);
+  arrow(40, 100, 156, 100, 0); arrow(190, 122, 190, 185, 1); arrow(224, 100, 326, 100, 2); arrow(394, 100, 520, 60, 3); arrow(394, 100, 520, 150, 4); }
+function draw() { const r = PE.rng(seed), sd = PE.v("sd") / 100, gm = +document.getElementById("gm").value, gs = PE.v("gs") / 100, al = PE.v("al");
+  const x = TRUE.map((v, i) => v * (1 + sd * PE.normal(r)) * (i === gm ? 1 + gs : 1)), V = TRUE.map(v => (v * sd) ** 2);
+  const rres = A.map(row => row.reduce((s, a, j) => s + a * x[j], 0)), Sm = [[0, 0], [0, 0]];
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) Sm[i][k] = A[i].reduce((s, a, j) => s + a * V[j] * A[k][j], 0);
+  const Si = inv2(Sm), lam = [Si[0][0] * rres[0] + Si[0][1] * rres[1], Si[1][0] * rres[0] + Si[1][1] * rres[1]];
+  const adj = V.map((v, j) => -v * (A[0][j] * lam[0] + A[1][j] * lam[1])), xr = x.map((v, j) => v + adj[j]);
+  const chi2 = rres[0] * lam[0] + rres[1] * lam[1], p = chi2sf2(chi2);
+  const varAdj = V.map((v, j) => { let s = 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) s += v * A[a][j] * Si[a][b] * A[b][j] * v; return s; });
+  const z = adj.map((a, j) => varAdj[j] > 1e-12 ? a / Math.sqrt(varAdj[j]) : 0), zc = zcrit(al);
+  drawNet(x, xr);
+  let h = '<table class="t"><tr><th>meter</th><th>true</th><th>measured</th><th>reconciled</th><th>adjustment</th><th>|z|</th></tr>';
+  x.forEach((v, j) => h += `<tr><td style="text-align:left">${NM[j]}</td><td>${PE.fmt(TRUE[j], 1)}</td><td>${PE.fmt(v, 1)}</td><td>${PE.fmt(xr[j], 1)}</td><td>${PE.fmt(adj[j], 2)}</td><td>${PE.fmt(Math.abs(z[j]), 2)}</td></tr>`);
+  document.getElementById("tb").innerHTML = h + "</table>";
+  PE.clear(Z); const zm = Math.max(zc * 1.3, ...z.map(Math.abs)) * 1.1, B = PE.axes(Z, [0, 5], [0, zm], { ylab: "|z|", dy: 1, nx: 5, margin: { b: 24 } });
+  z.forEach((v, j) => { PE.el("rect", { x: B.x(j + 0.2), y: B.y(Math.abs(v)), width: B.x(0.6) - B.x(0), height: B.y(0) - B.y(Math.abs(v)), fill: Math.abs(v) > zc ? PE.pal[4] : PE.pal[0] }, Z);
+    const t = PE.el("text", { x: B.x(j + 0.5), y: B.y(0) + 14, "text-anchor": "middle", style: "font-size:11px;fill:#1F2933" }, Z); t.textContent = NM[j]; });
+  PE.el("line", { x1: B.x(0), x2: B.x(5), y1: B.y(zc), y2: B.y(zc), stroke: PE.pal[4], "stroke-dasharray": "4,3" }, Z);
+  const worst = z.map(Math.abs).indexOf(Math.max(...z.map(Math.abs)));
+  document.getElementById("st").innerHTML = `Global test: χ² = <b>${PE.fmt(chi2, 2)}</b> (2 degrees of freedom), p = <b>${PE.fmt(p, 3)}</b><br>${p < al ? `<b style="color:#B23A48">gross error indicated</b>; most suspect meter: <b>${NM[worst]}</b>` : "no gross error indicated"}<br>Critical |z| at this level: <b>${PE.fmt(zc, 2)}</b>`; }
+document.getElementById("gm").onchange = draw; document.getElementById("new").onclick = () => { seed++; draw(); };
+PE.bind("gs", draw, v => PE.fmt(v, 0)); PE.bind("sd", draw, v => PE.fmt(v, 2)); PE.bind("al", draw, v => PE.fmt(v, 2)); draw();
+</script></body></html>

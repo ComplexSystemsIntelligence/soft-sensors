@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>14&nbsp; Case Study: The Pannon Column from Start to Finish – Soft Sensors in Practice</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/15-case-polymer.html" rel="next">
+<link href="../chapters/13-mlops.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-73b41cd40342f8bf46d4de5d1a6bbb89.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="14&nbsp; Case Study: The Pannon Column from Start to Finish – Soft Sensors in Practice">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/soft-sensors/assets/social-preview.png">
+<meta property="og:site_name" content="Soft Sensors in Practice">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="14&nbsp; Case Study: The Pannon Column from Start to Finish – Soft Sensors in Practice">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/soft-sensors/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/soft-sensors/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/soft-sensors/">
+    <span class="navbar-title">Soft Sensors in Practice</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/pysoftsensor/"> 
+<span class="menu-text">pysoftsensor</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/soft-sensors/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/soft-sensors" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../soft-sensors.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../soft-sensors.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-case-column.html">IV. Case Studies</a></li><li class="breadcrumb-item"><a href="../chapters/14-case-column.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Case Study: The Pannon Column from Start to Finish</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-case-column.html">IV. Case Studies</a></li><li class="breadcrumb-item"><a href="../chapters/14-case-column.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Case Study: The Pannon Column from Start to Finish</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-case-column" class="quarto-section-identifier"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Case Study: The Pannon Column from Start to Finish</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/soft-sensors/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-soft-sensors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">What a Soft Sensor Does</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-process-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The Nature of Industrial Process Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Development</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Preparing Data: Cleaning, Alignment and Delays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-input-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Choosing Inputs and Placing Sensors</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-data-driven-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data-Driven Model Families</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-hybrid-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Hybrid and Semi-Mechanistic Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-reconciliation-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Data Reconciliation and Data Fusion</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Validation and Uncertainty</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-interpretability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Interpretable Soft Sensors</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Operation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deployment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Deployment: From Notebook to Plant</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-monitoring.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Monitoring a Soft Sensor in Operation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-adaptation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Adaptation and Maintenance</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-mlops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">MLOps for Soft Sensors</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Case Studies</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-case-column.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Case Study: The Pannon Column from Start to Finish</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-case-polymer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: Melt Index in Grade Transitions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-case-spectroscopy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Case Study: Spectroscopic Soft Sensors</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-beyond-process-plants.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Soft Sensors beyond Process Plants</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Practice and Outlook</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-industrial-practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Soft Sensors in Industrial Practice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/19-outlook.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Outlook</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-pysoftsensor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">The pysoftsensor Package</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-running-cases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">The Running Cases</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-mathematics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Mathematical Summary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-column-charter" id="toc-sec-column-charter" class="nav-link active" data-scroll-target="#sec-column-charter"><span class="header-section-number">14.1</span> Charter</a></li>
+  <li><a href="#sec-column-data" id="toc-sec-column-data" class="nav-link" data-scroll-target="#sec-column-data"><span class="header-section-number">14.2</span> Data and preparation</a></li>
+  <li><a href="#sec-column-choice" id="toc-sec-column-choice" class="nav-link" data-scroll-target="#sec-column-choice"><span class="header-section-number">14.3</span> Choosing the sensor</a></li>
+  <li><a href="#sec-column-acceptance" id="toc-sec-column-acceptance" class="nav-link" data-scroll-target="#sec-column-acceptance"><span class="header-section-number">14.4</span> Operation against the acceptance criteria</a></li>
+  <li><a href="#sec-column-events" id="toc-sec-column-events" class="nav-link" data-scroll-target="#sec-column-events"><span class="header-section-number">14.5</span> Did the monitoring see the events?</a></li>
+  <li><a href="#sec-column-triangle" id="toc-sec-column-triangle" class="nav-link" data-scroll-target="#sec-column-triangle"><span class="header-section-number">14.6</span> Soft sensor, analyser and laboratory</a></li>
+  <li><a href="#sec-column-lessons" id="toc-sec-column-lessons" class="nav-link" data-scroll-target="#sec-column-lessons"><span class="header-section-number">14.7</span> Lessons</a></li>
+  <li><a href="#sec-case-column-summary" id="toc-sec-case-column-summary" class="nav-link" data-scroll-target="#sec-case-column-summary"><span class="header-section-number">14.8</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/edit/main/chapters/14-case-column.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/chapters/14-case-column.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>The Pannon Column has accompanied every chapter, each time from the angle of one method. This chapter runs through its whole lifecycle in one pass, as a project would: the charter and its acceptance criteria, the data preparation, the choice among candidate sensors, the release, and four months of operation in which the sensor is judged against its acceptance criteria and its monitoring against the events planted in the simulator. It is meant as a template: the same sequence, with other data, is the skeleton of an industrial soft sensor project.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to carry a soft sensor project through all lifecycle phases; select a sensor from candidates against acceptance criteria; evaluate a monitoring scheme by the events it detects; and use a soft sensor, an online analyser and the laboratory to check one another.</p>
+</div>
+<section id="sec-column-charter" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="sec-column-charter"><span class="header-section-number">14.1</span> Charter</h2>
+<p>The debutaniser separates butanes from the gasoline fraction; the butane content of the bottom product (C4, mol %) must stay below the specification of the gasoline pool, while every unnecessary tenth of a percent below it costs reboiler steam and gasoline volume. A gas chromatograph analyses the bottom product four times an hour; the laboratory measures it three times a day (<a href="01-soft-sensors.html#sec-running-cases" class="quarto-xref"><span>Section 1.5</span></a>). The soft sensor’s <strong>role</strong> is threefold:</p>
+<ul>
+<li>to give a continuous estimate while the chromatograph is out of service – several days a year;</li>
+<li>to check the chromatograph’s plausibility, because a drifting analyser misleads the controller and the operators without anyone noticing;</li>
+<li>to give operators a trend between analyser cycles that reacts to the temperatures immediately.</li>
+</ul>
+<p>The <strong>acceptance criteria</strong>, fixed before modelling, follow from these roles: over each month of operation, RMSE against the reference below 0.10 mol % and absolute bias below 0.05 mol %; at least 85 % of the laboratory results inside the nominal 90 % interval (a wider interval is acceptable for a back-up, a narrower one is not); and every estimate outside the validated input region flagged.</p>
+</section>
+<section id="sec-column-data" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="sec-column-data"><span class="header-section-number">14.2</span> Data and preparation</h2>
+<p>Four months of historian data (5-minute averages of twelve tags), 332 laboratory results and the chromatograph readings form the development period, January to April. The preparation follows <a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a>: quality report and cleaning, the logarithm of the target, alignment of each laboratory result with the 30-minute process average before its sampling time, and removal of laboratory gross errors.</p>
+<div class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> pss.prep.quality_report(dev.process)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>q.loc[[<span class="st">"T_tray6"</span>, <span class="st">"T_tray12"</span>, <span class="st">"T_bottom"</span>, <span class="st">"P_top"</span>, <span class="st">"T_top"</span>, <span class="st">"Q_reb"</span>, <span class="st">"F_feed"</span>],</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>      [<span class="st">"missing %"</span>, <span class="st">"spikes %"</span>, <span class="st">"frozen %"</span>]].<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-column-quality" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-column-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.1: Data quality of the development period: share of missing, spike and frozen values for the tags considered as inputs.
+</figcaption>
+<div aria-describedby="tbl-column-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">missing %</th>
+<th data-quarto-table-cell-role="th">spikes %</th>
+<th data-quarto-table-cell-role="th">frozen %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_tray6</th>
+<td>0.0</td>
+<td>0.95</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_tray12</th>
+<td>0.0</td>
+<td>0.94</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_bottom</th>
+<td>0.0</td>
+<td>0.90</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">P_top</th>
+<td>0.0</td>
+<td>0.86</td>
+<td>0.61</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_top</th>
+<td>0.0</td>
+<td>0.95</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Q_reb</th>
+<td>0.0</td>
+<td>0.97</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">F_feed</th>
+<td>0.0</td>
+<td>1.15</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div id="b033948c" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>lab <span class="op">=</span> dev.lab[<span class="op">~</span>pss.prep.lab_outliers(dev.lab, n_sigmas<span class="op">=</span><span class="dv">5</span>)]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(dev.lab) <span class="op">-</span> <span class="bu">len</span>(lab)<span class="sc">}</span><span class="ss"> laboratory gross errors removed; </span><span class="sc">{</span><span class="bu">len</span>(lab)<span class="sc">}</span><span class="ss"> results used"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>17 laboratory gross errors removed; 332 results used</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-column-choice" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="sec-column-choice"><span class="header-section-number">14.3</span> Choosing the sensor</h2>
+<p>Three candidates are compared by forward-chaining validation on the development period (<a href="08-validation.html#sec-splits" class="quarto-xref"><span>Section 8.2</span></a>): PLS on the four inputs selected in <a href="04-input-selection.html" class="quarto-xref"><span>Chapter 4</span></a>, the same with a logarithmic target, and the logarithmic model with two additional inputs – the top temperature and the reboiler duty – that a plant engineer might argue for.</p>
+<div class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>INPUTS <span class="op">=</span> [<span class="st">"T_tray6"</span>, <span class="st">"T_tray12"</span>, <span class="st">"T_bottom"</span>, <span class="st">"P_top"</span>]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cands <span class="op">=</span> {<span class="st">"PLS, 4 inputs"</span>: (pss.models.PLSRegressor(), INPUTS),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>         <span class="st">"log-PLS, 4 inputs"</span>: (logged(pss.models.PLSRegressor()), INPUTS),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>         <span class="st">"log-PLS, 6 inputs"</span>: (logged(pss.models.PLSRegressor()), INPUTS <span class="op">+</span> [<span class="st">"T_top"</span>, <span class="st">"Q_reb"</span>])}</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> {}</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, (m, inp) <span class="kw">in</span> cands.items():</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> pss.SoftSensor(m, inp, window<span class="op">=</span><span class="st">"30min"</span>).fit(dev.process, lab)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> pss.validate.cross_val_predictions(s.model, s.table_[inp], s.table_.y,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>                                           cv<span class="op">=</span>pss.validate.BlockedTimeSplit(<span class="dv">5</span>, gap<span class="op">=</span><span class="dv">6</span>))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> <span class="op">~</span>np.isnan(p)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    rows[k] <span class="op">=</span> pss.validate.metrics(s.table_.y[ok], p[ok])</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).T[[<span class="st">"n"</span>, <span class="st">"RMSE"</span>, <span class="st">"bias"</span>, <span class="st">"R2"</span>, <span class="st">"max_abs"</span>]].<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-column-candidates" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-column-candidates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.2: Candidate soft sensors for the column: pooled forward-chaining predictions of the development period (5 folds, 6-sample gap), against the laboratory.
+</figcaption>
+<div aria-describedby="tbl-column-candidates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">RMSE</th>
+<th data-quarto-table-cell-role="th">bias</th>
+<th data-quarto-table-cell-role="th">R2</th>
+<th data-quarto-table-cell-role="th">max_abs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PLS, 4 inputs</th>
+<td>277.0</td>
+<td>0.176</td>
+<td>-0.001</td>
+<td>0.840</td>
+<td>0.498</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">log-PLS, 4 inputs</th>
+<td>277.0</td>
+<td>0.076</td>
+<td>0.007</td>
+<td>0.970</td>
+<td>0.215</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">log-PLS, 6 inputs</th>
+<td>277.0</td>
+<td>0.074</td>
+<td>0.015</td>
+<td>0.972</td>
+<td>0.264</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The logarithmic target is clearly better; the two extra inputs add nothing. The simplest adequate candidate – log-PLS on four temperatures and the top pressure – is chosen.</p>
+<div id="db2f6a44" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sensor <span class="op">=</span> pss.SoftSensor(logged(pss.models.PLSRegressor()), INPUTS, window<span class="op">=</span><span class="st">"30min"</span>, name<span class="op">=</span><span class="st">"DC-C4"</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                        target<span class="op">=</span><span class="st">"C4_bottom"</span>, unit<span class="op">=</span><span class="st">"mol %"</span>, output_limits<span class="op">=</span>(<span class="fl">0.01</span>, <span class="dv">10</span>)).fit(dev.process, lab)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>card <span class="op">=</span> sensor.card(purpose<span class="op">=</span><span class="st">"C4 in the debutaniser bottoms: analyser back-up and plausibility check"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                   owner<span class="op">=</span><span class="st">"process control engineer, area 2"</span>, approved_by<span class="op">=</span><span class="st">"unit owner"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                   monitoring<span class="op">=</span>{<span class="st">"domain"</span>: <span class="st">"T², SPE 99 %"</span>, <span class="st">"residuals"</span>: <span class="st">"EWMA λ 0.2"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"adaptation"</span>: <span class="st">"bias update, gain 0.3"</span>})</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"release check – missing fields:"</span>, card.check() <span class="kw">or</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>release check – missing fields: none</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-column-acceptance" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="sec-column-acceptance"><span class="header-section-number">14.4</span> Operation against the acceptance criteria</h2>
+<p>The sensor goes into operation on 1 May with the bias update. <a href="#tbl-column-acceptance" class="quarto-xref">Table&nbsp;<span>14.3</span></a> judges each month against the acceptance criteria, using the true composition that only a simulator knows; in a plant the laboratory would stand in for it, with its own error added.</p>
+<div class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> pss.simulate_operation(sensor, ops.process, ops.lab, adapt<span class="op">=</span><span class="st">"bias"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>tl <span class="op">=</span> run.timeline.where(running)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> tl.yhat <span class="op">-</span> truth</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> e.index.to_period(<span class="st">"M"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> run.labs</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>lo <span class="op">=</span> run.timeline.lo.reindex(L.sample_time, method<span class="op">=</span><span class="st">"pad"</span>).to_numpy()</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>hi <span class="op">=</span> run.timeline.hi.reindex(L.sample_time, method<span class="op">=</span><span class="st">"pad"</span>).to_numpy()</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>cover <span class="op">=</span> pd.Series((L.value.to_numpy() <span class="op">&gt;=</span> lo) <span class="op">&amp;</span> (L.value.to_numpy() <span class="op">&lt;=</span> hi),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>                  index<span class="op">=</span>pd.DatetimeIndex(L.sample_time))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>acc <span class="op">=</span> pd.DataFrame({<span class="st">"RMSE"</span>: e.groupby(g).<span class="bu">apply</span>(<span class="kw">lambda</span> x: np.sqrt(np.nanmean(x <span class="op">**</span> <span class="dv">2</span>))),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"bias"</span>: e.groupby(g).mean(),</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"laboratory coverage"</span>: cover.groupby(cover.index.to_period(<span class="st">"M"</span>)).mean(),</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"outside domain"</span>: (<span class="op">~</span>run.timeline.inside).where(running).astype(<span class="bu">float</span>).groupby(g).mean()})</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>acc[<span class="st">"meets criteria"</span>] <span class="op">=</span> np.where((acc.RMSE <span class="op">&lt;</span> <span class="fl">0.10</span>) <span class="op">&amp;</span> (acc.bias.<span class="bu">abs</span>() <span class="op">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>                                 <span class="op">&amp;</span> (acc[<span class="st">"laboratory coverage"</span>] <span class="op">&gt;=</span> <span class="fl">0.85</span>), <span class="st">"yes"</span>, <span class="st">"no"</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>acc.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-column-acceptance" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="6">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-column-acceptance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.3: Monthly performance of the released column soft sensor (bias update) against the acceptance criteria: RMSE &lt; 0.10 mol % and |bias| &lt; 0.05 mol % against the true composition, at least 85 % of the laboratory results inside the 90 % interval; and the share of estimates outside the applicability domain.
+</figcaption>
+<div aria-describedby="tbl-column-acceptance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">RMSE</th>
+<th data-quarto-table-cell-role="th">bias</th>
+<th data-quarto-table-cell-role="th">laboratory coverage</th>
+<th data-quarto-table-cell-role="th">outside domain</th>
+<th data-quarto-table-cell-role="th">meets criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2026-05</th>
+<td>0.021</td>
+<td>-0.008</td>
+<td>0.897</td>
+<td>0.192</td>
+<td>yes</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2026-06</th>
+<td>0.021</td>
+<td>0.002</td>
+<td>0.951</td>
+<td>0.309</td>
+<td>yes</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2026-07</th>
+<td>0.043</td>
+<td>-0.017</td>
+<td>0.826</td>
+<td>0.206</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2026-08</th>
+<td>0.116</td>
+<td>-0.009</td>
+<td>0.827</td>
+<td>0.305</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The sensor meets its RMSE and bias criteria until August, when the drifting bottom thermocouple – an input fault, not a model fault – breaks it (<a href="12-adaptation.html#sec-masking" class="quarto-xref"><span>Section 12.4</span></a>). The coverage criterion is the harder one: in July, after the end of the summer specification moved the column to a new operating point, the errors grew faster than the rolling conformal interval adapted, and too many laboratory results fell outside it. Coverage is a property of the interval method and of the residuals it learns from, and it needs its own review; a month that fails on coverage alone calls for a wider interval, not a new model.</p>
+</section>
+<section id="sec-column-events" class="level2" data-number="14.5">
+<h2 data-number="14.5" class="anchored" data-anchor-id="sec-column-events"><span class="header-section-number">14.5</span> Did the monitoring see the events?</h2>
+<p>The simulator planted seven events in the operation period. <a href="#tbl-column-events" class="quarto-xref">Table&nbsp;<span>14.4</span></a> lists, for each, how the two monitoring signals of the soft sensor reacted: the share of estimates outside the applicability domain during the event – to be compared with the quarter of all estimates that are outside anyway, because the column moves to operating points not seen in development – and the first alarm of the EWMA chart of the laboratory residuals.</p>
+<div class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, ev <span class="kw">in</span> ops.events[ops.events.start <span class="op">&gt;=</span> ops.process.index[<span class="dv">0</span>]].sort_values(<span class="st">"start"</span>).iterrows():</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    L <span class="op">=</span> run.labs[(run.labs.result_time <span class="op">&gt;=</span> ev.start) <span class="op">&amp;</span> (run.labs.result_time <span class="op">&lt;=</span> ev.end <span class="op">+</span> pd.Timedelta(<span class="st">"7D"</span>))]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    al <span class="op">=</span> L.result_time[L.alarm]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"event"</span>: ev.kind, <span class="st">"start"</span>: ev.start.strftime(<span class="st">"</span><span class="sc">%d</span><span class="st"> %b"</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"days"</span>: <span class="bu">round</span>((ev.end <span class="op">-</span> ev.start) <span class="op">/</span> pd.Timedelta(<span class="st">"1D"</span>), <span class="dv">1</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"outside domain"</span>: <span class="bu">round</span>(<span class="bu">float</span>((<span class="op">~</span>run.timeline.inside.loc[ev.start:ev.end]).mean()), <span class="dv">2</span>),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"EWMA alarm [h]"</span>: <span class="bu">round</span>((al.<span class="bu">min</span>() <span class="op">-</span> ev.start) <span class="op">/</span> pd.Timedelta(<span class="st">"1h"</span>), <span class="dv">1</span>) <span class="cf">if</span> <span class="bu">len</span>(al) <span class="cf">else</span> <span class="st">"–"</span>})</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).set_index(<span class="st">"event"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-column-events" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="7">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-column-events-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.4: Planted events of the operation period and the reaction of the soft sensor’s monitoring: share of the estimates outside the applicability domain during the event (all running time: about 25 %), and hours from the start of the event until the first EWMA alarm on the laboratory residuals (within the event or the week after; a dash: no alarm).
+</figcaption>
+<div aria-describedby="tbl-column-events-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">start</th>
+<th data-quarto-table-cell-role="th">days</th>
+<th data-quarto-table-cell-role="th">outside domain</th>
+<th data-quarto-table-cell-role="th">EWMA alarm [h]</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">event</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">data gap</th>
+<td>08 May</td>
+<td>0.2</td>
+<td>0.92</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">feed change</th>
+<td>14 May</td>
+<td>12.0</td>
+<td>0.41</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">frozen value</th>
+<td>01 Jun</td>
+<td>0.2</td>
+<td>0.65</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">shutdown</th>
+<td>06 Jun</td>
+<td>1.5</td>
+<td>1.00</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">analyser drift</th>
+<td>18 Jun</td>
+<td>25.0</td>
+<td>0.26</td>
+<td>688.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">sensor fault</th>
+<td>31 Jul</td>
+<td>12.0</td>
+<td>0.58</td>
+<td>28.7</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">analyser outage</th>
+<td>12 Aug</td>
+<td>2.0</td>
+<td>0.01</td>
+<td>10.8</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The table repays a careful reading. The data gap, the shutdown and the frozen pressure put most estimates outside the domain, and the new crude and the thermocouple drift clearly more than usual – the domain sees what happens to the inputs. The residual chart responds to the thermocouple drift within about a day, because the bias update cannot quite keep up with it; most slower changes are absorbed by the bias update before they become alarms. Events that do not touch the soft sensor’s inputs or its reference – the analyser’s calibration drift and outage – are invisible to its monitoring, as they should be. The alarms listed against them belong to other causes: the one a month after the start of the analyser drift to the change of operating point at the end of the summer specification in mid-July, the one shortly after the analyser outage to the end of the thermocouple fault. The analyser’s problems are visible from another angle.</p>
+</section>
+<section id="sec-column-triangle" class="level2" data-number="14.6">
+<h2 data-number="14.6" class="anchored" data-anchor-id="sec-column-triangle"><span class="header-section-number">14.6</span> Soft sensor, analyser and laboratory</h2>
+<p>The chromatograph, the soft sensor and the laboratory measure the same quantity in three independent ways. Comparing them pairwise is a powerful diagnostic: when two agree and the third does not, the third is the suspect. <a href="#fig-column-triangle" class="quarto-xref">Figure&nbsp;<span>14.1</span></a> shows the daily difference between the chromatograph and the soft sensor, and between the laboratory and the soft sensor.</p>
+<div id="cell-fig-column-triangle" class="cell" data-fig-height="3.4" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> ops.analyser[<span class="st">"value"</span>].dropna()</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>est <span class="op">=</span> run.timeline.yhat.reindex(A.index, method<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> running.reindex(A.index, method<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>d_gc <span class="op">=</span> (A <span class="op">-</span> est)[ok].resample(<span class="st">"1D"</span>).mean()</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>d_lab <span class="op">=</span> run.labs.set_index(<span class="st">"sample_time"</span>).residual.resample(<span class="st">"1D"</span>).mean()</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.4</span>))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>pss.plotting.shade_events(ax, ops.events[ops.events.kind.isin([<span class="st">"analyser drift"</span>, <span class="st">"sensor fault"</span>])])</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ax.plot(d_gc.index, d_gc, color<span class="op">=</span><span class="st">"#285780"</span>, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="st">"chromatograph − soft sensor"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>ax.plot(d_lab.index, d_lab, <span class="st">"o-"</span>, ms<span class="op">=</span><span class="fl">2.5</span>, lw<span class="op">=</span><span class="fl">0.8</span>, color<span class="op">=</span><span class="st">"#E07B39"</span>, label<span class="op">=</span><span class="st">"laboratory − soft sensor"</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#8A9BAD"</span>, lw<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"difference [mol %]"</span>)<span class="op">;</span> ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>, loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-column-triangle" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-column-triangle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="14-case-column_files/figure-html/fig-column-triangle-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;14.1: Daily mean differences between the gas chromatograph and the soft sensor (blue) and between the laboratory and the soft sensor (orange), with the planted analyser calibration drift and the thermocouple fault shaded. During the analyser drift only the chromatograph disagrees; during the thermocouple fault both disagree with the soft sensor."><img src="14-case-column_files/figure-html/fig-column-triangle-output-1.png" width="977" height="363" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-column-triangle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.1: Daily mean differences between the gas chromatograph and the soft sensor (blue) and between the laboratory and the soft sensor (orange), with the planted analyser calibration drift and the thermocouple fault shaded. During the analyser drift only the chromatograph disagrees; during the thermocouple fault both disagree with the soft sensor.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>During the analyser’s calibration drift the chromatograph disagrees with the soft sensor while the laboratory agrees with it: the analyser is wrong. During the thermocouple fault, both the chromatograph and the laboratory disagree with the soft sensor (until its bias update catches up): the soft sensor is wrong. This triangle is one of the most valuable uses of a soft sensor in a plant with online analysers – it turns three imperfect measurements into a self-checking system – and it is the reason why the charter listed the plausibility check among the roles.</p>
+</section>
+<section id="sec-column-lessons" class="level2" data-number="14.7">
+<h2 data-number="14.7" class="anchored" data-anchor-id="sec-column-lessons"><span class="header-section-number">14.7</span> Lessons</h2>
+<ul>
+<li><strong>Fix the criteria first.</strong> The monthly acceptance table is a test only because the criteria were written before the model.</li>
+<li><strong>Choose the simplest adequate candidate.</strong> The logarithm mattered, extra inputs did not.</li>
+<li><strong>Judge monitoring by events.</strong> A list of what happened in the plant, compared with what the monitoring flagged, shows which signals are worth their alarms.</li>
+<li><strong>Use redundancy.</strong> Analyser, soft sensor and laboratory check one another; none of them is the truth.</li>
+</ul>
+<div class="method">
+<p><strong>A soft sensor project in brief.</strong></p>
+<ol type="1">
+<li>Charter: roles, users, acceptance criteria, data inventory.</li>
+<li>Data: quality report, cleaning, target transformation, alignment, gross errors.</li>
+<li>Candidates: a few sensors of increasing complexity, compared by forward chaining; choose the simplest adequate one.</li>
+<li>Release: card, check, registry, shadow mode.</li>
+<li>Operation: monthly acceptance review; event review of the monitoring; pairwise comparison with analysers and the laboratory.</li>
+</ol>
+</div>
+<div class="prompts">
+<ul>
+<li><em>“Here is a one-page description of our [unit] and the role of a planned soft sensor. Draft acceptance criteria and explain how each follows from the role.”</em></li>
+<li><em>“Our plant has a soft sensor, an online analyser and laboratory results for the same quantity. Write Python code that computes the three pairwise differences daily and flags which of the three is the likely outlier.”</em></li>
+</ul>
+</div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/14-case-column.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 14 – column case</a><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/14-case-column.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+<section id="sec-case-column-summary" class="level2" data-number="14.8">
+<h2 data-number="14.8" class="anchored" data-anchor-id="sec-case-column-summary"><span class="header-section-number">14.8</span> Summary</h2>
+<ul>
+<li>The column project runs through charter, data, candidates, release and operation in the order of CRISP-ML(Q).</li>
+<li>The released log-PLS sensor meets its accuracy criteria until an input fault; interval coverage needs its own review.</li>
+<li>The applicability domain reacts within hours to input-side events; residual charts confirm errors; events outside the sensor’s inputs are invisible to its monitoring.</li>
+<li>Comparing the soft sensor with the analyser and the laboratory identifies which of the three is wrong.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Why are acceptance criteria stated per month rather than for the whole operation period?</li>
+<li>Why did the analyser’s calibration drift not trigger the soft sensor’s monitoring?</li>
+<li>How can a soft sensor, an analyser and the laboratory be used to decide which one is wrong?</li>
+<li>Why is interval coverage harder to guarantee than RMSE?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Without adaptation.</strong> Repeat the acceptance table without the bias update. Which months fail, and why?</li>
+<li><strong>Analyser plausibility alarm.</strong> Design a chart on the daily chromatograph − soft sensor difference and tune it so that it alarms during the analyser drift but not otherwise.</li>
+<li><strong>Back-up mode.</strong> During the analyser outages, how accurate is the soft sensor? Compare with the alternative of holding the last analyser value.</li>
+<li><strong>Your own unit.</strong> Write a one-page charter for a soft sensor in a process you know, with roles, acceptance criteria and a data inventory.</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p><span class="citation" data-cites="fortuna2007">Fortuna et al. (<a href="../references.html#ref-fortuna2007" role="doc-biblioref">2007</a>)</span> describe the debutaniser soft sensor that inspired this case and its industrial context; <span class="citation" data-cites="kulcsar2013">Kulcsár &amp; Abonyi (<a href="../references.html#ref-kulcsar2013" role="doc-biblioref">2013</a>)</span> evaluate online analysers with statistical process control; <span class="citation" data-cites="studer2021">Studer et al. (<a href="../references.html#ref-studer2021" role="doc-biblioref">2021</a>)</span> give the lifecycle model followed here.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-fortuna2007" class="csl-entry" role="listitem">
+Fortuna, L., Graziani, S., Rizzo, A., &amp; Xibilia, M. G. (2007). <em>Soft sensors for monitoring and control of industrial processes</em>. Springer London. <a href="https://doi.org/10.1007/978-1-84628-480-9">https://doi.org/10.1007/978-1-84628-480-9</a>
+</div>
+<div id="ref-kulcsar2013" class="csl-entry" role="listitem">
+Kulcsár, T., &amp; Abonyi, J. (2013). Statistical process control based performance evaluation of on-line analysers. <em>Hungarian Journal of Industry and Chemistry</em>, <em>41</em>(2), 77–82.
+</div>
+<div id="ref-studer2021" class="csl-entry" role="listitem">
+Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., &amp; Müller, K.-R. (2021). Towards CRISP-ML(q): A machine learning process model with quality assurance methodology. <em>Machine Learning and Knowledge Extraction</em>, <em>3</em>(2), 392–413. <a href="https://doi.org/10.3390/make3020020">https://doi.org/10.3390/make3020020</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/soft-sensors\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/13-mlops.html" class="pagination-link" aria-label="MLOps for Soft Sensors">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">MLOps for Soft Sensors</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/15-case-polymer.html" class="pagination-link" aria-label="Case Study: Melt Index in Grade Transitions">
+        <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: Melt Index in Grade Transitions</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi, Alex Kummer, Pál Péter Hanzelik · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/edit/main/chapters/14-case-column.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/chapters/14-case-column.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

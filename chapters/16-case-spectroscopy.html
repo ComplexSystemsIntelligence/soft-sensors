@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>16&nbsp; Case Study: Spectroscopic Soft Sensors – Soft Sensors in Practice</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/17-beyond-process-plants.html" rel="next">
+<link href="../chapters/15-case-polymer.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-73b41cd40342f8bf46d4de5d1a6bbb89.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="16&nbsp; Case Study: Spectroscopic Soft Sensors – Soft Sensors in Practice">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/soft-sensors/assets/social-preview.png">
+<meta property="og:site_name" content="Soft Sensors in Practice">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="16&nbsp; Case Study: Spectroscopic Soft Sensors – Soft Sensors in Practice">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/soft-sensors/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/soft-sensors/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/soft-sensors/">
+    <span class="navbar-title">Soft Sensors in Practice</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/pysoftsensor/"> 
+<span class="menu-text">pysoftsensor</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/soft-sensors/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/soft-sensors" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../soft-sensors.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../soft-sensors.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-case-column.html">IV. Case Studies</a></li><li class="breadcrumb-item"><a href="../chapters/16-case-spectroscopy.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Case Study: Spectroscopic Soft Sensors</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/14-case-column.html">IV. Case Studies</a></li><li class="breadcrumb-item"><a href="../chapters/16-case-spectroscopy.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Case Study: Spectroscopic Soft Sensors</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-case-spectroscopy" class="quarto-section-identifier"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Case Study: Spectroscopic Soft Sensors</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/soft-sensors/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-soft-sensors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">What a Soft Sensor Does</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-process-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The Nature of Industrial Process Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Development</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Preparing Data: Cleaning, Alignment and Delays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-input-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Choosing Inputs and Placing Sensors</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-data-driven-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data-Driven Model Families</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-hybrid-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Hybrid and Semi-Mechanistic Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-reconciliation-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Data Reconciliation and Data Fusion</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Validation and Uncertainty</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-interpretability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Interpretable Soft Sensors</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Operation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deployment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Deployment: From Notebook to Plant</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-monitoring.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Monitoring a Soft Sensor in Operation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-adaptation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Adaptation and Maintenance</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-mlops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">MLOps for Soft Sensors</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Case Studies</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-case-column.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Case Study: The Pannon Column from Start to Finish</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-case-polymer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: Melt Index in Grade Transitions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-case-spectroscopy.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Case Study: Spectroscopic Soft Sensors</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-beyond-process-plants.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Soft Sensors beyond Process Plants</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Practice and Outlook</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-industrial-practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Soft Sensors in Industrial Practice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/19-outlook.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Outlook</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-pysoftsensor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">The pysoftsensor Package</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-running-cases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">The Running Cases</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-mathematics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Mathematical Summary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-spectra-basics" id="toc-sec-spectra-basics" class="nav-link active" data-scroll-target="#sec-spectra-basics"><span class="header-section-number">16.1</span> From spectra to concentrations</a></li>
+  <li><a href="#sec-preprocessing" id="toc-sec-preprocessing" class="nav-link" data-scroll-target="#sec-preprocessing"><span class="header-section-number">16.2</span> Pre-processing as part of the model</a></li>
+  <li><a href="#sec-regression-vector" id="toc-sec-regression-vector" class="nav-link" data-scroll-target="#sec-regression-vector"><span class="header-section-number">16.3</span> Reading the regression vector</a></li>
+  <li><a href="#sec-spectra-fusion" id="toc-sec-spectra-fusion" class="nav-link" data-scroll-target="#sec-spectra-fusion"><span class="header-section-number">16.4</span> Fusing spectra and process data</a></li>
+  <li><a href="#sec-spectra-maintenance" id="toc-sec-spectra-maintenance" class="nav-link" data-scroll-target="#sec-spectra-maintenance"><span class="header-section-number">16.5</span> Maintaining a spectroscopic sensor</a></li>
+  <li><a href="#sec-case-spectroscopy-summary" id="toc-sec-case-spectroscopy-summary" class="nav-link" data-scroll-target="#sec-case-spectroscopy-summary"><span class="header-section-number">16.6</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/edit/main/chapters/16-case-spectroscopy.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/chapters/16-case-spectroscopy.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>A spectrometer measures hundreds of absorbances at once, and none of them is the quantity we want. The step from a spectrum to a concentration is a soft sensor – the most widespread kind in the pharmaceutical, food and petrochemical industries, under the name of process analytical technology (PAT) or chemometric calibration. This chapter applies the lifecycle of <a href="13-mlops.html" class="quarto-xref"><span>Chapter 13</span></a> to the Pannon Spectra case: near-infrared-like spectra of a three-component blend, distorted by scatter, baseline shifts and a temperature-dependent band shift, with a lamp change halfway through. It shows which pre-processing removes which distortion, how process data fused with the spectra improve the sensor, and how to keep a spectroscopic sensor valid when the instrument changes.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to explain the physical distortions of process spectra and the pre-processing methods that address them; build and validate a PLS calibration with pre-processing as part of the model; interpret a regression vector against the spectra of the components; fuse spectra with process measurements; and plan the maintenance of a spectroscopic sensor across instrument changes.</p>
+</div>
+<section id="sec-spectra-basics" class="level2" data-number="16.1">
+<h2 data-number="16.1" class="anchored" data-anchor-id="sec-spectra-basics"><span class="header-section-number">16.1</span> From spectra to concentrations</h2>
+<p>By the Beer–Lambert law, the absorbance spectrum of a mixture is, ideally, a weighted sum of the spectra of its components, the weights being their concentrations. A calibration inverts this relation: it estimates the concentration of one component from the whole spectrum. Because the spectra of the components overlap and the absorbances at neighbouring wavelengths are almost perfectly correlated, the natural model is PLS regression on all wavelengths <span class="citation" data-cites="wold2001 geladi1986">(<a href="../references.html#ref-geladi1986" role="doc-biblioref">Geladi &amp; Kowalski, 1986</a>; <a href="../references.html#ref-wold2001" role="doc-biblioref">Wold et al., 2001</a>)</span> – the same model as for process soft sensors (<a href="05-data-driven-models.html" class="quarto-xref"><span>Chapter 5</span></a>), applied to a few hundred instead of a few inputs.</p>
+<p>Real process spectra deviate from the ideal in ways that have nothing to do with composition:</p>
+<ul>
+<li><strong>Multiplicative scatter</strong> – path length, particle size, bubbles – scales the whole spectrum.</li>
+<li><strong>Additive baseline</strong> offsets and slopes come from the instrument, the window, stray light.</li>
+<li><strong>Band shifts</strong> follow the temperature (hydrogen bonding moves the overtone bands).</li>
+<li><strong>Instrument changes</strong> – a new lamp, detector or probe – change the baseline and the response.</li>
+</ul>
+<p>The Pannon Spectra case has all four (<a href="../appendices/b-running-cases.html" class="quarto-xref"><span>Appendix B</span></a>): 480 spectra at 300 wavelengths between 1100 and 2500 nm, taken every 45 minutes, each with a laboratory reference (repeatability 0.15 w/w %) and with the process measurements of the blending step – temperature, the two feed flows and a density meter. The lamp is replaced after the first half; the first 60 % of the first half is used for calibration, the rest of the first half for validation, and the second half shows the effect of the lamp change.</p>
+<div id="cell-fig-spectra" class="cell" data-fig-height="3.4" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pp <span class="op">=</span> make_pipeline(pss.prep.SavGol(<span class="dv">15</span>, <span class="dv">2</span>, <span class="dv">1</span>), pss.prep.SNV())</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> pp.fit_transform(X.to_numpy())</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.4</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cmap <span class="op">=</span> plt.get_cmap(<span class="st">"viridis"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> (y_true <span class="op">-</span> y_true.<span class="bu">min</span>()) <span class="op">/</span> np.ptp(y_true)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, n, <span class="dv">8</span>):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">0</span>].plot(wl, X.iloc[i], color<span class="op">=</span>cmap(c[i]), lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">1</span>].plot(wl, Z[i], color<span class="op">=</span>cmap(c[i]), lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="st">"raw absorbance"</span>, fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="st">"SG first derivative + SNV"</span>, fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a <span class="kw">in</span> ax:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    a.set_xlabel(<span class="st">"wavelength [nm]"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-spectra" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="16-case-spectroscopy_files/figure-html/fig-spectra-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;16.1: Spectra of the Pannon Spectra case, raw (left) and after first-derivative Savitzky–Golay filtering and standard normal variate scaling (right), coloured by the analyte concentration. Scatter and baseline dominate the raw spectra; after pre-processing the differences follow the composition."><img src="16-case-spectroscopy_files/figure-html/fig-spectra-output-1.png" width="979" height="362" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;16.1: Spectra of the Pannon Spectra case, raw (left) and after first-derivative Savitzky–Golay filtering and standard normal variate scaling (right), coloured by the analyte concentration. Scatter and baseline dominate the raw spectra; after pre-processing the differences follow the composition.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-preprocessing" class="level2" data-number="16.2">
+<h2 data-number="16.2" class="anchored" data-anchor-id="sec-preprocessing"><span class="header-section-number">16.2</span> Pre-processing as part of the model</h2>
+<p>Each pre-processing method addresses one kind of distortion <span class="citation" data-cites="rinnan2009">(<a href="../references.html#ref-rinnan2009" role="doc-biblioref">Rinnan et al., 2009</a>)</span>:</p>
+<ul>
+<li><strong>Standard normal variate</strong> (SNV) centres and scales each spectrum by its own mean and standard deviation, removing additive offsets and multiplicative scatter <span class="citation" data-cites="barnes1989">(<a href="../references.html#ref-barnes1989" role="doc-biblioref">Barnes et al., 1989</a>)</span>.</li>
+<li><strong>Multiplicative scatter correction</strong> (MSC) regresses each spectrum on the mean calibration spectrum and removes the fitted offset and slope <span class="citation" data-cites="geladi1985">(<a href="../references.html#ref-geladi1985" role="doc-biblioref">Geladi et al., 1985</a>)</span>.</li>
+<li><strong>Savitzky–Golay derivatives</strong> <span class="citation" data-cites="savitzky1964">(<a href="../references.html#ref-savitzky1964" role="doc-biblioref">Savitzky &amp; Golay, 1964</a>)</span> remove constant baselines (first derivative) and linear baselines (second derivative), while smoothing the noise; they also sharpen overlapping bands.</li>
+</ul>
+<p>Pre-processing is part of the model: in <code>pysoftsensor</code> the methods are scikit-learn transformers, placed in a pipeline before the PLS regression, so that they are fitted on the calibration data only – MSC learns its reference spectrum there – and applied identically to every new spectrum. The number of PLS components is chosen by cross-validation with the one-standard-error rule (<a href="05-data-driven-models.html#sec-pls" class="quarto-xref"><span>Section 5.2</span></a>).</p>
+<div class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>PRE <span class="op">=</span> {<span class="st">"none"</span>: [], <span class="st">"SNV"</span>: [pss.prep.SNV()], <span class="st">"MSC"</span>: [pss.prep.MSC()],</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>       <span class="st">"SG 1st derivative"</span>: [pss.prep.SavGol(<span class="dv">15</span>, <span class="dv">2</span>, <span class="dv">1</span>)],</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>       <span class="st">"SG 2nd derivative"</span>: [pss.prep.SavGol(<span class="dv">21</span>, <span class="dv">2</span>, <span class="dv">2</span>)],</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>       <span class="st">"SG 1st derivative + SNV"</span>: [pss.prep.SavGol(<span class="dv">15</span>, <span class="dv">2</span>, <span class="dv">1</span>), pss.prep.SNV()]}</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>models, rows <span class="op">=</span> {}, {}</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, steps <span class="kw">in</span> PRE.items():</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> make_pipeline(<span class="op">*</span>steps, pss.models.PLSRegressor(max_components<span class="op">=</span><span class="dv">15</span>)).fit(X.iloc[cal], y[cal])</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    models[k] <span class="op">=</span> m</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    p_val, p_post <span class="op">=</span> m.predict(X.iloc[val]), m.predict(X.iloc[post])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    rows[k] <span class="op">=</span> {<span class="st">"components"</span>: m[<span class="op">-</span><span class="dv">1</span>].n_components_, <span class="st">"RMSE validation"</span>: rmse(p_val, y_true[val]),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>               <span class="st">"RMSE after lamp change"</span>: rmse(p_post, y_true[post]),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>               <span class="st">"bias after lamp change"</span>: <span class="bu">float</span>(np.mean(p_post <span class="op">-</span> y_true[post]))}</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-preprocessing" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-preprocessing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;16.1: PLS calibrations of the analyte concentration with different pre-processing: number of components chosen by cross-validation on the calibration set, RMSE against the true concentration on the validation set (same lamp) and after the lamp change, and the mean error after the lamp change [w/w %].
+</figcaption>
+<div aria-describedby="tbl-preprocessing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">components</th>
+<th data-quarto-table-cell-role="th">RMSE validation</th>
+<th data-quarto-table-cell-role="th">RMSE after lamp change</th>
+<th data-quarto-table-cell-role="th">bias after lamp change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">none</th>
+<td>6.0</td>
+<td>0.468</td>
+<td>0.498</td>
+<td>-0.139</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SNV</th>
+<td>5.0</td>
+<td>0.453</td>
+<td>0.355</td>
+<td>-0.063</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MSC</th>
+<td>4.0</td>
+<td>0.478</td>
+<td>0.345</td>
+<td>0.021</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SG 1st derivative</th>
+<td>5.0</td>
+<td>0.452</td>
+<td>0.498</td>
+<td>-0.104</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SG 2nd derivative</th>
+<td>5.0</td>
+<td>0.478</td>
+<td>0.495</td>
+<td>-0.113</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SG 1st derivative + SNV</th>
+<td>8.0</td>
+<td>0.350</td>
+<td>0.276</td>
+<td>-0.094</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The combination of a first derivative and SNV gives the most accurate calibration (<a href="#tbl-preprocessing" class="quarto-xref">Table&nbsp;<span>16.1</span></a>). The lamp change, which adds an offset and a slope to every spectrum, shifts the raw calibration by a small bias but hardly affects the pre-processed ones – partly because the methods remove offsets and slopes, and partly because the calibration data already contained baseline variation of similar size. A calibration built on spectra from one perfectly stable day would be much more fragile; the lesson is that <strong>calibration data should contain the nuisance variation that operation will bring</strong>.</p>
+</section>
+<section id="sec-regression-vector" class="level2" data-number="16.3">
+<h2 data-number="16.3" class="anchored" data-anchor-id="sec-regression-vector"><span class="header-section-number">16.3</span> Reading the regression vector</h2>
+<p>A spectroscopic calibration can be checked against chemistry. The PLS regression vector – the weight of each wavelength in the estimate – should be large where the analyte absorbs and where it differs from the other components.</p>
+<div id="cell-fig-regression-vector" class="cell" data-fig-height="3.8" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> models[<span class="st">"SG 1st derivative + SNV"</span>]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>coef <span class="op">=</span> m[<span class="op">-</span><span class="dv">1</span>].coef_.ravel()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bands(centres, widths, heights):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(h <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> ((wl <span class="op">-</span> c) <span class="op">/</span> w) <span class="op">**</span> <span class="dv">2</span>) <span class="cf">for</span> c, w, h <span class="kw">in</span> <span class="bu">zip</span>(centres, widths, heights))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>pure <span class="op">=</span> {<span class="st">"analyte"</span>: bands([<span class="dv">1720</span>, <span class="dv">2310</span>, <span class="dv">1210</span>], [<span class="dv">35</span>, <span class="dv">30</span>, <span class="dv">25</span>], [<span class="fl">0.9</span>, <span class="fl">0.7</span>, <span class="fl">0.25</span>]),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"second component"</span>: bands([<span class="dv">1680</span>, <span class="dv">2270</span>], [<span class="dv">45</span>, <span class="dv">40</span>], [<span class="fl">0.7</span>, <span class="fl">0.8</span>]),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"solvent"</span>: bands([<span class="dv">1450</span>, <span class="dv">1940</span>], [<span class="dv">60</span>, <span class="dv">70</span>], [<span class="fl">1.0</span>, <span class="fl">1.4</span>])}</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.8</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].plot(wl, coef, color<span class="op">=</span><span class="st">"#285780"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#8A9BAD"</span>, lw<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"regression</span><span class="ch">\n</span><span class="st">coefficient"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k, s), col <span class="kw">in</span> <span class="bu">zip</span>(pure.items(), [<span class="st">"#E07B39"</span>, <span class="st">"#6B7785"</span>, <span class="st">"#A9B8C6"</span>]):</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">1</span>].plot(wl, np.gradient(s, wl), color<span class="op">=</span>col, lw<span class="op">=</span><span class="fl">1.1</span>, label<span class="op">=</span>k)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">"d(absorbance)/dλ"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].set_xlabel(<span class="st">"wavelength [nm]"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>, ncol<span class="op">=</span><span class="dv">3</span>, loc<span class="op">=</span><span class="st">"lower left"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-regression-vector" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-regression-vector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="16-case-spectroscopy_files/figure-html/fig-regression-vector-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;16.2: Regression vector of the SG first-derivative + SNV calibration (top) and the derivatives of the pure-component spectra of the simulator (bottom). Some of the large weights sit on the analyte bands (around 1200, 1700 and 2100–2300 nm); the oscillating weights above 2400 nm, where no component absorbs, fit noise."><img src="16-case-spectroscopy_files/figure-html/fig-regression-vector-output-1.png" width="979" height="406" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regression-vector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;16.2: Regression vector of the SG first-derivative + SNV calibration (top) and the derivatives of the pure-component spectra of the simulator (bottom). Some of the large weights sit on the analyte bands (around 1200, 1700 and 2100–2300 nm); the oscillating weights above 2400 nm, where no component absorbs, fit noise.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The calibration of the Pannon Spectra case passes the check only in part (<a href="#fig-regression-vector" class="quarto-xref">Figure&nbsp;<span>16.2</span></a>). Its weights follow the analyte’s bands, but beyond 2400 nm, where none of the components absorbs and the pre-processed spectra are almost flat, it puts large oscillating weights on what can only be noise. A regression vector with large weights where nothing absorbs is a warning sign: the model has learnt noise, a baseline artefact or a correlated nuisance – and may not survive the next instrument change. Trimming the wavelength range to the informative region is the usual remedy (Exercise 4).</p>
+</section>
+<section id="sec-spectra-fusion" class="level2" data-number="16.4">
+<h2 data-number="16.4" class="anchored" data-anchor-id="sec-spectra-fusion"><span class="header-section-number">16.4</span> Fusing spectra and process data</h2>
+<p>The remaining error of the calibration is more than twice the laboratory’s repeatability. Part of it comes from the temperature: the bands shift by 0.6 nm per °C, which the derivative turns into a change of shape that resembles a change of composition. The sample temperature is measured by the process – so the calibration can use it. Three ways of fusing it with the spectra are common: temperature as an extra input, interaction terms between temperature and the spectra (which let the model correct the band shift locally), and separate calibrations for temperature ranges. A soft sensor from the process data alone – here the density meter and the temperature – is the baseline.</p>
+<div class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>proc <span class="op">=</span> spectra.process</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>Zs <span class="op">=</span> (Z <span class="op">-</span> Z[cal].mean(<span class="dv">0</span>)) <span class="op">/</span> Z[cal].std(<span class="dv">0</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>Tz <span class="op">=</span> ((proc[<span class="st">"T"</span>] <span class="op">-</span> proc[<span class="st">"T"</span>].iloc[cal].mean()) <span class="op">/</span> proc[<span class="st">"T"</span>].iloc[cal].std()).to_numpy()[:, <span class="va">None</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> {<span class="st">"process data (density, T)"</span>: proc[[<span class="st">"density"</span>, <span class="st">"T"</span>]].to_numpy(),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>          <span class="st">"spectra"</span>: Zs,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>          <span class="st">"spectra + T"</span>: np.hstack([Zs, Tz]),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>          <span class="st">"spectra + T + T × spectra"</span>: np.hstack([Zs, Tz, Tz <span class="op">*</span> Zs[:, ::<span class="dv">10</span>]])}</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> {}</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, F <span class="kw">in</span> inputs.items():</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    mdl <span class="op">=</span> LinearRegression() <span class="cf">if</span> F.shape[<span class="dv">1</span>] <span class="op">&lt;</span> <span class="dv">5</span> <span class="cf">else</span> pss.models.PLSRegressor(max_components<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    mdl.fit(F[cal], y[cal])</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    rows[k] <span class="op">=</span> {<span class="st">"RMSE validation"</span>: rmse(mdl.predict(F[val]), y_true[val]),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>               <span class="st">"RMSE after lamp change"</span>: rmse(mdl.predict(F[post]), y_true[post])}</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-fusion" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;16.2: Data fusion: RMSE [w/w %] against the true concentration of calibrations using the process data alone, the pre-processed spectra alone, the spectra with temperature as an extra input, and the spectra with temperature and temperature × spectrum interaction terms (every tenth wavelength).
+</figcaption>
+<div aria-describedby="tbl-fusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">RMSE validation</th>
+<th data-quarto-table-cell-role="th">RMSE after lamp change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">process data (density, T)</th>
+<td>1.317</td>
+<td>1.307</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">spectra</th>
+<td>0.350</td>
+<td>0.276</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">spectra + T</th>
+<td>0.349</td>
+<td>0.275</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">spectra + T + T × spectra</th>
+<td>0.237</td>
+<td>0.211</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The density meter alone cannot replace the spectrometer: density depends on all components and on the temperature. Temperature as a simple extra input does not help either, because the band shift is not additive. Fused with the spectra through interaction terms, which let the model correct the shift wavelength by wavelength, it removes about a third of the remaining error (<a href="#tbl-fusion" class="quarto-xref">Table&nbsp;<span>16.2</span></a>). Fusion of this kind is the rule in PAT applications: the spectrum carries the chemistry, the process measurements carry the conditions that distort it.</p>
+</section>
+<section id="sec-spectra-maintenance" class="level2" data-number="16.5">
+<h2 data-number="16.5" class="anchored" data-anchor-id="sec-spectra-maintenance"><span class="header-section-number">16.5</span> Maintaining a spectroscopic sensor</h2>
+<p>Instrument changes are the typical life events of a spectroscopic soft sensor: lamps age and are replaced, probes foul and are cleaned, spectrometers are serviced or exchanged. Three tools keep a calibration valid:</p>
+<ul>
+<li><strong>Robust calibration design</strong>: include the expected nuisance variation – temperatures, baselines, scatter, ideally several instruments – in the calibration data, and pre-process it away.</li>
+<li><strong>Calibration transfer</strong>: when a new instrument behaves differently, a few transfer samples measured on both are used to map one to the other (direct and piecewise direct standardisation) or to correct the prediction with a slope and bias; the bias update of <a href="12-adaptation.html" class="quarto-xref"><span>Chapter 12</span></a> is the simplest case.</li>
+<li><strong>Monitoring</strong>: the applicability domain of <a href="11-monitoring.html#sec-applicability-domain" class="quarto-xref"><span>Section 11.2</span></a>, computed on the pre-processed spectra, flags spectra unlike the calibration – air bubbles, a fouled probe, an unexpected component; residual charts against the laboratory confirm accuracy. Standards such as ASTM D6122 describe the statistical validation of multivariate spectroscopic analysers <span class="citation" data-cites="astmd6122">(<a href="../references.html#ref-astmd6122" role="doc-biblioref">ASTM International, 2023</a>)</span>.</li>
+</ul>
+<p>In the pharmaceutical industry, spectroscopic calibrations used for process control or release are validated and maintained under the PAT framework <span class="citation" data-cites="fda2004">(<a href="../references.html#ref-fda2004" role="doc-biblioref">U.S. Food and Drug Administration, 2004</a>)</span>; the soft sensor card and the registry of <a href="13-mlops.html" class="quarto-xref"><span>Chapter 13</span></a> fit its documentation and change-control requirements.</p>
+<div class="method">
+<p><strong>A spectroscopic soft sensor.</strong></p>
+<ol type="1">
+<li>Design the calibration set to cover the composition range and the expected nuisance variation (temperature, baseline, scatter, instruments); measure laboratory references carefully.</li>
+<li>Put the pre-processing (SNV or MSC against scatter, Savitzky–Golay derivatives against baselines) into the model pipeline; choose it and the number of PLS components by cross-validation.</li>
+<li>Check the regression vector against the component spectra.</li>
+<li>Fuse the spectra with the process measurements that distort them, such as temperature.</li>
+<li>Monitor with the applicability domain of the pre-processed spectra and laboratory residual charts; handle instrument changes with transfer samples and bias correction.</li>
+</ol>
+</div>
+<div class="prompts">
+<ul>
+<li><em>“I have NIR spectra of a [product] with reference values. Write a scikit-learn pipeline that compares SNV, MSC and Savitzky–Golay derivatives before PLS, chooses the number of components by grouped cross-validation over sampling days, and plots the regression vector.”</em></li>
+<li><em>“Our NIR analyser’s lamp was replaced and the predictions are biased. Explain slope/bias correction and piecewise direct standardisation, and how many transfer samples each needs.”</em></li>
+</ul>
+</div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/16-case-spectroscopy.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 16 – spectroscopy case</a><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/16-case-spectroscopy.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+<section id="sec-case-spectroscopy-summary" class="level2" data-number="16.6">
+<h2 data-number="16.6" class="anchored" data-anchor-id="sec-case-spectroscopy-summary"><span class="header-section-number">16.6</span> Summary</h2>
+<ul>
+<li>Spectroscopic calibrations are soft sensors on hundreds of correlated inputs; PLS is their standard model.</li>
+<li>Scatter, baselines, band shifts and instrument changes distort process spectra; SNV, MSC and Savitzky–Golay derivatives remove them and belong in the model pipeline.</li>
+<li>Calibration data should contain the nuisance variation of operation; then instrument changes such as a lamp replacement do little harm.</li>
+<li>The regression vector can be checked against the component spectra.</li>
+<li>Fusing process measurements such as temperature with the spectra corrects band shifts.</li>
+<li>Monitoring, transfer samples and bias correction keep a spectroscopic sensor valid.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Which distortions of a spectrum do SNV, MSC and a second derivative remove?</li>
+<li>Why must pre-processing be fitted on the calibration data only?</li>
+<li>What does a regression vector with large weights outside the absorption bands suggest?</li>
+<li>Why does the temperature affect a NIR calibration, and how can process data help?</li>
+<li>What is calibration transfer, and when is it needed?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Window width.</strong> Vary the Savitzky–Golay window from 7 to 31 points. How do the number of components and the error change?</li>
+<li><strong>A fragile calibration.</strong> Calibrate on the 50 spectra with the smallest baseline offsets only. How does this calibration perform after the lamp change, with and without pre-processing?</li>
+<li><strong>Slope and bias correction.</strong> Use the first ten spectra after the lamp change as transfer samples: fit a slope and bias between predictions and references, and apply it to the rest.</li>
+<li><strong>Wavelength range.</strong> Trim the spectra to 1150–2400 nm, or select intervals with the VIP scores of
+<ol class="example" type="1">
+<li>Does the regression vector become smoother, and does the calibration perform as well?</li>
+</ol></li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p><span class="citation" data-cites="wold2001">Wold et al. (<a href="../references.html#ref-wold2001" role="doc-biblioref">2001</a>)</span> and <span class="citation" data-cites="geladi1986">Geladi &amp; Kowalski (<a href="../references.html#ref-geladi1986" role="doc-biblioref">1986</a>)</span> introduce PLS regression for chemometrics; <span class="citation" data-cites="rinnan2009">Rinnan et al. (<a href="../references.html#ref-rinnan2009" role="doc-biblioref">2009</a>)</span> review spectral pre-processing; <span class="citation" data-cites="barnes1989">Barnes et al. (<a href="../references.html#ref-barnes1989" role="doc-biblioref">1989</a>)</span>, <span class="citation" data-cites="geladi1985">Geladi et al. (<a href="../references.html#ref-geladi1985" role="doc-biblioref">1985</a>)</span> and <span class="citation" data-cites="savitzky1964">Savitzky &amp; Golay (<a href="../references.html#ref-savitzky1964" role="doc-biblioref">1964</a>)</span> are the original SNV, MSC and smoothing papers. <span class="citation" data-cites="kim2011">Kim et al. (<a href="../references.html#ref-kim2011" role="doc-biblioref">2011</a>)</span> apply locally weighted PLS to pharmaceutical spectra; ASTM D6122 <span class="citation" data-cites="astmd6122">(<a href="../references.html#ref-astmd6122" role="doc-biblioref">ASTM International, 2023</a>)</span> and the FDA’s PAT guidance <span class="citation" data-cites="fda2004">(<a href="../references.html#ref-fda2004" role="doc-biblioref">U.S. Food and Drug Administration, 2004</a>)</span> cover validation.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-astmd6122" class="csl-entry" role="listitem">
+ASTM International. (2023). <em><span>ASTM</span> D6122: Standard practice for validation of the performance of multivariate online, at-line, field and laboratory infrared spectrophotometer, and <span>Raman</span> spectrometer based analyzer systems</em>.
+</div>
+<div id="ref-barnes1989" class="csl-entry" role="listitem">
+Barnes, R. J., Dhanoa, M. S., &amp; Lister, S. J. (1989). Standard normal variate transformation and de-trending of near-infrared diffuse reflectance spectra. <em>Applied Spectroscopy</em>, <em>43</em>(5), 772–777. <a href="https://doi.org/10.1366/0003702894202201">https://doi.org/10.1366/0003702894202201</a>
+</div>
+<div id="ref-geladi1986" class="csl-entry" role="listitem">
+Geladi, P., &amp; Kowalski, B. R. (1986). Partial least-squares regression: A tutorial. <em>Analytica Chimica Acta</em>, <em>185</em>, 1–17. <a href="https://doi.org/10.1016/0003-2670(86)80028-9">https://doi.org/10.1016/0003-2670(86)80028-9</a>
+</div>
+<div id="ref-geladi1985" class="csl-entry" role="listitem">
+Geladi, P., MacDougall, D., &amp; Martens, H. (1985). Linearization and scatter-correction for near-infrared reflectance spectra of meat. <em>Applied Spectroscopy</em>, <em>39</em>(3), 491–500. <a href="https://doi.org/10.1366/0003702854248656">https://doi.org/10.1366/0003702854248656</a>
+</div>
+<div id="ref-kim2011" class="csl-entry" role="listitem">
+Kim, S., Kano, M., Nakagawa, H., &amp; Hasebe, S. (2011). Estimation of active pharmaceutical ingredients content using locally weighted partial least squares and statistical wavelength selection. <em>International Journal of Pharmaceutics</em>, <em>421</em>(2), 269–274. <a href="https://doi.org/10.1016/j.ijpharm.2011.10.007">https://doi.org/10.1016/j.ijpharm.2011.10.007</a>
+</div>
+<div id="ref-rinnan2009" class="csl-entry" role="listitem">
+Rinnan, Å., Berg, F. van den, &amp; Engelsen, S. B. (2009). Review of the most common pre-processing techniques for near-infrared spectra. <em>TrAC Trends in Analytical Chemistry</em>, <em>28</em>(10), 1201–1222. <a href="https://doi.org/10.1016/j.trac.2009.07.007">https://doi.org/10.1016/j.trac.2009.07.007</a>
+</div>
+<div id="ref-savitzky1964" class="csl-entry" role="listitem">
+Savitzky, Abraham., &amp; Golay, M. J. E. (1964). Smoothing and differentiation of data by simplified least squares procedures. <em>Analytical Chemistry</em>, <em>36</em>(8), 1627–1639. <a href="https://doi.org/10.1021/ac60214a047">https://doi.org/10.1021/ac60214a047</a>
+</div>
+<div id="ref-fda2004" class="csl-entry" role="listitem">
+U.S. Food and Drug Administration. (2004). <em>Guidance for industry: <span>PAT</span> – a framework for innovative pharmaceutical development, manufacturing, and quality assurance</em>. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/pat-framework-innovative-pharmaceutical-development-manufacturing-and-quality-assurance">https://www.fda.gov/regulatory-information/search-fda-guidance-documents/pat-framework-innovative-pharmaceutical-development-manufacturing-and-quality-assurance</a>
+</div>
+<div id="ref-wold2001" class="csl-entry" role="listitem">
+Wold, S., Sjöström, M., &amp; Eriksson, L. (2001). PLS-regression: A basic tool of chemometrics. <em>Chemometrics and Intelligent Laboratory Systems</em>, <em>58</em>(2), 109–130. <a href="https://doi.org/10.1016/s0169-7439(01)00155-1">https://doi.org/10.1016/s0169-7439(01)00155-1</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/soft-sensors\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/15-case-polymer.html" class="pagination-link" aria-label="Case Study: Melt Index in Grade Transitions">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: Melt Index in Grade Transitions</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/17-beyond-process-plants.html" class="pagination-link" aria-label="Soft Sensors beyond Process Plants">
+        <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Soft Sensors beyond Process Plants</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi, Alex Kummer, Pál Péter Hanzelik · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/edit/main/chapters/16-case-spectroscopy.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/chapters/16-case-spectroscopy.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

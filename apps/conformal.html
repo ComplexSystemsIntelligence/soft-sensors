@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conformal prediction intervals under drift</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<header><h1>Conformal prediction intervals under drift</h1><p>A split conformal interval is valid while the future resembles the calibration data; a rolling interval adapts when it does not.</p></header>
+<main>
+<div class="controls">
+  <label>Nominal coverage 1 − α <span class="val" id="cv-v"></span></label><input type="range" id="cv" min="0.5" max="0.99" step="0.01" value="0.9">
+  <label>Calibration residuals <span class="val" id="nc-v"></span></label><input type="range" id="nc" min="10" max="300" step="10" value="60">
+  <label>Rolling window (recent residuals) <span class="val" id="rw-v"></span></label><input type="range" id="rw" min="10" max="150" step="5" value="40">
+  <label>Error growth after sample 200 [× sd] <span class="val" id="dg-v"></span></label><input type="range" id="dg" min="1" max="3" step="0.1" value="1.8">
+  <label>Bias after sample 300 [× sd] <span class="val" id="db-v"></span></label><input type="range" id="db" min="0" max="2" step="0.1" value="0.8">
+  <button id="new">New data</button>
+  <div class="stat" id="st"></div>
+  <div class="note">Residuals of a soft sensor in operation: in control for 200 samples, then larger (e.g. a new operating region), then biased (e.g. fouling). Split conformal: the quantile of the calibration residuals, fixed. Rolling conformal: the quantile of the most recent residuals, updated with each laboratory result.</div>
+</div>
+<div class="panel"><svg id="s" width="560" height="260" viewBox="0 0 560 260"></svg><svg id="c" width="560" height="170" viewBox="0 0 560 170"></svg></div>
+</main>
+<script>
+const S = document.getElementById("s"), C = document.getElementById("c"), N = 500; let seed = 2;
+const qtl = (arr, cov) => { const a = arr.map(Math.abs).sort((x, y) => x - y), k = Math.min(a.length, Math.ceil((a.length + 1) * cov)); return a[k - 1]; };
+function draw() { const r = PE.rng(seed), cov = PE.v("cv"), nc = PE.v("nc"), rw = PE.v("rw"), dg = PE.v("dg"), db = PE.v("db");
+  const cal = Array.from({ length: nc }, () => PE.normal(r)), res = [];
+  for (let k = 0; k < N; k++) res.push((k >= 200 ? dg : 1) * PE.normal(r) + (k >= 300 ? db : 0));
+  const qs = qtl(cal, cov), qr = [], hitS = [], hitR = []; let pool = cal.slice(-rw);
+  for (let k = 0; k < N; k++) { const q = qtl(pool, cov); qr.push(q); hitS.push(Math.abs(res[k]) <= qs); hitR.push(Math.abs(res[k]) <= q); pool.push(res[k]); if (pool.length > rw) pool.shift(); }
+  PE.clear(S); const m = Math.max(...res.map(Math.abs), ...qr) * 1.05, A = PE.axes(S, [0, N], [-m, m], { xlab: "laboratory result (sample number)", ylab: "residual", dx: 0, dy: 1, nx: 5 });
+  PE.el("path", { d: PE.path(qr.map((q, k) => [k, q]), A.x, A.y) + PE.path(qr.map((q, k) => [N - 1 - k, -qr[N - 1 - k]]), A.x, A.y).replace("M", "L"), fill: PE.pal[1], "fill-opacity": .15, stroke: "none" }, S);
+  [qs, -qs].forEach(q => PE.el("line", { x1: A.x(0), x2: A.x(N), y1: A.y(q), y2: A.y(q), stroke: PE.pal[0], "stroke-dasharray": "5,3", "stroke-width": 1.4 }, S));
+  res.forEach((v, k) => PE.el("circle", { cx: A.x(k), cy: A.y(v), r: 1.8, fill: hitR[k] ? "#6B7785" : PE.pal[4] }, S));
+  [200, 300].forEach(t => PE.el("line", { x1: A.x(t), x2: A.x(t), y1: A.y(m), y2: A.y(-m), stroke: "#b5bfc9" }, S));
+  // running coverage over a 50-sample window
+  PE.clear(C); const B = PE.axes(C, [0, N], [0.4, 1], { xlab: "sample number", ylab: "coverage (last 50)", dx: 0, dy: 1, nx: 5, ny: 3 });
+  const run = h => h.map((_, k) => [k, h.slice(Math.max(0, k - 49), k + 1).filter(Boolean).length / Math.min(50, k + 1)]);
+  PE.el("line", { x1: B.x(0), x2: B.x(N), y1: B.y(cov), y2: B.y(cov), stroke: PE.muted, "stroke-dasharray": "2,3" }, C);
+  PE.el("path", { d: PE.path(run(hitS), B.x, B.y), fill: "none", stroke: PE.pal[0], "stroke-width": 1.6 }, C);
+  PE.el("path", { d: PE.path(run(hitR), B.x, B.y), fill: "none", stroke: PE.pal[1], "stroke-width": 1.6 }, C);
+  const segs = [[0, 200], [200, 300], [300, N]], c = (h, a, b) => h.slice(a, b).filter(Boolean).length / (b - a);
+  let tb = '<table class="t"><tr><th>samples</th><th>split</th><th>rolling</th></tr>'; segs.forEach(([a, b]) => tb += `<tr><td>${a}–${b}</td><td>${PE.fmt(c(hitS, a, b), 2)}</td><td>${PE.fmt(c(hitR, a, b), 2)}</td></tr>`);
+  document.getElementById("st").innerHTML = `Empirical coverage:${tb}</table><span style="color:#6B7785">dashed blue: split interval · orange band: rolling interval · red dots: residuals outside the rolling interval</span>`; }
+document.getElementById("new").onclick = () => { seed++; draw(); };
+PE.bind("cv", draw, v => PE.fmt(v, 2)); ["nc", "rw"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 0))); ["dg", "db"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 1))); draw();
+</script></body></html>

@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; The Nature of Industrial Process Data – Soft Sensors in Practice</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/03-data-preparation.html" rel="next">
+<link href="../chapters/01-soft-sensors.html" rel="prev">
+<link href="../assets/logo/pe-betulogo-kek.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-73b41cd40342f8bf46d4de5d1a6bbb89.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFFFFF;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFFFFF;
+      }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+
+
+<link rel="stylesheet" href="../assets/pannon-fonts.css">
+<meta property="og:title" content="2&nbsp; The Nature of Industrial Process Data – Soft Sensors in Practice">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/soft-sensors/assets/social-preview.png">
+<meta property="og:site_name" content="Soft Sensors in Practice">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1280">
+<meta name="twitter:title" content="2&nbsp; The Nature of Industrial Process Data – Soft Sensors in Practice">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://complexsystemsintelligence.github.io/soft-sensors/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="https://complexsystemsintelligence.github.io/soft-sensors/" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo light-content">
+    <img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/soft-sensors/">
+    <span class="navbar-title">Soft Sensors in Practice</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/pysoftsensor/"> 
+<span class="menu-text">pysoftsensor</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/soft-sensors/teaching/"> 
+<span class="menu-text">Teaching materials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">All textbooks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/soft-sensors" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../soft-sensors.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../soft-sensors.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-soft-sensors.html">I. Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/02-process-data.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The Nature of Industrial Process Data</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-soft-sensors.html">I. Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/02-process-data.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The Nature of Industrial Process Data</span></a></li></ol></nav>
+      <h1 class="title"><span id="sec-process-data" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The Nature of Industrial Process Data</span></span></h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/soft-sensors/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-soft-sensors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">What a Soft Sensor Does</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-process-data.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The Nature of Industrial Process Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Development</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-data-preparation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Preparing Data: Cleaning, Alignment and Delays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-input-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Choosing Inputs and Placing Sensors</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-data-driven-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data-Driven Model Families</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-hybrid-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Hybrid and Semi-Mechanistic Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-reconciliation-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Data Reconciliation and Data Fusion</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Validation and Uncertainty</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-interpretability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Interpretable Soft Sensors</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Operation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-deployment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Deployment: From Notebook to Plant</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-monitoring.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Monitoring a Soft Sensor in Operation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-adaptation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Adaptation and Maintenance</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-mlops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">MLOps for Soft Sensors</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. Case Studies</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-case-column.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Case Study: The Pannon Column from Start to Finish</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-case-polymer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: Melt Index in Grade Transitions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-case-spectroscopy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Case Study: Spectroscopic Soft Sensors</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-beyond-process-plants.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Soft Sensors beyond Process Plants</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. Practice and Outlook</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-industrial-practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Soft Sensors in Industrial Practice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/19-outlook.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Outlook</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/a-pysoftsensor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">The pysoftsensor Package</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/b-running-cases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">The Running Cases</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/c-mathematics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Mathematical Summary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/d-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-data-sources" id="toc-sec-data-sources" class="nav-link active" data-scroll-target="#sec-data-sources"><span class="header-section-number">2.1</span> Where the data come from</a></li>
+  <li><a href="#sec-sampling" id="toc-sec-sampling" class="nav-link" data-scroll-target="#sec-sampling"><span class="header-section-number">2.2</span> Sampling, compression and time stamps</a>
+  <ul class="collapse">
+  <li><a href="#the-historian" id="toc-the-historian" class="nav-link" data-scroll-target="#the-historian"><span class="header-section-number">2.2.1</span> The historian</a></li>
+  <li><a href="#the-laboratory-result-has-three-time-stamps" id="toc-the-laboratory-result-has-three-time-stamps" class="nav-link" data-scroll-target="#the-laboratory-result-has-three-time-stamps"><span class="header-section-number">2.2.2</span> The laboratory result has three time stamps</a></li>
+  </ul></li>
+  <li><a href="#sec-small-data" id="toc-sec-small-data" class="nav-link" data-scroll-target="#sec-small-data"><span class="header-section-number">2.3</span> Small data from big data</a></li>
+  <li><a href="#sec-dynamics-control" id="toc-sec-dynamics-control" class="nav-link" data-scroll-target="#sec-dynamics-control"><span class="header-section-number">2.4</span> Dynamics, delays and feedback control</a>
+  <ul class="collapse">
+  <li><a href="#dynamics-and-delays" id="toc-dynamics-and-delays" class="nav-link" data-scroll-target="#dynamics-and-delays"><span class="header-section-number">2.4.1</span> Dynamics and delays</a></li>
+  <li><a href="#feedback-control-hides-disturbances" id="toc-feedback-control-hides-disturbances" class="nav-link" data-scroll-target="#feedback-control-hides-disturbances"><span class="header-section-number">2.4.2</span> Feedback control hides disturbances</a></li>
+  <li><a href="#collinearity" id="toc-collinearity" class="nav-link" data-scroll-target="#collinearity"><span class="header-section-number">2.4.3</span> Collinearity</a></li>
+  </ul></li>
+  <li><a href="#sec-nonstationarity" id="toc-sec-nonstationarity" class="nav-link" data-scroll-target="#sec-nonstationarity"><span class="header-section-number">2.5</span> Operating modes and non-stationarity</a></li>
+  <li><a href="#sec-data-quality" id="toc-sec-data-quality" class="nav-link" data-scroll-target="#sec-data-quality"><span class="header-section-number">2.6</span> Data quality</a></li>
+  <li><a href="#sec-benchmarks" id="toc-sec-benchmarks" class="nav-link" data-scroll-target="#sec-benchmarks"><span class="header-section-number">2.7</span> Benchmark datasets</a></li>
+  <li><a href="#sec-process-data-summary" id="toc-sec-process-data-summary" class="nav-link" data-scroll-target="#sec-process-data-summary"><span class="header-section-number">2.8</span> Summary</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/edit/main/chapters/02-process-data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/chapters/02-process-data.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<div class="roadmap">
+<p>Machine learning textbooks start from a table of independent samples with a label in the last column. A process plant delivers nothing of the kind: a historian full of autocorrelated, compressed signals sampled every few seconds, a laboratory table with a few hundred results recorded hours after the samples were taken, control loops that hide disturbances, and operating modes that change the relationships between variables. This chapter describes where process data come from and what makes them different, so that the methods of the following chapters can be chosen for the data we actually have.</p>
+<p><strong>By the end of the chapter, the reader</strong> will be able to describe the data sources of a plant along the ISA-95 levels; explain sampling, compression and the three time stamps of a laboratory result; recognise the effects of feedback control, delays and collinearity on data-driven models; identify operating modes and non-stationarity; and estimate how much information a soft sensor project really has.</p>
+</div>
+<section id="sec-data-sources" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sec-data-sources"><span class="header-section-number">2.1</span> Where the data come from</h2>
+<p>The information systems of a plant are organised in levels, described by the ISA-95 standard (IEC 62264, <span class="citation" data-cites="iec62264">International Electrotechnical Commission (<a href="../references.html#ref-iec62264" role="doc-biblioref">2013</a>)</span>) from the physical process up to enterprise planning (<a href="#fig-architecture" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>). For soft sensors three stores matter:</p>
+<ul>
+<li>The <strong>process historian</strong> stores the signals of the control system (DCS, SCADA, PLCs): measured values, set points, controller outputs, valve positions, often thousands of tags at intervals of seconds to minutes, for many years. It is the source of the soft sensor’s inputs.</li>
+<li>The <strong>laboratory information management system</strong> (LIMS) stores the laboratory results with their sample identifiers, analysis methods and time stamps. It is the source of the target.</li>
+<li><strong>Event records</strong> – alarm and event logs, shift logs, maintenance orders, production plans – give the context: why the process behaved as it did, when an instrument was replaced, when a new grade started.</li>
+</ul>
+<div id="fig-architecture" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-architecture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../figures/build/02-architecture.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;2.1: Data sources of a soft sensor along the ISA-95 levels. Inputs come from the historian, targets and checks from the laboratory information system, context from event records; the estimate returns to the control system, the advanced controller and the operators."><img src="../figures/build/02-architecture.svg" class="img-fluid figure-img" style="width:100.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-architecture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.1: Data sources of a soft sensor along the ISA-95 levels. Inputs come from the historian, targets and checks from the laboratory information system, context from event records; the estimate returns to the control system, the advanced controller and the operators.
+</figcaption>
+</figure>
+</div>
+<p>A soft sensor closes a loop through these levels: it reads the historian and the laboratory system and writes its estimate back to Level 2, where it is displayed, archived and possibly used by an advanced controller. This placement has consequences that a purely data-scientific view easily misses: the soft sensor must run with the reliability of a control system component, it must use only information that exists at the time of the estimate, and its output becomes part of the data it will later be retrained on.</p>
+</section>
+<section id="sec-sampling" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="sec-sampling"><span class="header-section-number">2.2</span> Sampling, compression and time stamps</h2>
+<section id="the-historian" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="the-historian"><span class="header-section-number">2.2.1</span> The historian</h3>
+<p>Historians rarely store every sample. To save space they apply <strong>compression</strong>: a new value is stored only when it deviates from the line through the previous stored values by more than a dead band (swinging-door and similar algorithms), and the values in between are reconstructed by interpolation when the data are exported. Compression is harmless for trends, but it removes noise, creates artificial straight segments and changes the apparent dynamics of the signals; <span class="citation" data-cites="thornhill2004">Thornhill et al. (<a href="../references.html#ref-thornhill2004" role="doc-biblioref">2004</a>)</span> showed that it can distort data-driven analyses such as correlation and spectral analysis. Before exporting data for a soft sensor project it is worth checking the compression settings of the relevant tags, and exporting averages over intervals rather than interpolated snapshots.</p>
+</section>
+<section id="the-laboratory-result-has-three-time-stamps" class="level3" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="the-laboratory-result-has-three-time-stamps"><span class="header-section-number">2.2.2</span> The laboratory result has three time stamps</h3>
+<p>A laboratory result carries at least three times: the <strong>sampling time</strong> (when the sample was taken from the process), the <strong>analysis time</strong> and the <strong>entry time</strong> (when the result became available in the LIMS). Only the sampling time tells which process state the sample represents; only the entry time tells when the result could have been used. Confusing the two is one of the most common and most damaging errors in soft sensor development:</p>
+<ul>
+<li>If the model is trained on the process data at the <strong>entry time</strong>, it learns the relation between quality and a process state that occurred hours later – a relation that does not exist.</li>
+<li>If the sampling time recorded in the LIMS is the <em>planned</em> rather than the actual time, the alignment is off by the delay of the operator’s round.</li>
+<li>In operation, a result can be used for monitoring or adaptation only after its entry time; simulations of adaptive soft sensors that use results at their sampling time are too optimistic.</li>
+</ul>
+<div class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>lab <span class="op">=</span> column.lab.copy()</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>lab[<span class="st">"delay [h]"</span>] <span class="op">=</span> (lab.result_time <span class="op">-</span> lab.sample_time) <span class="op">/</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>lab[[<span class="st">"sample_time"</span>, <span class="st">"result_time"</span>, <span class="st">"delay [h]"</span>, <span class="st">"value"</span>, <span class="st">"true"</span>]].head(<span class="dv">6</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-lab-times" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lab-times-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.1: The first laboratory results of the Pannon Column. The result becomes available one and a half to four hours after the sample was taken; the true composition at the sampling time is known only in the simulation.
+</figcaption>
+<div aria-describedby="tbl-lab-times-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sample_time</th>
+<th data-quarto-table-cell-role="th">result_time</th>
+<th data-quarto-table-cell-role="th">delay [h]</th>
+<th data-quarto-table-cell-role="th">value</th>
+<th data-quarto-table-cell-role="th">true</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2026-01-01 06:03:06</td>
+<td>2026-01-01 08:39:42</td>
+<td>2.610</td>
+<td>1.469</td>
+<td>1.378</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2026-01-01 14:05:28</td>
+<td>2026-01-01 17:16:31</td>
+<td>3.184</td>
+<td>1.239</td>
+<td>1.252</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2026-01-01 21:58:42</td>
+<td>2026-01-01 23:47:58</td>
+<td>1.821</td>
+<td>1.230</td>
+<td>1.222</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2026-01-02 06:05:50</td>
+<td>2026-01-02 07:46:33</td>
+<td>1.679</td>
+<td>1.497</td>
+<td>1.466</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2026-01-02 14:08:50</td>
+<td>2026-01-02 17:30:28</td>
+<td>3.361</td>
+<td>1.315</td>
+<td>1.343</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>2026-01-02 22:14:46</td>
+<td>2026-01-03 01:46:30</td>
+<td>3.529</td>
+<td>1.473</td>
+<td>1.485</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In the column record the laboratory delay ranges from 1.5 to 4.0 hours with a median of 2.8 hours. The <code>pysoftsensor</code> functions take this into account: <code>prep.align_lab</code> builds the training data from the process history before the <strong>sampling</strong> time, and <code>simulate_operation</code> uses a laboratory result only after its <strong>result</strong> time.</p>
+</section>
+</section>
+<section id="sec-small-data" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="sec-small-data"><span class="header-section-number">2.3</span> Small data from big data</h2>
+<p>A historian export looks like big data. The column record has 69,120 time stamps of twelve tags – but only 684 laboratory results. Every supervised model learns from the latter. Moreover, neighbouring laboratory results are not independent: the process changes slowly, and the effective number of independent observations is smaller still. A useful rule of thumb is to count operating conditions rather than samples: how many distinct feed qualities, throughputs, grades and seasons does the record contain? A model can interpolate between them; it cannot be expected to extrapolate beyond them. This is why the choice of inputs and model structure, which encode prior knowledge, matters so much more for soft sensors than for data-rich applications.</p>
+</section>
+<section id="sec-dynamics-control" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="sec-dynamics-control"><span class="header-section-number">2.4</span> Dynamics, delays and feedback control</h2>
+<section id="dynamics-and-delays" class="level3" data-number="2.4.1">
+<h3 data-number="2.4.1" class="anchored" data-anchor-id="dynamics-and-delays"><span class="header-section-number">2.4.1</span> Dynamics and delays</h3>
+<p>Process variables respond to changes with <strong>dead time</strong> (transport delay) and <strong>time constants</strong> (inertia of holdups). In the column, a change of the reboiler duty reaches the bottom composition after about fifteen minutes of transport delay and then settles with a time constant of about forty minutes; the laboratory sample, in turn, describes the composition at one instant. A soft sensor that uses the instantaneous input values ignores this; one that averages the inputs over a window ending at the sampling time, or shifts each input by its delay, respects it. <a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a> shows how to estimate the delays from data.</p>
+</section>
+<section id="feedback-control-hides-disturbances" class="level3" data-number="2.4.2">
+<h3 data-number="2.4.2" class="anchored" data-anchor-id="feedback-control-hides-disturbances"><span class="header-section-number">2.4.2</span> Feedback control hides disturbances</h3>
+<p>Most interesting process variables are controlled. A controller holds its controlled variable at the set point by moving a manipulated variable; disturbances therefore appear not in the controlled variable but in the manipulated one and in variables outside the loop. <a href="#fig-control" class="quarto-xref">Figure&nbsp;<span>2.2</span></a> shows this in the column: the tray-6 temperature stays close to its set point, while the reboiler duty moves to compensate the feed changes.</p>
+<div id="cell-fig-control" class="cell" data-fig-height="5.2" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>P, T <span class="op">=</span> column.process.loc[<span class="st">"2026-02-01"</span>:<span class="st">"2026-02-21"</span>], column.truth.loc[<span class="st">"2026-02-01"</span>:<span class="st">"2026-02-21"</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">5.2</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].plot(P.index, P.T_tray6, lw<span class="op">=</span><span class="fl">0.7</span>)<span class="op">;</span> ax[<span class="dv">0</span>].plot(P.index, P.SP_tray6, <span class="st">"--"</span>, color<span class="op">=</span><span class="st">"#B23A48"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"T_tray6 [°C]"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(P.index, P.Q_reb, lw<span class="op">=</span><span class="fl">0.7</span>, color<span class="op">=</span><span class="st">"#C8711E"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].set_ylabel(<span class="st">"Q_reb [MW]"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].plot(T.index, T.C4_bottom, lw<span class="op">=</span><span class="fl">0.9</span>, color<span class="op">=</span><span class="st">"#6B7785"</span>)<span class="op">;</span> ax[<span class="dv">2</span>].set_ylabel(<span class="st">"C4 [mol %]"</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-control" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-control-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02-process-data_files/figure-html/fig-control-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2.2: Feedback control in the Pannon Column over three weeks. The controlled tray-6 temperature (top) follows its set point (dashed) closely; the disturbances are visible in the manipulated reboiler duty (middle) and in the bottom composition (bottom), which the controller does not hold constant."><img src="02-process-data_files/figure-html/fig-control-output-1.png" width="978" height="561" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-control-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.2: Feedback control in the Pannon Column over three weeks. The controlled tray-6 temperature (top) follows its set point (dashed) closely; the disturbances are visible in the manipulated reboiler duty (middle) and in the bottom composition (bottom), which the controller does not hold constant.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>For a data-driven soft sensor this has two consequences. First, the <strong>correlation structure of closed-loop data reflects the controller as much as the process</strong>: the relation between the reboiler duty and the composition in the historian is shaped by how the controller reacts to disturbances, and it changes when the controller is retuned. Inputs that are controller outputs or set points are therefore risky (<a href="04-input-selection.html" class="quarto-xref"><span>Chapter 4</span></a>). Second, a controlled variable carries little information about the target <em>because</em> it is controlled – its variation is mostly noise around the set point.</p>
+</section>
+<section id="collinearity" class="level3" data-number="2.4.3">
+<h3 data-number="2.4.3" class="anchored" data-anchor-id="collinearity"><span class="header-section-number">2.4.3</span> Collinearity</h3>
+<p>Process variables are strongly correlated: temperatures along a column, flows linked by mass balances, pressures linked by hydraulics. <a href="#fig-correlation" class="quarto-xref">Figure&nbsp;<span>2.3</span></a> shows the correlation matrix of the column’s tags. Ordinary least squares on such inputs gives unstable coefficients with large variances; latent-variable methods such as PLS, which project the inputs onto a few directions, were developed exactly for this situation <span class="citation" data-cites="wold2001 kresta1994">(<a href="../references.html#ref-kresta1994" role="doc-biblioref">Kresta et al., 1994</a>; <a href="../references.html#ref-wold2001" role="doc-biblioref">Wold et al., 2001</a>)</span>.</p>
+<div id="cell-fig-correlation" class="cell" data-fig-height="4.6" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dev, _ <span class="op">=</span> column.split(<span class="st">"2026-05-01"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> dev.process.drop(columns<span class="op">=</span><span class="st">"SP_tray6"</span>)[dev.truth.running].copy()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>D[<span class="st">"C4_bottom"</span>] <span class="op">=</span> dev.truth.C4_bottom</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> D.resample(<span class="st">"1h"</span>).mean().corr()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.4</span>, <span class="fl">5.0</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(C, cmap<span class="op">=</span><span class="st">"RdBu_r"</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="bu">len</span>(C)), C.columns, rotation<span class="op">=</span><span class="dv">60</span>, ha<span class="op">=</span><span class="st">"right"</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="bu">len</span>(C)), C.columns, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">False</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>fig.colorbar(im, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-correlation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02-process-data_files/figure-html/fig-correlation-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;2.3: Correlation matrix of the Pannon Column tags (development period, running data). Temperatures and flows form correlated blocks; the target (bottom butane content) correlates most with the bottom and tray-12 temperatures and negatively with them."><img src="02-process-data_files/figure-html/fig-correlation-output-1.png" width="642" height="539" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.3: Correlation matrix of the Pannon Column tags (development period, running data). Temperatures and flows form correlated blocks; the target (bottom butane content) correlates most with the bottom and tray-12 temperatures and negatively with them.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-nonstationarity" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="sec-nonstationarity"><span class="header-section-number">2.5</span> Operating modes and non-stationarity</h2>
+<p>A process rarely operates in one state for long. <strong>Operating modes</strong> – product grades, seasonal specifications, throughput levels, feed sources – change the relations between variables. Between the modes there are <strong>transitions</strong>, which are rare, short and often the most important periods for quality. Within a mode, slow <strong>drifts</strong> – catalyst deactivation, fouling, instrument ageing – change the process continuously <span class="citation" data-cites="kadlec2009 kadlec2011">(<a href="../references.html#ref-kadlec2009" role="doc-biblioref">Kadlec et al., 2009</a>; <a href="../references.html#ref-kadlec2011" role="doc-biblioref">Kadlec et al., 2011</a>)</span>.</p>
+<p>The column has two specifications (winter and summer, with different tray-6 set points), an unmeasured change of the feed in the operation period, reboiler fouling with a cleaning shutdown, and a drifting thermocouple. A principal component analysis of the temperatures shows how the operating point moves over the year (<a href="#fig-pca-time" class="quarto-xref">Figure&nbsp;<span>2.4</span></a>): the score of the first component separates the summer specification, and the second component drifts after the feed change.</p>
+<div id="cell-fig-pca-time" class="cell" data-fig-height="3.8" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"T_tray6"</span>, <span class="st">"T_tray12"</span>, <span class="st">"T_bottom"</span>, <span class="st">"P_top"</span>, <span class="st">"T_top"</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> column.process[cols][column.truth.running].resample(<span class="st">"1h"</span>).mean().dropna()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> PCA(<span class="dv">2</span>).fit(StandardScaler().fit_transform(H.loc[:<span class="st">"2026-04-30"</span>])).transform(</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    StandardScaler().fit(H.loc[:<span class="st">"2026-04-30"</span>]).transform(H))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.6</span>, <span class="fl">3.8</span>))</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>sc <span class="op">=</span> ax.scatter(Z[:, <span class="dv">0</span>], Z[:, <span class="dv">1</span>], c<span class="op">=</span>H.index.month, cmap<span class="op">=</span><span class="st">"viridis"</span>, s<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"PC 1"</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">"PC 2"</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>cb <span class="op">=</span> fig.colorbar(sc, ax<span class="op">=</span>ax)<span class="op">;</span> cb.set_label(<span class="st">"month"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-pca-time" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pca-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02-process-data_files/figure-html/fig-pca-time-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;2.4: Scores of the first two principal components of the four temperatures and the pressure (hourly means) over eight months, coloured by month. The summer specification and the later feed change move the operating point into regions the first months never visited."><img src="02-process-data_files/figure-html/fig-pca-time-output-1.png" width="676" height="407" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.4: Scores of the first two principal components of the four temperatures and the pressure (hourly means) over eight months, coloured by month. The summer specification and the later feed change move the operating point into regions the first months never visited.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Non-stationarity is the main reason why soft sensors degrade, and it cannot be removed by better modelling alone: a model can only represent the conditions it has seen. The practical answers are to include physically meaningful inputs that carry the effect of the change (<a href="04-input-selection.html" class="quarto-xref"><span>Chapter 4</span></a>), to use model structures that extrapolate sensibly (<a href="06-hybrid-models.html" class="quarto-xref"><span>Chapter 6</span></a>), to monitor whether the current inputs are inside the region of the training data (<a href="11-monitoring.html" class="quarto-xref"><span>Chapter 11</span></a>) and to adapt (<a href="12-adaptation.html" class="quarto-xref"><span>Chapter 12</span></a>).</p>
+</section>
+<section id="sec-data-quality" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="sec-data-quality"><span class="header-section-number">2.6</span> Data quality</h2>
+<p>Industrial data contain characteristic defects <span class="citation" data-cites="kadlec2009 pearson2002">(<a href="../references.html#ref-kadlec2009" role="doc-biblioref">Kadlec et al., 2009</a>; <a href="../references.html#ref-pearson2002" role="doc-biblioref">Pearson, 2002</a>)</span>:</p>
+<ul>
+<li><strong>Missing values</strong> – communication losses, historian outages, instruments out of service.</li>
+<li><strong>Outliers and spikes</strong> – electrical interference, instrument faults, transcription errors.</li>
+<li><strong>Frozen values</strong> – a transmitter or a communication link stops updating, and the historian repeats the last value for hours.</li>
+<li><strong>Drift and bias</strong> – slow changes of sensor calibration.</li>
+<li><strong>Gross errors in the laboratory data</strong> – mislabelled samples, contamination, wrong dilution.</li>
+</ul>
+<p>A first quality report of the column historian (<a href="#tbl-quality" class="quarto-xref">Table&nbsp;<span>2.2</span></a>) shows all of these. <a href="03-data-preparation.html" class="quarto-xref"><span>Chapter 3</span></a> deals with them systematically.</p>
+<div class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pss.prep.quality_report(dev.process.drop(columns<span class="op">=</span><span class="st">"SP_tray6"</span>)).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-quality" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="7">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.2: Quality report of the Pannon Column historian (first four months): share of missing values, spikes (Hampel identifier, 4σ, 1-hour window) and frozen values (unchanged for at least 2 hours), and the range of each tag.
+</figcaption>
+<div aria-describedby="tbl-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">missing %</th>
+<th data-quarto-table-cell-role="th">spikes %</th>
+<th data-quarto-table-cell-role="th">frozen %</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">median</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">F_feed</th>
+<td>0.0</td>
+<td>1.15</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>49.02</td>
+<td>135.45</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_feed</th>
+<td>0.0</td>
+<td>0.91</td>
+<td>0.00</td>
+<td>57.76</td>
+<td>64.29</td>
+<td>69.08</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">P_top</th>
+<td>0.0</td>
+<td>0.86</td>
+<td>0.61</td>
+<td>9.95</td>
+<td>10.44</td>
+<td>11.07</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_top</th>
+<td>0.0</td>
+<td>0.95</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>52.77</td>
+<td>134.38</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">F_reflux</th>
+<td>0.0</td>
+<td>1.06</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>36.46</td>
+<td>95.73</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_tray6</th>
+<td>0.0</td>
+<td>0.95</td>
+<td>0.00</td>
+<td>96.58</td>
+<td>98.75</td>
+<td>104.61</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T_tray12</th>
+<td>0.0</td>
+<td>0.94</td>
+<td>0.00</td>
+<td>107.49</td>
+<td>111.12</td>
+<td>119.28</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T_bottom</th>
+<td>0.0</td>
+<td>0.90</td>
+<td>0.00</td>
+<td>118.04</td>
+<td>123.07</td>
+<td>132.64</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Q_reb</th>
+<td>0.0</td>
+<td>0.97</td>
+<td>0.00</td>
+<td>6.47</td>
+<td>9.98</td>
+<td>14.13</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">F_bottom</th>
+<td>0.0</td>
+<td>1.12</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>37.34</td>
+<td>107.84</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">L_sump</th>
+<td>0.0</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>36.25</td>
+<td>49.47</td>
+<td>61.77</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="sec-benchmarks" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="sec-benchmarks"><span class="header-section-number">2.7</span> Benchmark datasets</h2>
+<p>Besides the simulated cases of this book, a handful of public datasets are widely used to compare soft sensor methods (<a href="#tbl-benchmarks" class="quarto-xref">Table&nbsp;<span>2.3</span></a>). They are valuable for comparison but limited for methodology: they are short, they have no time stamps or no laboratory delays, and the true value of the target is unknown.</p>
+<div id="tbl-benchmarks" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-benchmarks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.3: Public benchmark datasets used in soft sensor research.
+</figcaption>
+<div aria-describedby="tbl-benchmarks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>Description</th>
+<th>Size</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Debutanizer</td>
+<td>butane content of the bottom product from 7 temperatures, flows and a pressure</td>
+<td>2 394 samples</td>
+<td><span class="citation" data-cites="fortuna2007">Fortuna et al. (<a href="../references.html#ref-fortuna2007" role="doc-biblioref">2007</a>)</span>; OpenML 23516</td>
+</tr>
+<tr class="even">
+<td>Sulphur recovery unit</td>
+<td>H₂S and SO₂ in the tail gas from 5 gas and air flows</td>
+<td>10 081 samples</td>
+<td><span class="citation" data-cites="fortuna2007">Fortuna et al. (<a href="../references.html#ref-fortuna2007" role="doc-biblioref">2007</a>)</span>; OpenML 23515</td>
+</tr>
+<tr class="odd">
+<td>Tennessee Eastman</td>
+<td>simulated chemical plant with 41 measured and 12 manipulated variables, 21 faults</td>
+<td>simulator</td>
+<td><span class="citation" data-cites="downs1993">Downs &amp; Vogel (<a href="../references.html#ref-downs1993" role="doc-biblioref">1993</a>)</span></td>
+</tr>
+<tr class="even">
+<td>IndPenSim</td>
+<td>industrial-scale penicillin fermentation simulation, 100 batches with Raman spectra</td>
+<td>simulator</td>
+<td><span class="citation" data-cites="goldrick2019">Goldrick et al. (<a href="../references.html#ref-goldrick2019" role="doc-biblioref">2019</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The two Fortuna datasets can be loaded with <code>pss.datasets.load_debutanizer()</code> and <code>pss.datasets.load_sru()</code> when an internet connection is available; they are not redistributed with the package.</p>
+<div class="method">
+<p><strong>Taking stock of a soft sensor dataset.</strong></p>
+<ol type="1">
+<li>List the data sources: historian tags (with units, ranges, compression settings), laboratory results (with sampling and entry times, methods), analysers, event records.</li>
+<li>Count the laboratory results, and count the distinct operating conditions they cover.</li>
+<li>Mark controlled variables, set points and controller outputs among the candidate inputs.</li>
+<li>Plot the target and the main inputs over the whole record with the known events; look for modes, transitions and drifts.</li>
+<li>Produce a quality report: missing, spiky and frozen values per tag; gross errors in the laboratory data.</li>
+</ol>
+</div>
+<div class="prompts">
+<ul>
+<li><em>“Here is an excerpt of our LIMS export [paste]. Which column is the sampling time and which the entry time? Point out anything that suggests planned instead of actual sampling times.”</em></li>
+<li><em>“Our historian uses swinging-door compression with these dead bands [paste]. Which tags are likely to be distorted for a soft sensor with a 30-minute averaging window, and what export settings would you request? Say where you are unsure.”</em></li>
+</ul>
+</div>
+<div class="pe-badges"><a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/02-process-data.ipynb" target="_blank" rel="noopener">▶ Colab: Chapter 2 – industrial process data</a><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/notebooks/02-process-data.ipynb" target="_blank" rel="noopener">GitHub source</a></div>
+</section>
+<section id="sec-process-data-summary" class="level2" data-number="2.8">
+<h2 data-number="2.8" class="anchored" data-anchor-id="sec-process-data-summary"><span class="header-section-number">2.8</span> Summary</h2>
+<ul>
+<li>Inputs come from the historian, targets from the laboratory system, context from event records; the soft sensor writes back to the control level and must meet its reliability.</li>
+<li>Historian compression distorts signals; export averages and check compression settings.</li>
+<li>A laboratory result has a sampling time and an entry time. Train on the process state at the sampling time; use the result in operation only after the entry time.</li>
+<li>Industrial datasets are big in time stamps and small in labelled, independent information.</li>
+<li>Delays and time constants call for windows and shifts; feedback control hides disturbances in manipulated variables and changes data correlations; process variables are collinear.</li>
+<li>Operating modes, transitions and drifts make process data non-stationary – the main cause of soft sensor degradation.</li>
+<li>Missing, spiky, frozen and drifting values and laboratory gross errors are the rule.</li>
+</ul>
+</section>
+<section id="review-questions" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Which ISA-95 levels hold the inputs, the targets and the context of a soft sensor?</li>
+<li>How can historian compression distort a data-driven analysis?</li>
+<li>What goes wrong if a model is trained on process data at the entry time of the laboratory results?</li>
+<li>Why is a controlled variable often a poor input of a soft sensor, and why is a controller output a risky one?</li>
+<li>Why does collinearity make ordinary least squares unreliable?</li>
+<li>What is the difference between an operating mode, a transition and a drift?</li>
+</ol>
+</section>
+<section id="exercises" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Wrong time stamp.</strong> Align the column laboratory results with the process data at their <code>result_time</code> instead of their <code>sample_time</code> and fit the PLS model of <a href="01-soft-sensors.html#sec-first-sensor" class="quarto-xref"><span>Section 1.6</span></a>. Compare the time-ordered cross-validation error with the correct alignment.</li>
+<li><strong>Controller retuning.</strong> Fit a soft sensor that uses <code>Q_reb</code> as an input on the first two months and test it on months three and four. Then explain what would happen if the tray-6 temperature controller were retuned.</li>
+<li><strong>Effective sample size.</strong> Compute the autocorrelation of the true bottom composition at the laboratory sampling times. What lag separates nearly independent samples?</li>
+<li><strong>Benchmarks.</strong> Load the debutanizer benchmark (internet access needed) and compare its input correlation matrix with <a href="#fig-correlation" class="quarto-xref">Figure&nbsp;<span>2.3</span></a>.</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p><span class="citation" data-cites="kadlec2009">Kadlec et al. (<a href="../references.html#ref-kadlec2009" role="doc-biblioref">2009</a>)</span> characterise process data from the soft sensor developer’s point of view; <span class="citation" data-cites="qin2014">Qin (<a href="../references.html#ref-qin2014" role="doc-biblioref">2014</a>)</span> discusses process data analytics more broadly and <span class="citation" data-cites="ge2013">Ge et al. (<a href="../references.html#ref-ge2013" role="doc-biblioref">2013</a>)</span> reviews data-based process monitoring. <span class="citation" data-cites="thornhill2004">Thornhill et al. (<a href="../references.html#ref-thornhill2004" role="doc-biblioref">2004</a>)</span> analyse the effects of historian compression. On the information architecture of plants see the ISA-95 standard <span class="citation" data-cites="iec62264">(<a href="../references.html#ref-iec62264" role="doc-biblioref">International Electrotechnical Commission, 2013</a>)</span>. The benchmark datasets are described in <span class="citation" data-cites="fortuna2007">Fortuna et al. (<a href="../references.html#ref-fortuna2007" role="doc-biblioref">2007</a>)</span>, <span class="citation" data-cites="downs1993">Downs &amp; Vogel (<a href="../references.html#ref-downs1993" role="doc-biblioref">1993</a>)</span> and <span class="citation" data-cites="goldrick2019">Goldrick et al. (<a href="../references.html#ref-goldrick2019" role="doc-biblioref">2019</a>)</span>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-downs1993" class="csl-entry" role="listitem">
+Downs, J. J., &amp; Vogel, E. F. (1993). A plant-wide industrial process control problem. <em>Computers &amp; Chemical Engineering</em>, <em>17</em>(3), 245–255. <a href="https://doi.org/10.1016/0098-1354(93)80018-i">https://doi.org/10.1016/0098-1354(93)80018-i</a>
+</div>
+<div id="ref-fortuna2007" class="csl-entry" role="listitem">
+Fortuna, L., Graziani, S., Rizzo, A., &amp; Xibilia, M. G. (2007). <em>Soft sensors for monitoring and control of industrial processes</em>. Springer London. <a href="https://doi.org/10.1007/978-1-84628-480-9">https://doi.org/10.1007/978-1-84628-480-9</a>
+</div>
+<div id="ref-ge2013" class="csl-entry" role="listitem">
+Ge, Z., Song, Z., &amp; Gao, F. (2013). Review of recent research on data-based process monitoring. <em>Industrial &amp; Engineering Chemistry Research</em>, <em>52</em>(10), 3543–3562. <a href="https://doi.org/10.1021/ie302069q">https://doi.org/10.1021/ie302069q</a>
+</div>
+<div id="ref-goldrick2019" class="csl-entry" role="listitem">
+Goldrick, S., Duran-Villalobos, C. A., Jankauskas, K., Lovett, D., Farid, S. S., &amp; Lennox, B. (2019). Modern day monitoring and control challenges outlined on an industrial-scale benchmark fermentation process. <em>Computers &amp; Chemical Engineering</em>, <em>130</em>, 106471. <a href="https://doi.org/10.1016/j.compchemeng.2019.05.037">https://doi.org/10.1016/j.compchemeng.2019.05.037</a>
+</div>
+<div id="ref-iec62264" class="csl-entry" role="listitem">
+International Electrotechnical Commission. (2013). <em><span>IEC</span> 62264-1: Enterprise-control system integration – part 1: Models and terminology</em>.
+</div>
+<div id="ref-kadlec2009" class="csl-entry" role="listitem">
+Kadlec, P., Gabrys, B., &amp; Strandt, S. (2009). Data-driven soft sensors in the process industry. <em>Computers &amp; Chemical Engineering</em>, <em>33</em>(4), 795–814. <a href="https://doi.org/10.1016/j.compchemeng.2008.12.012">https://doi.org/10.1016/j.compchemeng.2008.12.012</a>
+</div>
+<div id="ref-kadlec2011" class="csl-entry" role="listitem">
+Kadlec, P., Grbić, R., &amp; Gabrys, B. (2011). Review of adaptation mechanisms for data-driven soft sensors. <em>Computers &amp; Chemical Engineering</em>, <em>35</em>(1), 1–24. <a href="https://doi.org/10.1016/j.compchemeng.2010.07.034">https://doi.org/10.1016/j.compchemeng.2010.07.034</a>
+</div>
+<div id="ref-kresta1994" class="csl-entry" role="listitem">
+Kresta, J. V., Marlin, T. E., &amp; MacGregor, J. F. (1994). Development of inferential process models using PLS. <em>Computers &amp; Chemical Engineering</em>, <em>18</em>(7), 597–611. <a href="https://doi.org/10.1016/0098-1354(93)e0006-u">https://doi.org/10.1016/0098-1354(93)e0006-u</a>
+</div>
+<div id="ref-pearson2002" class="csl-entry" role="listitem">
+Pearson, R. K. (2002). Outliers in process modeling and identification. <em>IEEE Transactions on Control Systems Technology</em>, <em>10</em>(1), 55–63. <a href="https://doi.org/10.1109/87.974338">https://doi.org/10.1109/87.974338</a>
+</div>
+<div id="ref-qin2014" class="csl-entry" role="listitem">
+Qin, S. J. (2014). Process data analytics in the era of big data. <em>AIChE Journal</em>, <em>60</em>(9), 3092–3100. <a href="https://doi.org/10.1002/aic.14523">https://doi.org/10.1002/aic.14523</a>
+</div>
+<div id="ref-thornhill2004" class="csl-entry" role="listitem">
+Thornhill, N. F., Shoukat Choudhury, M. A. A., &amp; Shah, S. L. (2004). The impact of compression on data-driven process analyses. <em>Journal of Process Control</em>, <em>14</em>(4), 389–398. <a href="https://doi.org/10.1016/j.jprocont.2003.06.003">https://doi.org/10.1016/j.jprocont.2003.06.003</a>
+</div>
+<div id="ref-wold2001" class="csl-entry" role="listitem">
+Wold, S., Sjöström, M., &amp; Eriksson, L. (2001). PLS-regression: A basic tool of chemometrics. <em>Chemometrics and Intelligent Laboratory Systems</em>, <em>58</em>(2), 109–130. <a href="https://doi.org/10.1016/s0169-7439(01)00155-1">https://doi.org/10.1016/s0169-7439(01)00155-1</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/soft-sensors\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/01-soft-sensors.html" class="pagination-link" aria-label="What a Soft Sensor Does">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">What a Soft Sensor Does</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/03-data-preparation.html" class="pagination-link" aria-label="Preparing Data: Cleaning, Alignment and Delays">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Preparing Data: Cleaning, Alignment and Delays</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 János Abonyi, Alex Kummer, Pál Péter Hanzelik · <a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener">University of Pannonia</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/edit/main/chapters/02-process-data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/soft-sensors/blob/main/chapters/02-process-data.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://uni-pannon.hu/en/" target="_blank" rel="noopener"><img src="../assets/logo/pe-cimer-nevjel-fekvo-feher.svg" alt="University of Pannonia" height="38"></a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
