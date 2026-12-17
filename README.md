@@ -1,3 +1,5 @@
+> **This book has moved.** The second edition, *Soft Sensors in Python: A lifecycle methodology with pysoftsensor*, is published together with its toolbox: [web edition](https://complexsystemsintelligence.github.io/pysoftsensor/book/) · [PDF](https://complexsystemsintelligence.github.io/pysoftsensor/pysoftsensor-book.pdf) · [EPUB](https://complexsystemsintelligence.github.io/pysoftsensor/pysoftsensor-book.epub) · sources in [ComplexSystemsIntelligence/pysoftsensor](https://github.com/ComplexSystemsIntelligence/pysoftsensor/tree/main/book). This repository keeps the first (Quarto) edition for reference; its web address redirects to the new edition.
+
 <a href="https://uni-pannon.hu/en/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo/pe-cimer-nevjel-fekvo-feher.svg">
   <img src="assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="University of Pannonia" height="64">
