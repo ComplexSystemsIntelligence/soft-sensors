@@ -1,39 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Residual control charts: λ, L and the average run length</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</head><body>
-<header><h1>Residual control charts: λ, L and the average run length</h1><p>Shewhart and EWMA charts on the laboratory residuals of a soft sensor; a persistent bias appears at a chosen sample.</p></header>
-<main>
-<div class="controls">
-  <label>EWMA weight λ <span class="val" id="lam-v"></span></label><input type="range" id="lam" min="0.05" max="1" step="0.05" value="0.2">
-  <label>EWMA limit width L <span class="val" id="L-v"></span></label><input type="range" id="L" min="2" max="3.5" step="0.05" value="2.7">
-  <label>Shift size [× σ] <span class="val" id="d-v"></span></label><input type="range" id="d" min="0" max="3" step="0.1" value="1">
-  <label>Shift starts at sample <span class="val" id="k0-v"></span></label><input type="range" id="k0" min="10" max="100" step="5" value="60">
-  <button id="new">New residuals</button>
-  <div class="stat" id="st"></div>
-  <div class="note">Average run length (ARL): the mean number of samples until the first alarm, estimated from 2000 simulated sequences – in control (no shift; larger is better, fewer false alarms) and after the shift (smaller is better, faster detection). λ = 1 makes the EWMA chart a Shewhart chart with limits ±L σ.</div>
-</div>
-<div class="panel"><svg id="s" width="560" height="170" viewBox="0 0 560 170"></svg><svg id="e" width="560" height="190" viewBox="0 0 560 190"></svg></div>
-</main>
-<script>
-const S = document.getElementById("s"), E = document.getElementById("e"), N = 150; let seed = 4;
-function arl(lam, L, d, r) { let tot = 0; const w = L * Math.sqrt(lam / (2 - lam)), M = 2000, cap = 2000;
-  for (let m = 0; m < M; m++) { let z = 0, k = 0; while (k < cap) { k++; z = lam * (PE.normal(r) + d) + (1 - lam) * z; if (Math.abs(z) > w) break; } tot += k; } return tot / M; }
-function draw() { const r = PE.rng(seed), lam = PE.v("lam"), L = PE.v("L"), d = PE.v("d"), k0 = PE.v("k0");
-  const x = Array.from({ length: N }, (_, k) => PE.normal(r) + (k >= k0 ? d : 0));
-  PE.clear(S); const m = Math.max(3.5, ...x.map(Math.abs)) * 1.05, A = PE.axes(S, [0, N], [-m, m], { ylab: "residual / σ", dy: 0, nx: 6, ny: 4, dx: 0, margin: { b: 22 } });
-  [3, -3].forEach(v => PE.el("line", { x1: A.x(0), x2: A.x(N), y1: A.y(v), y2: A.y(v), stroke: PE.pal[4], "stroke-dasharray": "4,3" }, S));
-  PE.el("line", { x1: A.x(k0), x2: A.x(k0), y1: A.y(m), y2: A.y(-m), stroke: "#b5bfc9" }, S);
-  let sh = -1; x.forEach((v, k) => { const al = Math.abs(v) > 3; if (al && sh < 0 && k >= k0) sh = k; PE.el("circle", { cx: A.x(k), cy: A.y(v), r: al ? 3.5 : 2.2, fill: al ? PE.pal[4] : PE.muted }, S); });
-  const z = [], lim = []; let zz = 0; x.forEach((v, k) => { zz = lam * v + (1 - lam) * zz; z.push(zz); lim.push(L * Math.sqrt(lam / (2 - lam) * (1 - (1 - lam) ** (2 * (k + 1))))); });
-  PE.clear(E); const mz = Math.max(...z.map(Math.abs), ...lim) * 1.1, B = PE.axes(E, [0, N], [-mz, mz], { xlab: "laboratory result (sample number)", ylab: "EWMA / σ", dx: 0, dy: 1, nx: 6, ny: 4 });
-  PE.el("path", { d: PE.path(lim.map((v, k) => [k, v]), B.x, B.y), fill: "none", stroke: PE.pal[4], "stroke-dasharray": "4,3" }, E);
-  PE.el("path", { d: PE.path(lim.map((v, k) => [k, -v]), B.x, B.y), fill: "none", stroke: PE.pal[4], "stroke-dasharray": "4,3" }, E);
-  PE.el("line", { x1: B.x(k0), x2: B.x(k0), y1: B.y(mz), y2: B.y(-mz), stroke: "#b5bfc9" }, E);
-  PE.el("path", { d: PE.path(z.map((v, k) => [k, v]), B.x, B.y), fill: "none", stroke: PE.pal[0], "stroke-width": 1.6 }, E);
-  let se = -1; z.forEach((v, k) => { if (Math.abs(v) > lim[k]) { if (se < 0 && k >= k0) se = k; PE.el("circle", { cx: B.x(k), cy: B.y(v), r: 3, fill: PE.pal[4] }, E); } });
-  const rr = PE.rng(99), a0 = arl(lam, L, 0, rr), a1 = arl(lam, L, d, rr), s0 = arl(1, 3, 0, rr), s1 = arl(1, 3, d, rr), f = v => v >= 1999 ? "> 2000" : PE.fmt(v, 1);
-  document.getElementById("st").innerHTML = `Detection after the shift – Shewhart: <b>${sh < 0 ? "none" : sh - k0 + 1 + " samples"}</b>, EWMA: <b>${se < 0 ? "none" : se - k0 + 1 + " samples"}</b>
-  <table class="t"><tr><th></th><th>ARL in control</th><th>ARL after shift</th></tr><tr><td style="text-align:left">EWMA (λ, L)</td><td>${f(a0)}</td><td>${f(a1)}</td></tr><tr><td style="text-align:left">Shewhart (±3σ)</td><td>${f(s0)}</td><td>${f(s1)}</td></tr></table>`; }
-document.getElementById("new").onclick = () => { seed++; draw(); };
-["lam", "L", "d"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 2))); PE.bind("k0", draw, v => PE.fmt(v, 0)); draw();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved: Soft Sensors in Python</title>
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/ewma-chart.html"><meta http-equiv="refresh" content="0; url=https://complexsystemsintelligence.github.io/pysoftsensor/apps/ewma-chart.html">
+<script>location.replace("https://complexsystemsintelligence.github.io/pysoftsensor/apps/ewma-chart.html" + location.hash);</script></head>
+<body><p>This book has moved: <em>Soft Sensors in Python: A lifecycle methodology with pysoftsensor</em> is now published with its toolbox at <a href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/ewma-chart.html">https://complexsystemsintelligence.github.io/pysoftsensor/apps/ewma-chart.html</a>.</p></body></html>

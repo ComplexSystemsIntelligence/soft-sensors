@@ -1,46 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Applicability domain: Hotelling T² and SPE in two dimensions</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</head><body>
-<header><h1>Applicability domain: Hotelling T² and SPE in two dimensions</h1><p>Two correlated inputs and a one-component PCA model: a new operating point can be unusual along the correlation (T²) or across it (SPE).</p></header>
-<main>
-<div class="controls">
-  <label>Correlation of the training inputs <span class="val" id="rho-v"></span></label><input type="range" id="rho" min="0" max="0.99" step="0.01" value="0.9">
-  <label>Training samples <span class="val" id="n-v"></span></label><input type="range" id="n" min="20" max="400" step="10" value="150">
-  <label>Confidence level <span class="val" id="cl-v"></span></label><input type="range" id="cl" min="0.9" max="0.999" step="0.001" value="0.99">
-  <label>New point: input 1 (scaled) <span class="val" id="x1-v"></span></label><input type="range" id="x1" min="-4" max="4" step="0.05" value="1.2">
-  <label>New point: input 2 (scaled) <span class="val" id="x2-v"></span></label><input type="range" id="x2" min="-4" max="4" step="0.05" value="-0.8">
-  <div class="stat" id="st"></div>
-  <div class="note">The PCA model keeps the first principal component. T² measures the distance along it, scaled by its variance; SPE the squared distance from it. A drifting sensor typically breaks the correlation: its operating point moves across the principal direction and the SPE grows first. Click in the plot to place the new point.</div>
-</div>
-<div class="panel"><svg id="s" width="460" height="460" viewBox="0 0 460 460"></svg></div>
-</main>
-<script>
-const S = document.getElementById("s");
-function chi2q1(p) { // quantile of chi-square with 1 dof = z^2
-  let lo = 0, hi = 8; const cdf = z => 0.5 * (1 + erf(z / Math.SQRT2)); for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (cdf(m) < 0.5 + p / 2) lo = m; else hi = m; } return ((lo + hi) / 2) ** 2; }
-function erf(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; }
-function draw() { const rho = PE.v("rho"), n = PE.v("n"), cl = PE.v("cl"), r = PE.rng(8), X = [];
-  for (let i = 0; i < n; i++) { const a = PE.normal(r), b = PE.normal(r); X.push([a, rho * a + Math.sqrt(1 - rho * rho) * b]); }
-  // PCA of the (already scaled) inputs
-  const m = [0, 1].map(j => X.reduce((s, x) => s + x[j], 0) / n), c = [[0, 0], [0, 0]];
-  X.forEach(x => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) c[i][j] += (x[i] - m[i]) * (x[j] - m[j]) / (n - 1); });
-  const tr = c[0][0] + c[1][1], det = c[0][0] * c[1][1] - c[0][1] ** 2, l1 = tr / 2 + Math.sqrt(tr * tr / 4 - det), l2 = tr - l1;
-  let v = [c[0][1], l1 - c[0][0]]; if (Math.hypot(...v) < 1e-9) v = [1, 0]; const nv = Math.hypot(...v); v = v.map(a => a / nv); const u = [-v[1], v[0]];
-  const t2lim = chi2q1(cl), speLim = l2 * chi2q1(cl); // one-component model: residual direction has variance l2
-  const q = [PE.v("x1"), PE.v("x2")], t = (q[0] - m[0]) * v[0] + (q[1] - m[1]) * v[1], e = (q[0] - m[0]) * u[0] + (q[1] - m[1]) * u[1], T2 = t * t / l1, SPE = e * e;
-  PE.clear(S); const A = PE.axes(S, [-4, 4], [-4, 4], { xlab: "input 1 (scaled)", ylab: "input 2 (scaled)", dx: 0, dy: 0, nx: 8, ny: 8 });
-  // SPE band and T2 limits
-  const L = Math.min(4 / Math.max(Math.abs(v[0]), 1e-9), 4 / Math.max(Math.abs(v[1]), 1e-9)), sq = Math.sqrt(speLim), tl = Math.sqrt(t2lim * l1), P = (a, b) => [m[0] + a * v[0] + b * u[0], m[1] + a * v[1] + b * u[1]];
-  const poly = [P(-tl, -sq), P(tl, -sq), P(tl, sq), P(-tl, sq)].map(p => A.x(p[0]).toFixed(1) + "," + A.y(p[1]).toFixed(1)).join(" ");
-  PE.el("polygon", { points: poly, fill: PE.pal[0], "fill-opacity": .08, stroke: PE.pal[0], "stroke-dasharray": "4,3" }, S);
-  [[P(-L, 0), P(L, 0)]].forEach(([a, b]) => PE.el("line", { x1: A.x(a[0]), y1: A.y(a[1]), x2: A.x(b[0]), y2: A.y(b[1]), stroke: PE.pal[0], "stroke-width": 1 }, S));
-  X.forEach(x => PE.el("circle", { cx: A.x(x[0]), cy: A.y(x[1]), r: 2.3, fill: "#9fb0c1" }, S));
-  const foot = P(t, 0); PE.el("line", { x1: A.x(q[0]), y1: A.y(q[1]), x2: A.x(foot[0]), y2: A.y(foot[1]), stroke: PE.pal[1], "stroke-dasharray": "3,2" }, S);
-  const inside = T2 <= t2lim && SPE <= speLim; PE.el("circle", { cx: A.x(q[0]), cy: A.y(q[1]), r: 6, fill: inside ? PE.pal[3] : PE.pal[4], stroke: "#fff", "stroke-width": 1.5 }, S);
-  document.getElementById("st").innerHTML = `T² = <b>${PE.fmt(T2, 2)}</b> (limit ${PE.fmt(t2lim, 2)})<br>SPE = <b>${PE.fmt(SPE, 3)}</b> (limit ${PE.fmt(speLim, 3)})<br>The new point is <b>${inside ? "inside" : "outside"}</b> the applicability domain${!inside ? (SPE > speLim && T2 > t2lim ? " (both statistics)" : SPE > speLim ? " (SPE: broken correlation)" : " (T²: unusually far along the correlation)") : ""}.`; }
-S.addEventListener("click", ev => { const b = S.getBoundingClientRect(), sx = 460 / b.width, x = (ev.clientX - b.left) * sx, y = (ev.clientY - b.top) * sx;
-  const A = { x0: 40, x1: 450, y0: 430, y1: 10 }; const vx = -4 + (x - A.x0) / (A.x1 - A.x0) * 8, vy = -4 + (A.y0 - y) / (A.y0 - A.y1) * 8;
-  document.getElementById("x1").value = Math.max(-4, Math.min(4, vx)).toFixed(2); document.getElementById("x2").value = Math.max(-4, Math.min(4, vy)).toFixed(2);
-  document.getElementById("x1").dispatchEvent(new Event("input")); document.getElementById("x2").dispatchEvent(new Event("input")); });
-PE.bind("rho", draw, v => PE.fmt(v, 2)); PE.bind("n", draw, v => PE.fmt(v, 0)); PE.bind("cl", draw, v => PE.fmt(v, 3)); ["x1", "x2"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 2))); draw();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved: Soft Sensors in Python</title>
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/applicability-domain.html"><meta http-equiv="refresh" content="0; url=https://complexsystemsintelligence.github.io/pysoftsensor/apps/applicability-domain.html">
+<script>location.replace("https://complexsystemsintelligence.github.io/pysoftsensor/apps/applicability-domain.html" + location.hash);</script></head>
+<body><p>This book has moved: <em>Soft Sensors in Python: A lifecycle methodology with pysoftsensor</em> is now published with its toolbox at <a href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/applicability-domain.html">https://complexsystemsintelligence.github.io/pysoftsensor/apps/applicability-domain.html</a>.</p></body></html>

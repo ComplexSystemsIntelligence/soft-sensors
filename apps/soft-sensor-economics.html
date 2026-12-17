@@ -1,34 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soft sensor economics: the same-limit rule</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</head><body>
-<header><h1>Soft sensor economics: the same-limit rule</h1><p>Less variability of a quality variable lets the operating point move closer to its specification limit at the same violation rate.</p></header>
-<main>
-<div class="controls">
-  <label>Specification limit (upper) <span class="val" id="lim-v"></span></label><input type="range" id="lim" min="0.5" max="5" step="0.1" value="2">
-  <label>Standard deviation today σ₀ <span class="val" id="s0-v"></span></label><input type="range" id="s0" min="0.02" max="0.6" step="0.01" value="0.2">
-  <label>Standard deviation with soft sensor σ₁ <span class="val" id="s1-v"></span></label><input type="range" id="s1" min="0.01" max="0.6" step="0.01" value="0.08">
-  <label>Accepted violation rate [%] <span class="val" id="vr-v"></span></label><input type="range" id="vr" min="0.1" max="10" step="0.1" value="1">
-  <label>Product flow [t/h] <span class="val" id="fl-v"></span></label><input type="range" id="fl" min="1" max="200" step="1" value="40">
-  <label>Operating hours per year <span class="val" id="hy-v"></span></label><input type="range" id="hy" min="2000" max="8760" step="10" value="8400">
-  <label>Value of moving the mean by 0.1 unit [€/t] <span class="val" id="vu-v"></span></label><input type="range" id="vu" min="0" max="5" step="0.05" value="0.6">
-  <div class="stat" id="st"></div>
-  <div class="note">The mean is kept z·σ below the limit, where z is the normal quantile of the accepted violation rate. Every number here is an input of the reader's own benefit study; the defaults are illustrative, not data of a real plant.</div>
-</div>
-<div class="panel"><svg id="s" width="560" height="320" viewBox="0 0 560 320"></svg></div>
-</main>
-<script>
-const S = document.getElementById("s");
-function erf(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; }
-const zq = p => { let lo = -6, hi = 6; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (0.5 * (1 + erf(m / Math.SQRT2)) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
-function draw() { const lim = PE.v("lim"), s0 = PE.v("s0"), s1 = Math.min(PE.v("s1"), s0), z = zq(1 - PE.v("vr") / 100), m0 = lim - z * s0, m1 = lim - z * s1, shift = m1 - m0;
-  const value = shift / 0.1 * PE.v("vu") * PE.v("fl") * PE.v("hy");
-  PE.clear(S); const x0 = m0 - 4 * s0, x1 = lim + 1.5 * s0, pdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI)), ymax = pdf(m1, m1, s1) * 1.1;
-  const A = PE.axes(S, [x0, x1], [0, ymax], { xlab: "quality variable", ylab: "probability density", dx: 2, dy: 1, nx: 6, ny: 3 });
-  const curve = (m, s) => Array.from({ length: 300 }, (_, i) => { const x = x0 + (x1 - x0) * i / 299; return [x, pdf(x, m, s)]; });
-  PE.el("path", { d: PE.path(curve(m0, s0), A.x, A.y), fill: PE.pal[0], "fill-opacity": .15, stroke: PE.pal[0], "stroke-width": 1.6 }, S);
-  PE.el("path", { d: PE.path(curve(m1, s1), A.x, A.y), fill: PE.pal[1], "fill-opacity": .15, stroke: PE.pal[1], "stroke-width": 1.6 }, S);
-  PE.el("line", { x1: A.x(lim), x2: A.x(lim), y1: A.y(0), y2: A.y(ymax), stroke: PE.pal[4], "stroke-width": 2 }, S);
-  [[m0, PE.pal[0]], [m1, PE.pal[1]]].forEach(([m, c]) => PE.el("line", { x1: A.x(m), x2: A.x(m), y1: A.y(0), y2: A.y(ymax), stroke: c, "stroke-dasharray": "4,3" }, S));
-  document.getElementById("st").innerHTML = `z = <b>${PE.fmt(z, 2)}</b><br>Mean today: <b>${PE.fmt(m0, 3)}</b>, with soft sensor: <b>${PE.fmt(m1, 3)}</b><br>Shift towards the limit: <b>${PE.fmt(shift, 3)}</b><br>Annual value: <b>${Math.round(value / 1000).toLocaleString("en")} k€</b><br><span style="color:#6B7785">blue: today · orange: with the soft sensor · red: limit</span>`; }
-["lim", "s0", "s1"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 2))); PE.bind("vr", draw, v => PE.fmt(v, 1)); ["fl", "hy"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 0))); PE.bind("vu", draw, v => PE.fmt(v, 2)); draw();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved: Soft Sensors in Python</title>
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/soft-sensor-economics.html"><meta http-equiv="refresh" content="0; url=https://complexsystemsintelligence.github.io/pysoftsensor/apps/soft-sensor-economics.html">
+<script>location.replace("https://complexsystemsintelligence.github.io/pysoftsensor/apps/soft-sensor-economics.html" + location.hash);</script></head>
+<body><p>This book has moved: <em>Soft Sensors in Python: A lifecycle methodology with pysoftsensor</em> is now published with its toolbox at <a href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/soft-sensor-economics.html">https://complexsystemsintelligence.github.io/pysoftsensor/apps/soft-sensor-economics.html</a>.</p></body></html>

@@ -1,52 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLS: how many components?</title><link rel="stylesheet" href="common.css"><script src="common.js"></script><script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</head><body>
-<header><h1>PLS: how many components?</h1><p>Calibration error falls with every component; the forward-chaining error does not. The one-standard-error rule picks the smallest adequate model.</p></header>
-<main>
-<div class="controls">
-  <label>Training samples <span class="val" id="n-v"></span></label><input type="range" id="n" min="30" max="400" step="10" value="120">
-  <label>Inputs <span class="val" id="p-v"></span></label><input type="range" id="p" min="4" max="40" step="1" value="16">
-  <label>Latent factors in the process <span class="val" id="f-v"></span></label><input type="range" id="f" min="1" max="6" step="1" value="3">
-  <label>Measurement noise <span class="val" id="e-v"></span></label><input type="range" id="e" min="0.05" max="1.5" step="0.05" value="0.4">
-  <label>Target noise <span class="val" id="ey-v"></span></label><input type="range" id="ey" min="0.05" max="1" step="0.05" value="0.3">
-  <button id="new">New data</button>
-  <div class="stat" id="st"></div>
-  <div class="note">The inputs are noisy mixtures of a few latent process factors; the target depends on the factors. Forward chaining: five consecutive blocks, each model is trained on the blocks before it. Error bars: one standard error over the folds.</div>
-</div>
-<div class="panel"><svg id="s" width="560" height="340" viewBox="0 0 560 340"></svg></div>
-</main>
-<script>
-const S = document.getElementById("s"); let seed = 3;
-function data(n, p, f, e, ey, r) { const L = Array.from({ length: f }, () => Array.from({ length: p }, () => PE.normal(r))), c = Array.from({ length: f }, () => PE.normal(r));
-  const X = [], y = []; let z = Array(f).fill(0);
-  for (let i = 0; i < n; i++) { z = z.map(v => 0.9 * v + 0.44 * PE.normal(r)); X.push(L[0].map((_, j) => z.reduce((s, zk, k) => s + zk * L[k][j], 0) + e * PE.normal(r)));
-    y.push(z.reduce((s, zk, k) => s + zk * c[k], 0) + ey * PE.normal(r)); } return { X, y }; }
-function stats(X) { const p = X[0].length, m = Array(p).fill(0), s = Array(p).fill(0); X.forEach(r => r.forEach((v, j) => m[j] += v / X.length));
-  X.forEach(r => r.forEach((v, j) => s[j] += (v - m[j]) ** 2 / X.length)); return { m, s: s.map(v => Math.sqrt(v) || 1) }; }
-function pls(X, y, A) { // NIPALS PLS1 on autoscaled X, centred y; returns predict(Xnew) for 1..A
-  const st = stats(X), ym = y.reduce((a, b) => a + b, 0) / y.length; let E = X.map(r => r.map((v, j) => (v - st.m[j]) / st.s[j])), f = y.map(v => v - ym);
-  const p = X[0].length, W = [], P = [], q = [];
-  for (let a = 0; a < A; a++) { let w = Array(p).fill(0); E.forEach((r, i) => r.forEach((v, j) => w[j] += v * f[i])); const nw = Math.hypot(...w) || 1; w = w.map(v => v / nw);
-    const t = E.map(r => r.reduce((s, v, j) => s + v * w[j], 0)), tt = t.reduce((s, v) => s + v * v, 0) || 1e-12;
-    const pl = Array(p).fill(0); E.forEach((r, i) => r.forEach((v, j) => pl[j] += v * t[i] / tt)); const qa = f.reduce((s, v, i) => s + v * t[i], 0) / tt;
-    E = E.map((r, i) => r.map((v, j) => v - t[i] * pl[j])); f = f.map((v, i) => v - qa * t[i]); W.push(w); P.push(pl); q.push(qa); }
-  return (Xn, a) => Xn.map(r => { let e = r.map((v, j) => (v - st.m[j]) / st.s[j]), yh = ym;
-    for (let k = 0; k < a; k++) { const t = e.reduce((s, v, j) => s + v * W[k][j], 0); yh += q[k] * t; e = e.map((v, j) => v - t * P[k][j]); } return yh; }); }
-const rmse = (a, b) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length);
-function draw() { const r = PE.rng(seed), n = PE.v("n"), p = PE.v("p"), { X, y } = data(n, p, PE.v("f"), PE.v("e"), PE.v("ey"), r), Amax = Math.min(12, p, Math.floor(n / 6) - 1);
-  const full = pls(X, y, Amax), cal = [], cv = [], se = [], B = Math.floor(n / 6);
-  for (let a = 1; a <= Amax; a++) cal.push(rmse(full(X, a), y));
-  const folds = []; for (let k = 1; k <= 5; k++) { const tr = [...Array(k * B).keys()], te = [...Array(B).keys()].map(i => k * B + i).filter(i => i < n);
-    const m = pls(tr.map(i => X[i]), tr.map(i => y[i]), Amax); folds.push([...Array(Amax).keys()].map(a => rmse(m(te.map(i => X[i]), a + 1), te.map(i => y[i])))); }
-  for (let a = 0; a < Amax; a++) { const v = folds.map(f => f[a]), m = v.reduce((s, x) => s + x, 0) / v.length; cv.push(m); se.push(Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1) / v.length)); }
-  const ib = cv.indexOf(Math.min(...cv)), i1 = cv.findIndex(v => v <= cv[ib] + se[ib]);
-  PE.clear(S); const hi = Math.max(...cv.map((v, i) => v + se[i]), ...cal) * 1.08;
-  const Ax = PE.axes(S, [0.5, Amax + 0.5], [0, hi], { xlab: "number of PLS components", ylab: "RMSE", dx: 0, dy: 2, nx: Amax - 0 });
-  PE.el("path", { d: PE.path(cal.map((v, i) => [i + 1, v]), Ax.x, Ax.y), fill: "none", stroke: PE.muted, "stroke-width": 1.5, "stroke-dasharray": "4,3" }, S);
-  PE.el("path", { d: PE.path(cv.map((v, i) => [i + 1, v]), Ax.x, Ax.y), fill: "none", stroke: PE.pal[0], "stroke-width": 1.8 }, S);
-  cv.forEach((v, i) => { PE.el("line", { x1: Ax.x(i + 1), x2: Ax.x(i + 1), y1: Ax.y(v - se[i]), y2: Ax.y(v + se[i]), stroke: PE.pal[0] }, S); PE.el("circle", { cx: Ax.x(i + 1), cy: Ax.y(v), r: i === i1 ? 6 : 3.5, fill: i === i1 ? PE.pal[1] : PE.pal[0], stroke: "#fff" }, S); });
-  PE.el("line", { x1: Ax.x(0.5), x2: Ax.x(Amax + .5), y1: Ax.y(cv[ib] + se[ib]), y2: Ax.y(cv[ib] + se[ib]), stroke: PE.pal[1], "stroke-dasharray": "2,3" }, S);
-  document.getElementById("st").innerHTML = `Minimum forward-chaining RMSE at <b>${ib + 1}</b> components<br>One-standard-error rule: <b>${i1 + 1}</b> components<br><span style="color:#6B7785">dashed grey: calibration (training) error · blue: forward-chaining error · orange: chosen</span>`; }
-document.getElementById("new").onclick = () => { seed++; draw(); };
-["n", "p", "f"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 0))); ["e", "ey"].forEach(id => PE.bind(id, draw, v => PE.fmt(v, 2))); draw();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved: Soft Sensors in Python</title>
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/pls-components.html"><meta http-equiv="refresh" content="0; url=https://complexsystemsintelligence.github.io/pysoftsensor/apps/pls-components.html">
+<script>location.replace("https://complexsystemsintelligence.github.io/pysoftsensor/apps/pls-components.html" + location.hash);</script></head>
+<body><p>This book has moved: <em>Soft Sensors in Python: A lifecycle methodology with pysoftsensor</em> is now published with its toolbox at <a href="https://complexsystemsintelligence.github.io/pysoftsensor/apps/pls-components.html">https://complexsystemsintelligence.github.io/pysoftsensor/apps/pls-components.html</a>.</p></body></html>
